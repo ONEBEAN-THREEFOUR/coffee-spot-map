@@ -416,6 +416,9 @@ button{cursor:pointer}
 .auth-btn{min-height:36px;padding:0 14px;border:1px solid var(--ink);background:var(--paper);font-size:13px;font-weight:500;white-space:nowrap}
 .auth-btn:hover{background:var(--map)}
 .auth-btn.on{background:var(--ink);color:var(--paper)}
+.chk-line{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+.chk-line input{accent-color:#1B1916;width:18px;height:18px;margin:0}
+.pwchg summary{cursor:pointer;font-size:14px;font-weight:600;padding:6px 0}
 .auth-modal .tabs{margin:14px 30px 0;gap:22px}
 @media (max-width:860px){.auth-modal .tabs{margin:14px 20px 0}.auth-btn{min-height:34px;padding:0 11px}}
 /* 한글 줄바꿈: 단어 단위로 */
@@ -511,6 +514,8 @@ html,body{height:auto}
 .pubinfo{font-family:var(--en);font-size:12.5px;color:var(--grey);align-self:center}
 .mode-tag{display:inline-block;font-family:var(--en);font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--ink);padding:2px 8px;vertical-align:middle}
 .steps-txt{margin:0;padding-left:20px;font-size:14px;line-height:1.9}
+.mtabs{margin-top:4px;border-bottom:0}
+.mbtn{border:0;background:none;padding:0;min-height:36px;font-size:12.5px;color:var(--grey);text-decoration:underline;text-underline-offset:3px}
 .note-sec{margin-top:56px;padding:18px 0;border-top:1px solid var(--rule);font-size:13px;color:var(--grey);line-height:1.75}
 .amt-in{font-family:var(--en);font-size:22px}
 @media (max-width:860px){
@@ -564,7 +569,7 @@ html,body{height:auto}
 <div class="backdrop" id="authBackdrop"></div>
 <div class="modal confirm auth-modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
   <div class="m-head">
-    <div><h2 id="authTitle">Members <em>Login</em></h2><p id="authSub">한 번 로그인하면 이 기기의 모든 페이지에서 다시 묻지 않아요.</p></div>
+    <div><h2 id="authTitle">Members <em>Login</em></h2></div>
     <button class="xbtn" type="button" id="authX" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
   <div class="tabs auth-tabs" id="authTabs" role="group" aria-label="로그인 또는 가입 신청">
@@ -573,14 +578,30 @@ html,body{height:auto}
   </div>
   <div class="m-body">
     <div data-ap="login">
-      <label class="field"><span>회원 또는 총무 비밀번호</span><input class="in" type="password" id="authPw" autocomplete="current-password"></label>
+      <label class="field"><span>이름</span><input class="in" id="authName" maxlength="20" autocomplete="username"></label>
+      <label class="field"><span>비밀번호</span><input class="in" type="password" id="authPw" autocomplete="current-password"></label>
+      <label class="chk-line"><input type="checkbox" id="authKeep" checked> 이 기기에 로그인 유지</label>
     </div>
     <div data-ap="apply" hidden>
       <label class="field"><span>이름 <em>*</em></span><input class="in" id="apName" maxlength="20" autocomplete="name"></label>
+      <div class="row">
+        <label class="field"><span>비밀번호 <em>*</em> <small>(4자 이상)</small></span><input class="in" type="password" id="apPw" autocomplete="new-password"></label>
+        <label class="field"><span>비밀번호 확인 <em>*</em></span><input class="in" type="password" id="apPw2" autocomplete="new-password"></label>
+      </div>
       <label class="field"><span>한마디 <small>(선택)</small></span><input class="in" id="apNote" maxlength="100" placeholder="예: 마케팅팀, 핸드드립 좋아해요"></label>
-      <p class="hint" style="margin:0">총무가 승인하면 회원 명단에 추가돼요. 회원 비밀번호는 총무에게 받아 주세요.</p>
+      <p class="hint" style="margin:0">관리자가 승인하면 이 이름과 비밀번호로 로그인할 수 있어요.</p>
     </div>
-    <div data-ap="me" hidden><p id="authMe" style="margin:0;font-size:15px;line-height:1.7"></p></div>
+    <div data-ap="me" hidden>
+      <p id="authMe" style="margin:0 0 16px;font-size:16px"></p>
+      <details class="pwchg"><summary>비밀번호 바꾸기</summary>
+        <label class="field" style="margin-top:12px"><span>지금 비밀번호</span><input class="in" type="password" id="cpOld" autocomplete="current-password"></label>
+        <div class="row">
+          <label class="field"><span>새 비밀번호</span><input class="in" type="password" id="cpNew" autocomplete="new-password"></label>
+          <label class="field"><span>새 비밀번호 확인</span><input class="in" type="password" id="cpNew2" autocomplete="new-password"></label>
+        </div>
+        <button class="btn sm" type="button" id="cpGo">비밀번호 바꾸기</button>
+      </details>
+    </div>
     <div id="authErr" role="alert" style="min-height:20px;margin-top:10px;font-size:13.5px;color:var(--cherry)"></div>
   </div>
   <div class="m-foot">
@@ -589,56 +610,72 @@ html,body{height:auto}
   </div>
 </div>
 <script>
-/* ===== 로그인 (모든 페이지 공통): 한 번 로그인하면 이 기기에서 14일 동안 기억해요 ===== */
+/* ===== 로그인 (모든 페이지 공통): 회원마다 이름 + 비밀번호 ===== */
 (function(){
   'use strict';
-  var URL_='https://drjqvyceaipknlhvwmcc.supabase.co',KEY='sb_publishable_wU3aLPyXiDhit5HzKz8EWA_Fn_lpAiH',AK='obtf.auth',DAYS=14;
+  var URL_='https://drjqvyceaipknlhvwmcc.supabase.co',KEY='sb_publishable_wU3aLPyXiDhit5HzKz8EWA_Fn_lpAiH',AK='obtf.auth2';
   function q(s){return document.querySelector(s)}
   function rpc(fn,args){return fetch(URL_+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})}).then(function(r){return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((j&&j.message)||('HTTP '+r.status));return j})})}
-  function get(){try{var a=JSON.parse(localStorage.getItem(AK)||'null');if(a&&a.pin&&a.exp>Date.now())return a;localStorage.removeItem(AK)}catch(e){}return null}
-  function set(pin,role){try{localStorage.setItem(AK,JSON.stringify({pin:pin,role:role,exp:Date.now()+DAYS*864e5}))}catch(e){}paint();fire()}
-  function clear(){try{localStorage.removeItem(AK);sessionStorage.removeItem('obtf.members.unlocked');sessionStorage.removeItem('obtf.cost.pin')}catch(e){}paint();fire()}
+  function read(st){try{var a=JSON.parse(st.getItem(AK)||'null');if(a&&a.token&&new Date(a.expires_at).getTime()>Date.now())return a;st.removeItem(AK)}catch(e){}return null}
+  function get(){return read(localStorage)||read(sessionStorage)}
+  function save(a,keep){try{localStorage.removeItem(AK);sessionStorage.removeItem(AK);(keep?localStorage:sessionStorage).setItem(AK,JSON.stringify(a))}catch(e){}paint();fire()}
+  function clear(){var a=get();try{localStorage.removeItem(AK);sessionStorage.removeItem(AK)}catch(e){}if(a)rpc('logout',{p_token:a.token}).catch(function(){});paint();fire()}
   function fire(){try{document.dispatchEvent(new CustomEvent('obtf-auth',{detail:get()}))}catch(e){}}
-  function remember(pin){return rpc('get_budget',{p_pin:pin}).then(function(r){set(pin,r&&r.role==='admin'?'admin':'member');return r})}
-  function paint(){var a=get(),b=q('#authBtn');if(!b)return;b.textContent=a?(a.role==='admin'?'총무':'회원'):'로그인';b.classList.toggle('on',!!a);b.setAttribute('aria-label',a?'로그인 정보':'로그인')}
-  var tab='login';
+  function paint(){var a=get(),b=q('#authBtn');if(!b)return;b.textContent=a?a.name:'로그인';b.classList.toggle('on',!!a);b.setAttribute('aria-label',a?'내 계정':'로그인')}
+  var tab='login',after=null;
   function show(which){tab=which;
     ['login','apply','me'].forEach(function(k){q('[data-ap="'+k+'"]').hidden=k!==which});
     q('#authTabs').hidden=which==='me';
     Array.prototype.forEach.call(document.querySelectorAll('#authTabs [data-at]'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-at')===which)});
+    q('#authTitle').innerHTML=which==='me'?'My <em>Account</em>':(which==='apply'?'Join <em>Us</em>':'Members <em>Login</em>');
     q('#authGo').textContent=which==='login'?'로그인':(which==='apply'?'신청하기':'로그아웃');
     q('#authErr').textContent='';
   }
-  function open(which){
-    var a=get();
-    if(a){q('#authMe').innerHTML=(a.role==='admin'?'<b>총무</b>로':'<b>회원</b>으로')+' 로그인돼 있어요.<br><span style="color:var(--grey);font-size:13.5px">이 기기에서 '+new Date(a.exp).toLocaleDateString('ko-KR')+'까지 유지돼요.</span>';show('me')}
-    else{show(which||'login');q('#authPw').value='';q('#apName').value='';q('#apNote').value=''}
+  function open(which,cb){
+    after=cb||null;var a=get();
+    if(a){q('#authMe').innerHTML='<b>'+a.name.replace(/[<>&]/g,'')+'</b>'+(a.role==='admin'?' (관리자)':'')+' 님으로 로그인돼 있어요.';['#cpOld','#cpNew','#cpNew2'].forEach(function(s){q(s).value=''});show('me')}
+    else{show(which||'login');['#authPw','#apName','#apPw','#apPw2','#apNote'].forEach(function(s){q(s).value=''})}
     q('#authBackdrop').classList.add('show');q('#authModal').classList.add('show');
-    setTimeout(function(){var f=tab==='login'?q('#authPw'):(tab==='apply'?q('#apName'):null);if(f)f.focus()},60);
+    setTimeout(function(){var f=tab==='login'?(q('#authName').value?q('#authPw'):q('#authName')):(tab==='apply'?q('#apName'):null);if(f)f.focus()},60);
   }
   function close(){q('#authModal').classList.remove('show');if(!document.querySelector('.modal.show'))q('#authBackdrop').classList.remove('show')}
+  function toast(m){var t=document.getElementById('toast');if(!t)return;t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2600)}
   function go(){
     var err=q('#authErr'),btn=q('#authGo');
-    if(tab==='me'){clear();close();return}
+    if(tab==='me'){clear();close();toast('로그아웃했어요');return}
     if(tab==='login'){
-      var v=q('#authPw').value;if(!v){q('#authPw').focus();return}
+      var n=q('#authName').value.trim(),v=q('#authPw').value,keep=q('#authKeep').checked;
+      if(!n){q('#authName').focus();return}if(!v){q('#authPw').focus();return}
       btn.disabled=true;err.textContent='확인하는 중…';
-      remember(v).then(function(){btn.disabled=false;close()},function(e){btn.disabled=false;err.textContent=/비밀번호/.test(String(e&&e.message))?'비밀번호가 맞지 않아요.':'서버에 연결하지 못했어요.';q('#authPw').select()});
+      rpc('login',{p_name:n,p_pin:v,p_remember:keep}).then(function(a){btn.disabled=false;try{localStorage.setItem('obtf.lastname',n)}catch(e){}save(a,keep);close();var cb=after;after=null;if(cb)cb(a)},
+        function(e){btn.disabled=false;var m=String(e&&e.message);err.textContent=/승인|비밀번호|이름/.test(m)?m:'서버에 연결하지 못했어요.';q('#authPw').select()});
       return;
     }
-    var n=q('#apName').value.trim();if(!n){q('#apName').focus();err.textContent='이름을 적어 주세요.';return}
+    var nm=q('#apName').value.trim(),p1=q('#apPw').value,p2=q('#apPw2').value;
+    if(!nm){q('#apName').focus();err.textContent='이름을 적어 주세요.';return}
+    if(p1.length<4){q('#apPw').focus();err.textContent='비밀번호는 4자 이상으로 정해 주세요.';return}
+    if(p1!==p2){q('#apPw2').focus();err.textContent='비밀번호가 서로 달라요.';return}
     btn.disabled=true;err.textContent='보내는 중…';
-    rpc('apply_member',{p_name:n,p_note:q('#apNote').value.trim()}).then(function(){btn.disabled=false;err.textContent='';close();var t=document.getElementById('toast');if(t){t.textContent='가입 신청을 보냈어요. 총무가 승인하면 명단에 추가돼요';t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2800)}},
-      function(e){btn.disabled=false;var m=String(e&&e.message);err.textContent=/이름|많아요/.test(m)?m:(/function|schema/i.test(m)?'아직 가입 신청을 받을 수 없어요. 총무에게 알려 주세요.':'서버에 연결하지 못했어요.')});
+    rpc('apply_member',{p_name:nm,p_pin:p1,p_note:q('#apNote').value.trim()}).then(function(){btn.disabled=false;close();toast('가입 신청을 보냈어요. 관리자가 승인하면 로그인할 수 있어요')},
+      function(e){btn.disabled=false;var m=String(e&&e.message);err.textContent=/이름|비밀번호|많아요/.test(m)?m:'서버에 연결하지 못했어요.'});
   }
+  q('#cpGo').addEventListener('click',function(){
+    var a=get(),o=q('#cpOld').value,n1=q('#cpNew').value,n2=q('#cpNew2').value,err=q('#authErr');
+    if(!a)return;if(n1.length<4){err.textContent='새 비밀번호는 4자 이상으로 정해 주세요.';return}if(n1!==n2){err.textContent='새 비밀번호가 서로 달라요.';return}
+    rpc('change_password',{p_token:a.token,p_old:o,p_new:n1}).then(function(){err.textContent='';close();toast('비밀번호를 바꿨어요')},function(e){err.textContent=String(e&&e.message)||'바꾸지 못했어요.'});
+  });
   q('#authGo').addEventListener('click',go);
   q('#authCancel').addEventListener('click',close);q('#authX').addEventListener('click',close);q('#authBackdrop').addEventListener('click',close);
   q('#authTabs').addEventListener('click',function(e){var b=e.target.closest('[data-at]');if(b)show(b.getAttribute('data-at'))});
-  ['#authPw','#apName','#apNote'].forEach(function(s){q(s).addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();go()}})});
+  ['#authName','#authPw','#apName','#apPw','#apPw2','#apNote'].forEach(function(s){q(s).addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();go()}})});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&q('#authModal').classList.contains('show'))close()});
   Array.prototype.forEach.call(document.querySelectorAll('[data-auth]'),function(b){b.addEventListener('click',function(){document.body.classList.remove('nav-open');open(b.getAttribute('data-auth')||'login')})});
-  window.OBTF_AUTH={get:get,set:set,clear:clear,open:open,remember:remember};
+  try{q('#authName').value=localStorage.getItem('obtf.lastname')||''}catch(e){}
+  function requireLogin(cb){var a=get();if(a)cb(a);else open('login',cb)}
+  window.OBTF_AUTH={get:get,clear:clear,open:open,require:requireLogin};
   paint();
+  /* 저장된 로그인이 아직 유효한지 서버에 확인 */
+  var a0=get();if(a0)rpc('whoami',{p_token:a0.token}).then(function(w){if(!w)clear();else if(w.name!==a0.name||w.role!==a0.role){a0.name=w.name;a0.role=w.role;save(a0,!!read(localStorage))}}).catch(function(){});
 })();
 </script>
 
@@ -646,14 +683,8 @@ html,body{height:auto}
 <section class="gate" id="gate">
   <div class="gate-in">
     <h1>Members <em>Only</em></h1>
-    <p>회원 비밀번호를 입력하면 예산 현황을 볼 수 있어요.<br>총무는 총무 비밀번호로 들어가면 기록하고 고칠 수 있어요.</p>
-    <form id="gateForm" autocomplete="off">
-      <div class="srow">
-        <input class="in" type="password" id="pw" placeholder="비밀번호" aria-label="비밀번호" inputmode="text" autocomplete="current-password">
-        <button class="btn sm pri" type="submit">들어가기</button>
-      </div>
-      <div class="err" id="pwErr" role="alert"></div>
-    </form>
+    <p>로그인한 회원만 볼 수 있어요.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" type="button" id="gateLogin">로그인</button><button class="btn" type="button" id="gateApply">가입 신청</button></div>
   </div>
 </section>
 
@@ -661,16 +692,19 @@ html,body{height:auto}
   <section class="top">
     <div>
       <h1>Members <em>Only</em></h1>
-      <p class="sub"><span id="modeTag"></span>활동비 예산과 사용 내역. 1인당 월 <span id="budgetLabel"></span></p>
+      <p class="sub">활동비 예산과 사용 내역. 1인당 월 <span id="budgetLabel"></span></p>
     </div>
     <div class="top-r">
       <span class="pubinfo" id="pubInfo"></span>
       <button class="btn sm pri" type="button" id="addExp" data-admin>지출 기록</button>
-      <button class="btn sm" type="button" id="manage" data-admin>회원·예산 설정</button>
-      <button class="btn sm" type="button" id="publish" data-admin>회원 비밀번호 바꾸기</button>
-      <button class="btn sm" type="button" id="lock">잠그기</button>
+      <button class="btn sm" type="button" id="manage" data-admin>예산 설정</button>
     </div>
   </section>
+  <div class="tabs mtabs" id="mtabs" data-admin role="group" aria-label="관리자 메뉴">
+    <button type="button" class="tab" data-mt="budget" aria-pressed="true">예산</button>
+    <button type="button" class="tab" data-mt="members" aria-pressed="false">회원 관리<span class="num" id="pendingNum"></span></button>
+  </div>
+  <div id="budgetPanel">
 
   <div class="monthbar">
     <div class="mon-nav">
@@ -694,11 +728,19 @@ html,body{height:auto}
   <div class="sec-h"><h2>Spending</h2><span class="filter-note" id="filterNote"></span></div>
   <ul class="exp" id="exp"></ul>
 
-  <div id="appsWrap" hidden>
-    <div class="sec-h"><h2>New <em>Members</em></h2><span class="label">가입 신청</span></div>
-    <ul class="exp" id="apps"></ul>
   </div>
-  <p class="note-sec" id="noteSec"></p>
+  <section id="memberPanel" hidden>
+    <div class="sec-h"><h2>New <em>Members</em></h2><span class="label">승인 대기</span></div>
+    <ul class="exp" id="pendingList"></ul>
+    <div class="sec-h"><h2>Members</h2><span class="label" id="memberCount"></span></div>
+    <ul class="exp" id="memberList"></ul>
+    <div class="sec-h"><h2>Add <em>Member</em></h2><span class="label">직접 추가</span></div>
+    <div class="row" style="margin-top:16px">
+      <label class="field"><span>이름</span><input class="in" id="amName" maxlength="20"></label>
+      <label class="field"><span>처음 비밀번호 <small>(4자 이상)</small></span><input class="in" type="password" id="amPw" autocomplete="new-password"></label>
+    </div>
+    <button class="btn sm pri" type="button" id="amAdd">회원 추가</button>
+  </section>
 </main>
 
 <!-- expense modal -->
@@ -731,28 +773,13 @@ html,body{height:auto}
 <!-- settings modal -->
 <div class="modal" id="setModal" role="dialog" aria-modal="true" aria-labelledby="setTitle">
   <div class="m-head">
-    <div><h2 id="setTitle">Members &amp; <em>Budget</em></h2><p>회원 이름과 1인당 월 예산을 정해요.</p></div>
+    <div><h2 id="setTitle">Budget</h2></div>
     <button class="xbtn" type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
   <div class="m-body">
     <div class="block">
       <h3>1인당 월 예산</h3>
       <label class="field"><span>금액 (원)</span><input class="in amt-in" type="number" id="s_budget" min="0" step="1000" inputmode="numeric"></label>
-    </div>
-    <div class="block">
-      <h3>회원</h3>
-      <p class="hint">회원을 지워도 그 회원의 지출 기록은 남아요.</p>
-      <ul class="mlist" id="mlist"></ul>
-      <div class="srow"><input class="in" id="newMember" maxlength="20" placeholder="회원 이름" aria-label="새 회원 이름"><button class="btn sm" type="button" id="addMember">추가</button></div>
-    </div>
-    <div class="block">
-      <h3>총무 비밀번호 바꾸기</h3>
-      <p class="hint">회원 비밀번호는 위쪽 ‘회원 비밀번호 바꾸기’에서 바꿔요. 비워 두면 바꾸지 않아요.</p>
-      <label class="field"><span>지금 총무 비밀번호</span><input class="in" type="password" id="pwOld" autocomplete="current-password"></label>
-      <div class="row">
-        <label class="field"><span>새 비밀번호 <small>(4자 이상)</small></span><input class="in" type="password" id="pwNew" autocomplete="new-password"></label>
-        <label class="field"><span>새 비밀번호 확인</span><input class="in" type="password" id="pwNew2" autocomplete="new-password"></label>
-      </div>
     </div>
   </div>
   <div class="m-foot">
@@ -832,55 +859,70 @@ var DB={
 };
 function dbErr(e){var m=String(e&&e.message||'');return /비밀번호|너무|찾을|4자/.test(m)?m:'서버에 저장하지 못했어요. 인터넷 연결을 확인해 주세요.'}
 
-/* ===== 접속: 서버에서 비밀번호 확인. 총무(admin)는 수정, 회원(viewer)은 보기 ===== */
+/* ===== 접속: 로그인한 회원만. 관리자(admin)는 수정, 회원(viewer)은 보기 ===== */
 var MODE=null,PIN=null,REPORTS=[];
-function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k);if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v)}catch(e){return null}}
 function stampFull(iso){var d=new Date(iso);if(isNaN(d))return '';return d.getFullYear()+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+('0'+d.getDate()).slice(-2)+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
-var SETUP_MISSING={};
-function checkSetup(){
-  if(MODE!=='admin')return Promise.resolve();
-  return DB.rpc('check_pin',{p_pin:'____'}).then(function(){},function(e){if(/function|schema cache|404/i.test(String(e&&e.message)))SETUP_MISSING.pins=1});
-}
-function setupNote(){
-  var miss=[];if(SETUP_MISSING.pins)miss.push('업데이트 2');if(SETUP_MISSING.costs)miss.push('업데이트 3');if(SETUP_MISSING.apps)miss.push('업데이트 4');
-  return miss.length?'<br><b style="color:var(--cherry)">서버 설정 '+miss.join(', ')+'이(가) 아직 적용되지 않았어요.</b> Supabase SQL Editor에서 실행해 주세요.':'';
-}
 function loadReports(){
-  return Promise.all([DB.get('reports?select=id,data,created_at'),DB.rpc('get_costs',{p_pin:PIN}).catch(function(e){if(/function|schema cache|404/i.test(String(e&&e.message)))SETUP_MISSING.costs=1;return {}})]).then(function(res){var cm=res[1]||{};REPORTS=res[0].map(function(r){var d=r.data||{};d.id=r.id;d.created_at=d.created_at||r.created_at;if(cm[r.id])d.costs=cm[r.id];return d})}).catch(function(){REPORTS=[]});
+  return Promise.all([DB.get('reports?select=id,data,created_at'),DB.rpc('get_costs',{p_token:PIN}).catch(function(){return {}})]).then(function(res){var cm=res[1]||{};REPORTS=res[0].map(function(r){var d=r.data||{};d.id=r.id;d.created_at=d.created_at||r.created_at;if(cm[r.id])d.costs=cm[r.id];return d})}).catch(function(){REPORTS=[]});
 }
-function enter(res,pin){
-  cur=ym(today());
-  PIN=pin;MODE=res.role==='admin'?'admin':'viewer';
-  if(window.OBTF_AUTH){var a_=OBTF_AUTH.get();if(!a_||a_.pin!==pin)OBTF_AUTH.set(pin,MODE==='admin'?'admin':'member')}
-  var data=res.data;
-  if(!data&&MODE==='admin'){
-    var local=lsGet(STORE_KEY);
-    if(local&&Array.isArray(local.members)&&local.members.length){data=local;store=normalizeStore(data);persist();toast('이 기기에 있던 예산 기록을 서버에 올렸어요')}
-  }
-  store=normalizeStore(data);
+function enter(res,token){
+  cur=ym(today());PIN=token;MODE=res.role==='admin'?'admin':'viewer';
+  store=normalizeStore(res.data);
   $('#pubInfo').textContent=res.updated_at?'마지막 저장 '+stampFull(res.updated_at):'';
-  Promise.all([loadReports(),checkSetup()]).then(function(){return loadApps()}).then(showApp);
+  loadReports().then(function(){return loadAccounts()}).then(showApp);
 }
 function showApp(){
   $('#gate').hidden=true;$('#app').hidden=false;
   $$('[data-admin]').forEach(function(b){b.hidden=MODE!=='admin'});
-  $('#modeTag').innerHTML=MODE==='admin'?'<span class="mode-tag" style="margin-right:10px">총무</span>':'';
-  $('#noteSec').innerHTML=MODE==='admin'
-    ?'총무 화면이에요. 기록하면 바로 서버에 저장되고, 회원들도 회원 비밀번호로 같은 내용을 볼 수 있어요.'+setupNote()
-    :'총무가 기록한 내용을 보는 화면이에요. 수정은 총무만 할 수 있어요.';
+  setTab(MODE==='admin'?tabNow:'budget');
   renderAll();
 }
-function gateError(m){$('#pwErr').textContent=m;var g=$('#gate');g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake');$('#pw').select()}
-$('#gateForm').addEventListener('submit',function(e){
-  e.preventDefault();var v=$('#pw').value;if(!v){$('#pw').focus();return}
-  $('#pwErr').textContent='확인하는 중…';
-  DB.rpc('get_budget',{p_pin:v}).then(function(res){$('#pw').value='';$('#pwErr').textContent='';enter(res,v)},
-    function(err){gateError(/비밀번호/.test(String(err&&err.message))?'비밀번호가 맞지 않아요.':'서버에 연결하지 못했어요. 잠시 뒤 다시 해 주세요.')});
-});
-$('#lock').addEventListener('click',function(){if(window.OBTF_AUTH)OBTF_AUTH.clear();MODE=null;PIN=null;$('#app').hidden=true;$('#gate').hidden=false;window.scrollTo(0,0);setTimeout(function(){$('#pw').focus()},50)});
+function showGate(){MODE=null;PIN=null;$('#app').hidden=true;$('#gate').hidden=false}
+function boot(){
+  var a=window.OBTF_AUTH&&OBTF_AUTH.get();
+  if(!a){showGate();return}
+  DB.rpc('get_budget',{p_token:a.token}).then(function(res){enter(res,a.token)},function(){showGate()});
+}
+$('#gateLogin').addEventListener('click',function(){OBTF_AUTH.open('login')});
+$('#gateApply').addEventListener('click',function(){OBTF_AUTH.open('apply')});
 document.addEventListener('visibilitychange',function(){
   if(document.visibilityState!=='visible'||!PIN||$$('.modal.show').length)return;
-  DB.rpc('get_budget',{p_pin:PIN}).then(function(res){store=normalizeStore(res.data);$('#pubInfo').textContent=res.updated_at?'마지막 저장 '+stampFull(res.updated_at):'';loadReports().then(renderAll)}).catch(function(){});
+  DB.rpc('get_budget',{p_token:PIN}).then(function(res){store=normalizeStore(res.data);$('#pubInfo').textContent=res.updated_at?'마지막 저장 '+stampFull(res.updated_at):'';loadReports().then(function(){return loadAccounts()}).then(renderAll)}).catch(function(){});
+});
+
+/* ===== 관리자 탭 ===== */
+var tabNow='budget',ACCOUNTS=[];
+function setTab(t){tabNow=t;$$('#mtabs [data-mt]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-mt')===t)});$('#budgetPanel').hidden=t!=='budget';$('#memberPanel').hidden=t!=='members';
+  $('#addExp').hidden=MODE!=='admin'||t!=='budget';$('#manage').hidden=MODE!=='admin'||t!=='budget'}
+$('#mtabs').addEventListener('click',function(e){var b=e.target.closest('[data-mt]');if(b)setTab(b.getAttribute('data-mt'))});
+function loadAccounts(){
+  if(MODE!=='admin'){ACCOUNTS=[];return Promise.resolve()}
+  return DB.rpc('list_accounts',{p_token:PIN}).then(function(l){ACCOUNTS=l||[];renderAccounts()},function(){ACCOUNTS=[];renderAccounts()});
+}
+function renderAccounts(){
+  var pend=ACCOUNTS.filter(function(a){return a.status==='pending'}),act=ACCOUNTS.filter(function(a){return a.status==='active'});
+  $('#pendingNum').textContent=pend.length?String(pend.length):'';
+  $('#pendingList').innerHTML=pend.length?pend.map(function(a){return '<li><span class="ed">'+esc(String(a.created_at||'').slice(5,10).replace('-','.'))+'</span><span class="ei">'+esc(a.name)+(a.note?'<small>'+esc(a.note)+'</small>':'')+(a.has_password?'':'<small style="color:var(--cherry)">비밀번호 없음, 승인 후 비밀번호를 정해 주세요</small>')+'</span><span></span><span class="eacts"><button type="button" data-ok="'+esc(a.id)+'" style="color:var(--ink);font-weight:600">승인</button><button type="button" data-no="'+esc(a.id)+'">거절</button></span></li>'}).join(''):'<li class="none">대기 중인 신청이 없어요.</li>';
+  $('#memberCount').textContent=act.length+'명';
+  $('#memberList').innerHTML=act.map(function(a){return '<li><span class="ed">'+(a.role==='admin'?'관리자':'회원')+'</span><span class="ei">'+esc(a.name)+(a.has_password?'':'<small style="color:var(--cherry)">비밀번호를 정해 주세요</small>')+'</span><span></span><span class="eacts"><button type="button" data-ren="'+esc(a.id)+'">이름</button><button type="button" data-pw="'+esc(a.id)+'">비밀번호</button>'+(a.role==='admin'?'':'<button type="button" data-rm="'+esc(a.id)+'">삭제</button>')+'</span></li>'}).join('');
+}
+function afterAccounts(msg){return DB.rpc('get_budget',{p_token:PIN}).then(function(res){store=normalizeStore(res.data);return loadAccounts()}).then(function(){renderAll();if(msg)toast(msg)})}
+function promptBox(title,label,isPw,cb){
+  askInput={cb:cb};$('#confirmTitle').textContent=title;$('#confirmText').innerHTML='<label class="field" style="margin:0"><span>'+esc(label)+'</span><input class="in" id="promptIn" '+(isPw?'type="password" autocomplete="new-password"':'maxlength="20"')+'></label>';
+  $('#confirmYes').textContent='저장';$('#confirmYes').classList.remove('del-btn');$('#confirmYes').classList.add('pri');confirmCb=function(){var v=$('#promptIn').value.trim();cb(v)};openModal($('#confirmModal'));setTimeout(function(){$('#promptIn').focus()},60);
+}
+var askInput=null;
+$('#memberPanel').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  var id=b.getAttribute('data-ok')||b.getAttribute('data-no')||b.getAttribute('data-ren')||b.getAttribute('data-pw')||b.getAttribute('data-rm');
+  var acc=ACCOUNTS.filter(function(a){return a.id===id})[0];
+  if(b.hasAttribute('data-ok')||b.hasAttribute('data-no')){var ok=b.hasAttribute('data-ok');
+    DB.rpc('decide_application',{p_token:PIN,p_id:id,p_approve:ok}).then(function(){return afterAccounts(ok?'승인했어요':'신청을 거절했어요')},function(err){toast(dbErr(err))});return}
+  if(b.hasAttribute('data-ren')&&acc){promptBox('이름 바꾸기','새 이름',false,function(v){if(!v)return;DB.rpc('admin_rename',{p_token:PIN,p_id:id,p_name:v}).then(function(){return afterAccounts('이름을 바꿨어요')},function(err){toast(dbErr(err))})});setTimeout(function(){var i=$('#promptIn');if(i)i.value=acc.name},70);return}
+  if(b.hasAttribute('data-pw')&&acc){promptBox(acc.name+' 님 비밀번호','새 비밀번호 (4자 이상)',true,function(v){if(v.length<4){toast('비밀번호는 4자 이상으로 정해 주세요');return}DB.rpc('admin_set_password',{p_token:PIN,p_id:id,p_new:v}).then(function(){return afterAccounts('비밀번호를 정했어요. 본인에게 알려 주세요')},function(err){toast(dbErr(err))})});return}
+  if(b.hasAttribute('data-rm')&&acc){confirmDialog('회원을 삭제할까요?',acc.name+' 님을 명단에서 빼요. 지금까지의 지출 기록은 남아요.',function(){DB.rpc('admin_remove_member',{p_token:PIN,p_id:id}).then(function(){return afterAccounts('회원을 삭제했어요')},function(err){toast(dbErr(err))})});return}
+  if(b.id==='amAdd'){var n=$('#amName').value.trim(),p=$('#amPw').value;if(!n){$('#amName').focus();return}if(p.length<4){$('#amPw').focus();toast('비밀번호는 4자 이상으로 정해 주세요');return}
+    DB.rpc('admin_add_member',{p_token:PIN,p_name:n,p_pin:p}).then(function(){$('#amName').value='';$('#amPw').value='';return afterAccounts('회원을 추가했어요')},function(err){toast(dbErr(err))})}
 });
 
 /* ===== data ===== */
@@ -891,11 +933,11 @@ function normalizeStore(s){
   return s;
 }
 var store=normalizeStore(null);
-/* 총무가 바꾸면 바로 서버에 저장 (화면은 먼저 바뀌고, 실패하면 알림) */
+/* 관리자가 바꾸면 바로 서버에 저장 (화면은 먼저 바뀌고, 실패하면 알림) */
 function persist(){
   if(MODE!=='admin')return false;
   var snap=JSON.parse(JSON.stringify(store));snap.expenses=snap.expenses.filter(function(x){return x.source!=='report'});
-  DB.rpc('save_budget',{p_data:snap,p_pin:PIN}).then(function(t){$('#pubInfo').textContent='마지막 저장 '+stampFull(t)},function(e){toast('서버에 저장하지 못했어요. 인터넷 연결을 확인해 주세요')});
+  DB.rpc('save_budget',{p_data:snap,p_token:PIN}).then(function(t){$('#pubInfo').textContent='마지막 저장 '+stampFull(t)},function(e){toast('서버에 저장하지 못했어요. 인터넷 연결을 확인해 주세요')});
   return true;
 }
 var TEAM='__team__';
@@ -912,7 +954,7 @@ function spentMap(list){
 var cur=ym(today());
 var focusMember=null;
 
-/* 활동 보고서의 활동 비용을 팀 공동 지출로 함께 계산 (총무 기기에 있는 보고서 기준) */
+/* 활동 보고서의 활동 비용을 팀 공동 지출로 함께 계산 (관리자 기기에 있는 보고서 기준) */
 var REPORT_KEY='obtf.activity-report.v1';
 function reportCosts(x){
   var list=Array.isArray(x.costs)?x.costs:[];
@@ -994,7 +1036,7 @@ $('#prevM').addEventListener('click',function(){cur=addMonth(cur,-1);focusMember
 $('#nextM').addEventListener('click',function(){cur=addMonth(cur,1);focusMember=null;renderAll()});
 $('#mem').addEventListener('click',function(e){var b=e.target.closest('[data-m]');if(!b)return;var id=b.getAttribute('data-m');focusMember=focusMember===id?null:id;renderAll()});
 $('#filterNote').addEventListener('click',function(e){if(e.target.closest('#clearF')){focusMember=null;renderAll()}});
-/* 예전에 활동 보고서에 적힌 비용: 총무가 여기서 바로 고치거나 지워요 */
+/* 예전에 활동 보고서에 적힌 비용: 관리자가 여기서 바로 고치거나 지워요 */
 function findRepLine(id){
   var m=/^rep_(.+)_(\d+)$/.exec(id);if(!m)return null;
   var r=REPORTS.filter(function(x){return x.id===m[1]})[0];if(!r)return null;
@@ -1002,7 +1044,7 @@ function findRepLine(id){
 }
 function removeRepLine(f){
   var rest=f.lines.filter(function(_,i){return i!==f.idx});
-  return DB.rpc('save_costs',{p_report_id:f.r.id,p_data:rest,p_pin:PIN}).then(function(){f.r.costs=rest;f.r.cost=null});
+  return DB.rpc('save_costs',{p_report_id:f.r.id,p_data:rest,p_token:PIN}).then(function(){f.r.costs=rest;f.r.cost=null});
 }
 var convertFrom=null;
 $('#exp').addEventListener('click',function(e){
@@ -1041,7 +1083,7 @@ $('#monthPrint').addEventListener('click',function(){
     '<h2 class="pr-h">활동 내역</h2>'+(actRows?'<table class="pr-t"><thead><tr><th>날짜</th><th>활동</th><th>장소</th><th class="n">인원</th><th class="n">비용(원)</th></tr></thead><tbody>'+actRows+'</tbody></table>':'<p style="color:#666">이 달의 활동 보고서가 없어요.</p>')+
     '<h2 class="pr-h">지출 내역</h2>'+(expRows?'<table class="pr-t"><thead><tr><th>날짜</th><th>내용</th><th>장소</th><th class="n">인원</th><th>사용자</th><th class="n">금액(원)</th></tr></thead><tbody>'+expRows+'</tbody><tfoot><tr><td colspan="5">합계</td><td class="n">'+num(spent)+'</td></tr></tfoot></table>':'<p style="color:#666">이 달의 지출이 없어요.</p>')+
     (memRows?'<h2 class="pr-h">회원별 정산</h2><table class="pr-t"><thead><tr><th>회원</th><th class="n">예산</th><th class="n">사용</th><th class="n">잔액</th></tr></thead><tbody>'+memRows+'</tbody></table><p style="margin:4pt 0 0;color:#666;font-size:8.5pt">팀 공동 지출은 회원 수로 나눠 각자 사용 금액에 포함했어요.</p>':'')+
-    '<div class="pr-sign"><div><b>작성 (총무)</b></div><div><b>검토</b></div><div><b>승인</b></div></div>'+
+    '<div class="pr-sign"><div><b>작성 (관리자)</b></div><div><b>검토</b></div><div><b>승인</b></div></div>'+
     '<div class="pr-foot"><span>원두쓰리포 Coffee, Discovery &amp; Enjoyment</span><span>작성일 '+today().replace(/-/g,'.')+'</span></div>';
   var old=document.title;document.title='원두쓰리포_활동비_월별보고서_'+md;
   setTimeout(function(){window.print();setTimeout(function(){document.title=old},500)},50);
@@ -1075,7 +1117,7 @@ function fillPlace(val){
 $('#s_place').addEventListener('change',function(){if(this.value===CUSTOM){$('#e_place').hidden=false;$('#e_place').value='';$('#e_place').focus()}else{$('#e_place').hidden=true;$('#e_place').value=this.value}});
 function openExp(id){
   if(MODE!=='admin')return;
-  if(!store.members.length){toast('먼저 회원을 추가해 주세요');openSettings();return}
+  if(!store.members.length){toast('회원 관리에서 회원을 먼저 승인하거나 추가해 주세요');setTab('members');return}
   editingExp=id||null;convertFrom=null;var x=id?store.expenses.filter(function(y){return y.id===id})[0]:null;
   $('#expTitle').innerHTML=x?'Edit <em>Spending</em>':'New <em>Spending</em>';
   $('#e_member').innerHTML=store.members.map(function(m){return '<option value="'+m.id+'">'+esc(m.name)+'</option>'}).join('')+'<option value="'+TEAM+'">팀 공동 ('+store.members.length+'명이 나눠 부담)</option>';
@@ -1110,89 +1152,30 @@ $('#expSave').addEventListener('click',function(){
   renderAll();toast(editingExp?'지출 기록을 고쳤어요':'지출을 기록했어요');
 });
 
-/* settings */
-var draftMembers=[];
-function openSettings(){
-  draftMembers=store.members.map(function(m){return {id:m.id,name:m.name}});
-  $('#s_budget').value=store.budget;renderMlist();$('#newMember').value='';$('#pwOld').value='';$('#pwNew').value='';$('#pwNew2').value='';
-  openModal($('#setModal'));
-}
-function renderMlist(){
-  $('#mlist').innerHTML=draftMembers.length?draftMembers.map(function(m,i){return '<li><input class="in" data-i="'+i+'" value="'+esc(m.name)+'" maxlength="20" aria-label="회원 이름"><button type="button" class="xbtn" data-rm="'+i+'" aria-label="'+esc(m.name)+' 지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>'}).join(''):'<li class="none" style="display:block">회원을 추가해 주세요.</li>';
-}
-$('#mlist').addEventListener('input',function(e){var i=e.target.getAttribute('data-i');if(i!==null)draftMembers[+i].name=e.target.value});
-$('#mlist').addEventListener('click',function(e){var b=e.target.closest('[data-rm]');if(b){draftMembers.splice(+b.getAttribute('data-rm'),1);renderMlist()}});
-function addMember(){var v=$('#newMember').value.trim();if(!v){$('#newMember').focus();return}draftMembers.push({id:uid('m_'),name:v});$('#newMember').value='';renderMlist();$('#newMember').focus()}
-$('#addMember').addEventListener('click',addMember);
-$('#newMember').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();addMember()}});
+/* settings: 1인당 월 예산 */
+function openSettings(){$('#s_budget').value=store.budget;openModal($('#setModal'))}
 $('#manage').addEventListener('click',openSettings);
-function saveSettings(pwMsg){
-  var b=+$('#s_budget').value;
-  store.budget=Math.round(b);
-  store.members=draftMembers.filter(function(m){return has(m.name)}).map(function(m){return {id:m.id,name:m.name.trim()}});
-  if(!persist())return;closeModal($('#setModal'));renderAll();toast(pwMsg||'설정을 저장했어요');
-}
 $('#setSave').addEventListener('click',function(){
   var b=+$('#s_budget').value;
   if(!($('#s_budget').value!==''&&isFinite(b)&&b>=0)){$('#s_budget').focus();toast('예산 금액을 입력해 주세요');return}
-  var o=$('#pwOld').value,n=$('#pwNew').value,n2=$('#pwNew2').value;
-  if(!o&&!n&&!n2){saveSettings();return}
-  if(!o){$('#pwOld').focus();toast('지금 비밀번호를 입력해 주세요');return}
-  if(n.length<4){$('#pwNew').focus();toast('새 비밀번호는 4자 이상으로 정해 주세요');return}
-  if(n!==n2){$('#pwNew2').focus();toast('새 비밀번호가 서로 달라요');return}
-  DB.rpc('set_password',{p_key:'admin',p_new:n,p_admin_pin:o}).then(function(){
-    PIN=n;if(window.OBTF_AUTH)OBTF_AUTH.set(n,'admin');saveSettings('설정과 새 총무 비밀번호를 저장했어요');
-  },function(e){$('#pwOld').focus();$('#pwOld').select();toast(/비밀번호/.test(String(e&&e.message))?'지금 총무 비밀번호가 맞지 않아요':'서버에 연결하지 못했어요')});
-});
-
-/* 회원 비밀번호 바꾸기 (총무만) */
-$('#publish').addEventListener('click',function(){$('#mpw').value='';$('#mpw2').value='';openModal($('#pubModal'));setTimeout(function(){$('#mpw').focus()},60)});
-$('#pubMake').addEventListener('click',function(){
-  var a=$('#mpw').value,b=$('#mpw2').value;
-  if(a.length<4){$('#mpw').focus();toast('회원 비밀번호는 4자 이상으로 정해 주세요');return}
-  if(a!==b){$('#mpw2').focus();toast('비밀번호가 서로 달라요');return}
-  if(a===PIN){toast('회원 비밀번호는 총무 비밀번호와 다르게 정해 주세요');return}
-  DB.rpc('set_password',{p_key:'member',p_new:a,p_admin_pin:PIN}).then(function(){closeModal($('#pubModal'));toast('회원 비밀번호를 바꿨어요. 회원들에게 알려 주세요')},function(e){toast(dbErr(e))});
+  store.budget=Math.round(b);if(!persist())return;closeModal($('#setModal'));renderAll();toast('예산을 저장했어요');
 });
 
 /* confirm */
 var confirmCb=null;
-function confirmDialog(t,x,cb){$('#confirmTitle').textContent=t;$('#confirmText').textContent=x;confirmCb=cb;openModal($('#confirmModal'))}
+function confirmDialog(t,x,cb){$('#confirmTitle').textContent=t;$('#confirmText').textContent=x;$('#confirmYes').textContent='삭제';$('#confirmYes').classList.add('del-btn');$('#confirmYes').classList.remove('pri');confirmCb=cb;openModal($('#confirmModal'))}
 $('#confirmNo').addEventListener('click',function(){confirmCb=null;closeModal($('#confirmModal'))});
 $('#confirmYes').addEventListener('click',function(){var cb=confirmCb;confirmCb=null;closeModal($('#confirmModal'));if(cb)cb()});
 
 /* 위쪽 로그인 버튼으로 로그인·로그아웃하면 이 페이지도 따라 바뀌어요 */
-document.addEventListener('obtf-auth',function(e){
-  var a=e.detail;
-  if(a&&a.pin!==PIN){DB.rpc('get_budget',{p_pin:a.pin}).then(function(res){enter(res,a.pin)},function(){})}
-  else if(!a&&MODE){MODE=null;PIN=null;$('#app').hidden=true;$('#gate').hidden=false;window.scrollTo(0,0)}
-});
-/* 가입 신청 (총무만) */
-function loadApps(){
-  if(MODE!=='admin'){$('#appsWrap').hidden=true;return Promise.resolve()}
-  return DB.rpc('list_applications',{p_pin:PIN}).then(function(list){
-    list=list||[];$('#appsWrap').hidden=!list.length;
-    $('#apps').innerHTML=list.map(function(a){return '<li><span class="ed">'+esc(String(a.created_at||'').slice(5,10).replace('-','.'))+'</span><span class="ei">'+esc(a.name)+(a.note?'<small>'+esc(a.note)+'</small>':'')+'</span><span></span><span class="eacts"><button type="button" data-ap-ok="'+esc(a.id)+'" style="color:var(--ink);font-weight:600">승인</button><button type="button" data-ap-no="'+esc(a.id)+'">거절</button></span></li>'}).join('');
-  },function(e){$('#appsWrap').hidden=true;if(/function|schema cache|404/i.test(String(e&&e.message)))SETUP_MISSING.apps=1});
-}
-$('#apps').addEventListener('click',function(e){
-  var ok=e.target.closest('[data-ap-ok]'),no=e.target.closest('[data-ap-no]');if(!ok&&!no)return;
-  var id=(ok||no).getAttribute(ok?'data-ap-ok':'data-ap-no');
-  DB.rpc('decide_application',{p_id:id,p_approve:!!ok,p_pin:PIN}).then(function(){
-    return DB.rpc('get_budget',{p_pin:PIN}).then(function(res){store=normalizeStore(res.data);renderAll();return loadApps()});
-  }).then(function(){toast(ok?'승인했어요. 회원 명단에 추가됐어요':'신청을 거절했어요')},function(err){toast(dbErr(err))});
-});
+document.addEventListener('obtf-auth',function(e){var a=e.detail;if(a&&a.token!==PIN)boot();else if(!a&&MODE)showGate()});
 $('#thisMonth').addEventListener('click',function(){cur=ym(today());focusMember=null;renderAll()});
 
 /* header */
 function closeNav(){document.body.classList.remove('nav-open');$('#burger').setAttribute('aria-expanded','false')}
 $('#burger').addEventListener('click',function(){var o=document.body.classList.toggle('nav-open');this.setAttribute('aria-expanded',o)});
 
-(function(){
-  var a=window.OBTF_AUTH&&OBTF_AUTH.get(),p=a?a.pin:ss(SESSION_KEY);
-  if(p){DB.rpc('get_budget',{p_pin:p}).then(function(res){enter(res,p)},function(){if(window.OBTF_AUTH)OBTF_AUTH.clear();$('#pw').focus()});return}
-  setTimeout(function(){$('#pw').focus()},100);
-})();
+boot();
 })();
 </script>
 </body>
