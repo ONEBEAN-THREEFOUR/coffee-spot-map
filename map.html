@@ -409,6 +409,11 @@ button{cursor:pointer}
 @media (min-width:861px){.sheet-foot{display:none!important}}
 @keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 한글 줄바꿈: 단어 단위로 */
+body{word-break:keep-all;overflow-wrap:break-word}
+h1,h2,h3{text-wrap:balance}
+p,dd,li{text-wrap:pretty}
 </style>
 </head>
 <body class="view-map">

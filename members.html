@@ -411,6 +411,11 @@ button{cursor:pointer}
 @keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
+/* 한글 줄바꿈: 단어 단위로 */
+body{word-break:keep-all;overflow-wrap:break-word}
+h1,h2,h3{text-wrap:balance}
+p,dd,li{text-wrap:pretty}
+
 /* ================= Members ================= */
 html,body{height:auto}
 .wrap{max-width:1180px;margin:0 auto;padding:0 40px 80px}
@@ -563,11 +568,11 @@ html,body{height:auto}
 
   <section class="sum" id="sum"></section>
 
-  <div class="sec-h"><h2>Remaining <em>by Month</em></h2><span class="label">월별 남은 예산</span></div>
+  <div class="sec-h"><h2>This <em>Month</em></h2><span class="label" id="chartLabel">회원별 남은 예산</span></div>
   <div class="chart" id="chart"></div>
-  <div class="chart-leg" aria-hidden="true"><span><i style="background:#1B1916"></i>남은 예산</span><span><i style="background:#DCD7CE"></i>사용</span><span><i style="background:#A3362B"></i>선택한 달, 초과</span></div>
+  <div class="chart-leg" aria-hidden="true"><span><i style="background:#1B1916"></i>남은 예산</span><span><i style="background:#DCD7CE"></i>사용</span><span><i style="background:#A3362B"></i>초과</span></div>
 
-  <div class="sec-h"><h2>By <em>Member</em></h2><span class="label">막대는 남은 예산</span></div>
+  <div class="sec-h"><h2>By <em>Member</em></h2><span class="label">개인별 사용과 남은 금액</span></div>
   <div class="mem-head"><span>회원</span><span>사용</span><span>남은 금액</span></div>
   <ul class="mem" id="mem"></ul>
 
@@ -581,13 +586,13 @@ html,body{height:auto}
 <div class="backdrop" id="backdrop"></div>
 <div class="modal" id="expModal" role="dialog" aria-modal="true" aria-labelledby="expTitle">
   <div class="m-head">
-    <div><h2 id="expTitle">New <em>Spending</em></h2><p>누가, 언제, 얼마를 썼는지 적어요.</p></div>
+    <div><h2 id="expTitle">New <em>Spending</em></h2><p>원두 구매처럼 함께 쓴 비용은 ‘팀 공동’을 고르면 회원 수로 나눠서 각자 예산에서 빠져요.</p></div>
     <button class="xbtn" type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
   <div class="m-body">
     <div class="row">
       <label class="field"><span>날짜 <em>*</em></span><input class="in" type="date" id="e_date"></label>
-      <label class="field"><span>회원 <em>*</em></span><select id="e_member"></select></label>
+      <label class="field"><span>누가 썼나요 <em>*</em></span><select id="e_member"></select></label>
     </div>
     <label class="field"><span>금액 (원) <em>*</em></span><input class="in amt-in" type="number" id="e_amount" min="0" step="100" inputmode="numeric" placeholder="6000"></label>
     <label class="field"><span>내용</span><input class="in" id="e_item" maxlength="60" placeholder="예: 핸드드립 1잔, 디저트"></label>
@@ -774,7 +779,17 @@ function normalizeStore(s){
 var localStore=normalizeStore(lsGet(STORE_KEY));
 var store=localStore;
 function persist(){if(MODE!=='admin')return false;if(!lsSet(STORE_KEY,store)){toast('저장하지 못했어요');return false}return true}
-function memberName(id){var m=store.members.filter(function(x){return x.id===id})[0];return m?m.name:'(지운 회원)'}
+var TEAM='__team__';
+function memberName(id){if(id===TEAM)return '팀 공동';var m=store.members.filter(function(x){return x.id===id})[0];return m?m.name:'(지운 회원)'}
+/* 회원별 사용액: 팀 공동 지출은 회원 수로 나눠서 각자에게 더해요 */
+function spentMap(list){
+  var out={},n=store.members.length;
+  list.forEach(function(x){
+    if(x.member===TEAM){if(n)store.members.forEach(function(m){out[m.id]=(out[m.id]||0)+x.amount/n})}
+    else out[x.member]=(out[x.member]||0)+x.amount;
+  });
+  return out;
+}
 var cur=(function(){var t=ym(today());return t<CONFIG.START?CONFIG.START:(t>CONFIG.END?CONFIG.END:t)})();
 var focusMember=null;
 
@@ -784,7 +799,7 @@ function renderAll(){
   $('#monLabel').textContent=cur.replace('-','.');
   $('#prevM').disabled=cur<=CONFIG.START;$('#nextM').disabled=cur>=CONFIG.END;
   var list=monthExp(cur),members=store.members;
-  var spentBy={};list.forEach(function(x){spentBy[x.member]=(spentBy[x.member]||0)+x.amount});
+  var spentBy=spentMap(list);
   var totalBudget=store.budget*members.length,totalSpent=list.reduce(function(s,x){return s+x.amount},0),totalRem=totalBudget-totalSpent;
   /* 누적 (시작 월부터 이번 달까지) */
   var months=0,m=CONFIG.START;while(m<=cur){months++;m=addMonth(m,1)}
@@ -795,47 +810,44 @@ function renderAll(){
       '<div class="big'+(totalRem<0?' neg':'')+'">'+num(totalRem)+'<small>원</small></div>'+
       '<div class="meter" aria-hidden="true"><b class="'+(totalSpent>totalBudget?'over':'')+'" style="width:'+(totalSpent>totalBudget?100:pct)+'%"></b></div><div style="display:flex;justify-content:space-between;margin-top:8px;font-size:12.5px;color:var(--grey)"><span>남은 예산</span><span>'+(totalBudget?Math.round(Math.max(0,totalRem)/totalBudget*100):0)+'%</span></div></div>'+
     '<dl class="sum-r"><div><dt>이번 달 예산</dt><dd>'+num(totalBudget)+'</dd></div><div><dt>이번 달 사용</dt><dd>'+num(totalSpent)+'</dd></div>'+
-      '<div><dt>회원</dt><dd>'+members.length+'명</dd></div><div><dt>누적 사용 / 예산</dt><dd style="font-size:16px">'+num(cumSpent)+' / '+num(cumBudget)+'</dd></div></dl>';
+      '<div><dt>회원</dt><dd>'+members.length+'명 × '+num(store.budget)+'</dd></div><div><dt>남은 비율</dt><dd>'+(totalBudget?Math.round(Math.max(0,totalRem)/totalBudget*100):0)+'%</dd></div></dl>';
   if(!members.length){
     $('#mem').innerHTML='<li class="none">아직 회원이 없어요. ‘회원·예산 설정’에서 회원을 추가해 주세요.</li>';
   }else{
     $('#mem').innerHTML=members.map(function(mb){
       var sp=spentBy[mb.id]||0,rem=store.budget-sp,p=store.budget?Math.max(0,Math.min(100,rem/store.budget*100)):0;
-      return '<li><button type="button" data-m="'+mb.id+'" aria-pressed="'+(focusMember===mb.id)+'"><span><span class="mn">'+esc(mb.name)+'</span><span class="mb" style="display:block" role="img" aria-label="남은 예산 '+num(rem)+'원"><b class="'+(sp>store.budget?'over':'')+'" style="width:'+p+'%"></b></span></span>'+
+      return '<li><button type="button" data-m="'+mb.id+'" aria-pressed="'+(focusMember===mb.id)+'"><span><span class="mn">'+esc(mb.name)+'</span></span>'+
         '<span class="mv">'+num(sp)+'</span><span class="mv rem'+(rem<0?' neg':'')+'">'+num(rem)+(rem<0?'<small>초과</small>':'')+'</span></button></li>';
     }).join('');
   }
-  var shown=focusMember?list.filter(function(x){return x.member===focusMember}):list;
-  $('#filterNote').innerHTML=focusMember?esc(memberName(focusMember))+' 님의 지출만 보는 중<button type="button" id="clearF">전체 보기</button>':'<span class="label">'+cur.replace('-','.')+' 사용 내역</span>';
+  var shown=focusMember?list.filter(function(x){return x.member===focusMember||x.member===TEAM}):list;
+  $('#filterNote').innerHTML=focusMember?esc(memberName(focusMember))+' 님 지출과 팀 공동 지출을 보는 중<button type="button" id="clearF">전체 보기</button>':'<span class="label">'+cur.replace('-','.')+' 사용 내역</span>';
   $('#exp').innerHTML=shown.length?shown.map(function(x){
-    return '<li><span class="ed">'+fmtDate(x.date)+'</span><span class="ei">'+esc(x.item||'지출')+'<small>'+esc([memberName(x.member),x.place,x.memo].filter(has).join(', '))+'</small></span><span class="ea">'+num(x.amount)+'</span>'+
+    return '<li><span class="ed">'+fmtDate(x.date)+'</span><span class="ei">'+esc(x.item||'지출')+'<small>'+esc([x.member===TEAM?'팀 공동, 1인당 '+(store.members.length?num(x.amount/store.members.length)+'원':'-'):memberName(x.member),x.place,x.memo].filter(has).join(', '))+'</small></span><span class="ea">'+num(x.amount)+'</span>'+
       (MODE==='admin'?'<span class="eacts"><button type="button" data-edit="'+x.id+'">수정</button><button type="button" data-del="'+x.id+'">삭제</button></span>':'<span></span>')+'</li>';
   }).join(''):'<li class="none">이 달의 지출 기록이 없어요.</li>';
   renderChart();
 }
 function renderChart(){
-  var el=$('#chart'),W=Math.max(300,el.clientWidth||600),H=220,top=26,bot=26;
-  var months=[],m=CONFIG.START;while(m<=CONFIG.END){months.push(m);m=addMonth(m,1)}
-  var B=store.budget*store.members.length;
-  var data=months.map(function(mm){var s=store.expenses.filter(function(x){return ym(x.date)===mm}).reduce(function(a,x){return a+x.amount},0);return {m:mm,s:s,r:B-s}});
-  var maxV=Math.max(B,Math.max.apply(null,data.map(function(d){return d.s})))||1;
-  var n=data.length,slot=W/n,bw=Math.min(36,slot*0.62),ch=H-top-bot;
-  var svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="월별 남은 예산 그래프">';
+  var el=$('#chart'),mem=store.members,B=store.budget;
+  $('#chartLabel').textContent=cur.replace('-','.')+' 회원별 남은 예산';
+  if(!mem.length||!B){el.innerHTML='<p class="none">회원과 예산을 정하면 그래프가 그려져요.</p>';return}
+  var spent=spentMap(store.expenses.filter(function(x){return ym(x.date)===cur}));
+  var data=mem.map(function(m){var s=spent[m.id]||0;return {name:m.name,s:s,r:B-s}});
+  var maxV=Math.max(B,Math.max.apply(null,data.map(function(d){return d.s})));
+  var W=Math.max(300,el.clientWidth||600),H=240,top=28,bot=30,ch=H-top-bot,n=data.length,slot=W/n,bw=Math.min(64,slot*0.56);
+  var svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+cur.replace('-','.')+' 회원별 남은 예산 그래프">';
   data.forEach(function(d,i){
-    var x=i*slot+(slot-bw)/2,isCur=d.m===cur;
-    var hS=Math.min(d.s,maxV)/maxV*ch,hR=Math.max(0,d.r)/maxV*ch,yBase=top+ch;
-    var lab=num(d.r),anchor=i===0?'start':(i===n-1?'end':'middle'),lx=i===0?x:(i===n-1?x+bw:x+bw/2);
-    svg+='<g class="col'+(isCur?' cur':'')+'" data-mon="'+d.m+'"><title>'+d.m.replace('-','.')+' 남은 '+num(d.r)+'원, 사용 '+num(d.s)+'원</title>'+
-      '<rect x="'+(i*slot)+'" y="0" width="'+slot+'" height="'+H+'" fill="transparent"/>'+
-      '<rect class="bar-s" x="'+x+'" y="'+(yBase-hS)+'" width="'+bw+'" height="'+hS+'"/>'+
-      (d.r>=0?'<rect class="bar-r" x="'+x+'" y="'+(yBase-hS-hR)+'" width="'+bw+'" height="'+hR+'"/>':'<rect class="bar-o" x="'+x+'" y="'+(yBase-hS-3)+'" width="'+bw+'" height="3"/>')+
-      (isCur?'<text class="vlab" style="text-anchor:'+anchor+'" x="'+lx+'" y="'+(yBase-hS-hR-8)+'">'+lab+'</text>':'')+
-      '<text class="mlab" x="'+(x+bw/2)+'" y="'+(H-6)+'">'+(i===0||d.m.slice(5)==='01'?d.m.slice(2,4)+'.'+d.m.slice(5):d.m.slice(5))+'</text></g>';
+    var x=i*slot+(slot-bw)/2,yB=top+ch,hS=Math.min(d.s,maxV)/maxV*ch,hR=Math.max(0,d.r)/maxV*ch,over=d.r<0;
+    svg+='<g><title>'+esc(d.name)+' 남은 '+num(d.r)+'원, 사용 '+num(d.s)+'원</title>'+
+      '<rect class="bar-s" x="'+x+'" y="'+(yB-hS)+'" width="'+bw+'" height="'+hS+'"/>'+
+      (over?'<rect class="bar-o" x="'+x+'" y="'+(yB-hS)+'" width="'+bw+'" height="'+Math.min(hS,(d.s-B)/maxV*ch)+'"/>':'<rect class="bar-r" x="'+x+'" y="'+(yB-hS-hR)+'" width="'+bw+'" height="'+hR+'"/>')+
+      '<text class="vlab" x="'+(x+bw/2)+'" y="'+(yB-Math.max(hS,hS+hR)-8)+'"'+(over?' style="fill:#A3362B"':'')+'>'+num(d.r)+'</text>'+
+      '<text class="mlab" x="'+(x+bw/2)+'" y="'+(H-8)+'" style="font-family:Pretendard,sans-serif;font-size:12px;fill:#1B1916">'+esc(d.name.length>6?d.name.slice(0,6)+'…':d.name)+'</text></g>';
   });
   svg+='<line class="base" x1="0" x2="'+W+'" y1="'+(top+ch)+'" y2="'+(top+ch)+'"/></svg>';
-  el.innerHTML=B?svg:'<p class="none">회원과 예산을 정하면 그래프가 그려져요.</p>';
+  el.innerHTML=svg;
 }
-$('#chart').addEventListener('click',function(e){var g=e.target.closest('[data-mon]');if(!g)return;cur=g.getAttribute('data-mon');focusMember=null;renderAll()});
 var chartT;window.addEventListener('resize',function(){clearTimeout(chartT);chartT=setTimeout(function(){if(MODE)renderChart()},150)});
 
 $('#prevM').addEventListener('click',function(){cur=addMonth(cur,-1);focusMember=null;renderAll()});
@@ -879,7 +891,7 @@ function openExp(id){
   if(!store.members.length){toast('먼저 회원을 추가해 주세요');openSettings();return}
   editingExp=id||null;var x=id?store.expenses.filter(function(y){return y.id===id})[0]:null;
   $('#expTitle').innerHTML=x?'Edit <em>Spending</em>':'New <em>Spending</em>';
-  $('#e_member').innerHTML=store.members.map(function(m){return '<option value="'+m.id+'">'+esc(m.name)+'</option>'}).join('');
+  $('#e_member').innerHTML=store.members.map(function(m){return '<option value="'+m.id+'">'+esc(m.name)+'</option>'}).join('')+'<option value="'+TEAM+'">팀 공동 ('+store.members.length+'명이 나눠 부담)</option>';
   var dDefault=ym(today())===cur?today():cur+'-01';
   $('#e_date').value=x?x.date:dDefault;
   $('#e_member').value=x?x.member:(focusMember||store.members[0].id);
