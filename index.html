@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>COFFEE SPOT MAP · ONE BEAN, THREE FOUR</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%98%95%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  --bg:#F7F1E8; --surface:#FFFCF7; --surface-2:#F1E8DB; --text:#332A25; --muted:#7A6A5F;
+  --espresso:#4B2D20; --coffee:#8A6045; --caramel:#C69A6D;
+  --primary:#4B2D20; --on-primary:#FFFCF7; --accent:#C69A6D;
+  --line:rgba(75,45,32,.14); --line-strong:rgba(75,45,32,.28);
+  --shadow:0 1px 2px rgba(75,45,32,.06),0 10px 30px -12px rgba(75,45,32,.22);
+  --shadow-lg:0 24px 60px -20px rgba(51,42,37,.45);
+  --map-filter:none; --danger:#A3402E;
+  --serif:"Fraunces","Noto Serif KR",Georgia,"Times New Roman",serif;
+  --sans:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#1C1512; --surface:#271E19; --surface-2:#32261F; --text:#F1E6D8; --muted:#B5A392;
+    --espresso:#EAD3B6; --coffee:#D2AD87; --caramel:#C69A6D;
+    --primary:#C69A6D; --on-primary:#21170F; --accent:#C69A6D;
+    --line:rgba(241,230,216,.12); --line-strong:rgba(241,230,216,.24);
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -12px rgba(0,0,0,.6);
+    --shadow-lg:0 24px 60px -20px rgba(0,0,0,.8);
+    --map-filter:brightness(.86) contrast(1.05); --danger:#E08872;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1C1512; --surface:#271E19; --surface-2:#32261F; --text:#F1E6D8; --muted:#B5A392;
+  --espresso:#EAD3B6; --coffee:#D2AD87; --caramel:#C69A6D;
+  --primary:#C69A6D; --on-primary:#21170F; --accent:#C69A6D;
+  --line:rgba(241,230,216,.12); --line-strong:rgba(241,230,216,.24);
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -12px rgba(0,0,0,.6);
+  --shadow-lg:0 24px 60px -20px rgba(0,0,0,.8);
+  --map-filter:brightness(.86) contrast(1.05); --danger:#E08872;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--caramel);outline-offset:2px}
+.wrap{max-width:1320px;margin:0 auto;padding:0 clamp(16px,3vw,40px)}
+.visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Header */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0 10px}
+.brand{display:flex;flex-direction:column;line-height:1.15}
+.brand-name{font-family:var(--serif);font-weight:700;font-size:17px;letter-spacing:.02em;color:var(--espresso)}
+.brand-slogan{font-size:12px;color:var(--muted);letter-spacing:.01em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;border:1px solid transparent;padding:10px 18px;font-weight:600;font-size:14px;transition:background .15s,border-color .15s,transform .1s;white-space:nowrap}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--primary);color:var(--on-primary)}
+.btn-primary:hover{filter:brightness(1.12)}
+.btn-ghost{background:transparent;border-color:var(--line-strong);color:var(--text)}
+.btn-ghost:hover{background:var(--surface-2)}
+.btn-danger{background:transparent;border-color:var(--line-strong);color:var(--danger)}
+.btn-danger:hover{background:var(--surface-2)}
+.btn-sm{padding:7px 13px;font-size:13px}
+.btn svg{width:16px;height:16px;flex:none}
+
+.hero{padding:18px 0 26px;display:grid;grid-template-columns:1fr auto;align-items:end;gap:20px 40px}
+.hero h1{margin:0;font-family:var(--serif);font-weight:600;font-size:clamp(40px,7.4vw,88px);line-height:.92;letter-spacing:-.02em;color:var(--espresso);font-variation-settings:"opsz" 144}
+.hero-copy{margin:14px 0 0;font-family:var(--serif);font-size:clamp(17px,2vw,21px);color:var(--coffee);font-style:italic}
+.hero-desc{margin:4px 0 0;color:var(--muted);font-size:14px}
+
+.summary{display:flex;gap:0;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.stat{padding:14px 22px;min-width:118px}
+.stat+.stat{border-left:1px solid var(--line)}
+.stat-num{font-family:var(--serif);font-size:30px;font-weight:600;line-height:1.05;color:var(--espresso);font-variant-numeric:lining-nums tabular-nums}
+.stat-label{font-size:12.5px;color:var(--muted)}
+
+/* Toolbar */
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{border:1px solid var(--line-strong);background:var(--surface);border-radius:999px;padding:7px 15px;font-size:14px;font-weight:500;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
+.chip:hover{border-color:var(--coffee)}
+.chip[aria-pressed="true"]{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.chip .n{opacity:.65;margin-left:4px;font-size:12.5px}
+.maptabs{display:flex;gap:4px;background:var(--surface-2);border-radius:999px;padding:4px;overflow-x:auto;scrollbar-width:none;max-width:100%}
+.maptabs::-webkit-scrollbar{display:none}
+.maptab{border:0;background:transparent;border-radius:999px;padding:6px 14px;font-size:13.5px;font-weight:500;color:var(--muted);white-space:nowrap}
+.maptab[aria-selected="true"]{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.maptab.add{color:var(--coffee)}
+
+/* Main grid */
+.main{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:24px;align-items:start}
+.map-panel{background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:14px;position:relative}
+.map-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 4px 12px}
+.map-title{font-weight:600;font-size:14px;color:var(--text)}
+.map-title small{font-weight:400;color:var(--muted);margin-left:6px}
+.zoom{display:flex;gap:4px}
+.icon-btn{width:34px;height:34px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);display:inline-flex;align-items:center;justify-content:center;padding:0}
+.icon-btn:hover{background:var(--surface-2)}
+.icon-btn svg{width:17px;height:17px}
+.map-viewport{overflow:auto;border-radius:16px;background:var(--surface-2);margin:0 auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.map-stage{position:relative;margin:0 auto;user-select:none;-webkit-user-select:none}
+.map-stage img.map-img{width:100%;height:auto;filter:var(--map-filter);pointer-events:none}
+.map-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:360px;text-align:center;color:var(--muted);padding:30px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;padding:12px 4px 2px;font-size:12.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:inline-block}
+
+/* Pins */
+.pin{position:absolute;width:32px;height:40px;transform:translate(-50%,-100%);border:0;background:none;padding:0;z-index:2;transition:transform .18s ease,filter .18s}
+.pin svg.shape{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 4px rgba(40,22,12,.35))}
+.pin svg.shape path{fill:var(--pin-fill);stroke:#FFFCF7;stroke-width:2}
+.pin .ico{position:absolute;left:50%;top:15px;transform:translate(-50%,-50%);width:17px;height:17px;color:#FFFCF7}
+.pin .ico svg{width:100%;height:100%;display:block}
+.pin--cafe{--pin-fill:#4B2D20}
+.pin--roastery{--pin-fill:#8A6045}
+.pin.is-rec{--pin-fill:#C69A6D}
+.pin.is-rec .ico{color:#3a2216}
+.pin .badge{position:absolute;width:15px;height:15px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1.5px solid #FFFCF7;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.pin .badge svg{width:9px;height:9px}
+.pin .b-star{top:-4px;right:-5px;background:#F2C14E;color:#4B2D20}
+.pin .b-check{top:-4px;left:-5px;background:#3F7A52;color:#fff}
+.pin .tip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translate(-50%,4px);background:var(--espresso);color:var(--bg);font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:8px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
+:root[data-theme="dark"] .pin .tip{color:#21170F}
+.pin:hover,.pin:focus-visible{z-index:5;transform:translate(-50%,-100%) scale(1.12)}
+.pin:hover .tip,.pin:focus-visible .tip,.pin.active .tip{opacity:1;transform:translate(-50%,0)}
+.pin.active{z-index:6;transform:translate(-50%,-100%) scale(1.25)}
+.pin.active::after{content:"";position:absolute;left:50%;bottom:-4px;width:18px;height:7px;margin-left:-9px;border-radius:50%;background:rgba(198,154,109,.55);animation:ping 1.4s ease-out infinite}
+.pin.dim{opacity:.35}
+@keyframes ping{0%{transform:scale(.6);opacity:1}100%{transform:scale(2.2);opacity:0}}
+.pick-pin{position:absolute;width:30px;height:38px;transform:translate(-50%,-100%);pointer-events:none;z-index:3}
+.pick-pin svg{width:100%;height:100%;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+.pick-pin path{fill:#C69A6D;stroke:#fff;stroke-width:2}
+
+/* Detail */
+.detail{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);max-height:calc(100vh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow:auto;overscroll-behavior:contain}
+.detail-empty{padding:40px 28px;text-align:center;color:var(--muted)}
+.detail-empty svg{width:44px;height:44px;color:var(--caramel);margin:0 auto 10px}
+.detail-empty h3{font-family:var(--serif);color:var(--espresso);font-weight:600;font-size:20px;margin:0 0 6px}
+.detail-empty p{margin:0;font-size:14px}
+.d-photo{position:relative;aspect-ratio:16/10;background:var(--surface-2);border-radius:24px 24px 0 0;overflow:hidden}
+.d-photo.no-img{aspect-ratio:auto;height:110px}
+.d-photo img{width:100%;height:100%;object-fit:cover}
+.d-photo .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--caramel)}
+.d-photo .ph svg{width:56px;height:56px;opacity:.7}
+.d-close{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,252,247,.92);color:#332A25;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.2);z-index:2}
+.d-close svg{width:18px;height:18px}
+.d-body{padding:20px 22px 22px}
+.d-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--surface-2);color:var(--coffee)}
+.tag svg{width:12px;height:12px}
+.tag.rec{background:#C69A6D;color:#2b1a10}
+.tag.visited{background:rgba(63,122,82,.14);color:#3F7A52}
+.tag.sample{background:transparent;border:1px dashed var(--coffee);color:var(--coffee)}
+.d-name{font-family:var(--serif);font-size:27px;font-weight:600;line-height:1.15;margin:0;color:var(--espresso);letter-spacing:-.01em}
+.d-meta{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:13.5px;color:var(--muted)}
+.d-meta span{display:inline-flex;align-items:center;gap:5px}
+.d-meta svg{width:14px;height:14px}
+.d-sec{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.d-sec h4{margin:0 0 10px;font-size:13px;font-weight:600;color:var(--coffee)}
+.kv{display:grid;grid-template-columns:96px 1fr;gap:6px 12px;font-size:14px;margin:0}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0}
+.menu-list{list-style:none;margin:0 0 6px;padding:0}
+.menu-list li{display:flex;align-items:baseline;gap:8px;padding:5px 0;font-size:14.5px}
+.menu-list .dots{flex:1;border-bottom:1px dotted var(--line-strong);transform:translateY(-4px)}
+.menu-list .price{font-variant-numeric:tabular-nums;font-weight:600}
+.menu-list .rec-mark{color:var(--caramel);font-size:12px;font-weight:600}
+.taste{display:grid;gap:8px}
+.taste-row{display:grid;grid-template-columns:76px 1fr 24px;align-items:center;gap:10px;font-size:13.5px}
+.taste-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.taste-bar i{height:8px;border-radius:4px;background:var(--surface-2)}
+.taste-bar i.on{background:var(--coffee)}
+.taste-row.overall .taste-bar i.on{background:var(--caramel)}
+.taste-row b{font-variant-numeric:tabular-nums;text-align:right;font-weight:600}
+.prose{font-size:14px;margin:0;white-space:pre-wrap}
+.d-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.d-actions .btn{flex:1 1 auto}
+.sheet-handle{display:none}
+
+/* List */
+.list-section{margin-top:44px;padding-bottom:60px}
+.list-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:16px}
+.list-head h2{margin:0;font-family:var(--serif);font-weight:600;font-size:28px;color:var(--espresso);letter-spacing:-.01em}
+.list-head h2 small{font-family:var(--sans);font-size:14px;color:var(--muted);font-weight:400;margin-left:8px}
+.list-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.search{position:relative}
+.search svg{position:absolute;left:12px;top:50%;width:16px;height:16px;transform:translateY(-50%);color:var(--muted)}
+.search input{width:min(300px,70vw);padding:9px 14px 9px 36px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface)}
+.select{padding:9px 32px 9px 14px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238A6045' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center/14px;appearance:none;-webkit-appearance:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.card{display:grid;grid-template-columns:96px 1fr;gap:14px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px;transition:border-color .15s,box-shadow .15s;width:100%}
+.card:hover{border-color:var(--caramel);box-shadow:var(--shadow)}
+.card.active{border-color:var(--coffee);box-shadow:0 0 0 2px rgba(198,154,109,.45)}
+.card-photo{width:96px;height:96px;border-radius:12px;background:var(--surface-2);overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--caramel)}
+.card-photo img{width:100%;height:100%;object-fit:cover}
+.card-photo svg{width:34px;height:34px;opacity:.75}
+.card-body{min-width:0;display:flex;flex-direction:column;gap:2px}
+.card-top{display:flex;align-items:center;gap:6px;min-width:0}
+.card-name{font-weight:700;font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--espresso)}
+.card-top .tag{flex:none;white-space:nowrap}
+.card-type{width:18px;height:18px;flex:none;color:var(--coffee)}
+.card-line{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card-menu{font-size:13.5px;display:flex;gap:6px;min-width:0}
+.card-menu span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card-menu b{font-weight:600;white-space:nowrap}
+.card-foot{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:4px;font-size:12.5px;color:var(--muted)}
+.stars{display:inline-flex;gap:1px;color:var(--caramel)}
+.stars svg{width:13px;height:13px}
+.stars svg.off{color:var(--line-strong)}
+.list-empty{grid-column:1/-1;border:1px dashed var(--line-strong);border-radius:18px;padding:36px;text-align:center;color:var(--muted)}
+.list-empty strong{display:block;color:var(--text);margin-bottom:4px}
+.no-pin{font-size:11.5px;color:var(--danger)}
+
+/* Modal */
+.backdrop{position:fixed;inset:0;background:rgba(28,18,12,.5);z-index:40;display:none;backdrop-filter:blur(2px)}
+.backdrop.show{display:block}
+.modal{position:fixed;z-index:50;left:50%;top:50%;transform:translate(-50%,-50%);width:min(720px,calc(100vw - 24px));max-height:calc(100vh - 40px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));background:var(--surface);border-radius:24px;box-shadow:var(--shadow-lg);display:none;flex-direction:column;overflow:hidden}
+.modal.show{display:flex;animation:pop .2s ease}
+@keyframes pop{from{opacity:0;transform:translate(-50%,-48%)}to{opacity:1;transform:translate(-50%,-50%)}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px 0}
+.modal-head h3{margin:0;font-family:var(--serif);font-weight:600;font-size:22px;color:var(--espresso)}
+.tabs{display:flex;gap:4px;margin:14px 22px 0;border-bottom:1px solid var(--line)}
+.tab{border:0;background:none;padding:10px 14px;font-weight:600;font-size:14px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab[aria-selected="true"]{color:var(--espresso);border-bottom-color:var(--caramel)}
+.modal-body{padding:18px 22px;overflow:auto;flex:1}
+.modal-foot{display:flex;gap:8px;justify-content:flex-end;padding:14px 22px;border-top:1px solid var(--line);background:var(--surface)}
+.fs{border:0;padding:0;margin:0 0 22px}
+.fs legend{font-weight:700;font-size:14px;color:var(--coffee);padding:0;margin-bottom:10px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;min-width:0}
+.field>span{font-size:13px;color:var(--muted);font-weight:500}
+.field>span em{color:var(--danger);font-style:normal}
+.input,.textarea,.field select{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line-strong);background:var(--bg);transition:border-color .15s}
+.input:focus,.textarea:focus,.field select:focus{border-color:var(--coffee);outline:none;box-shadow:0 0 0 3px rgba(198,154,109,.25)}
+.textarea{min-height:72px;resize:vertical}
+.seg{display:inline-flex;background:var(--surface-2);border-radius:12px;padding:4px;gap:4px}
+.seg button{border:0;background:none;border-radius:9px;padding:7px 16px;font-weight:500;font-size:14px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.toggles{display:flex;flex-wrap:wrap;gap:8px}
+.toggle{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line-strong);border-radius:999px;padding:7px 14px 7px 10px;font-size:14px;background:var(--bg)}
+.toggle input{accent-color:#8A6045;width:16px;height:16px;margin:0}
+.photo-pick{display:flex;align-items:center;gap:12px}
+.photo-prev{width:84px;height:84px;border-radius:12px;background:var(--surface-2);overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--caramel);flex:none}
+.photo-prev img{width:100%;height:100%;object-fit:cover}
+.photo-prev svg{width:28px;height:28px}
+.picker{border:1px solid var(--line-strong);border-radius:16px;padding:10px;background:var(--bg)}
+.picker-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.picker-note{font-size:12.5px;color:var(--muted)}
+.picker-vp{max-height:min(52vh,460px);overflow:auto;border-radius:10px;background:var(--surface-2)}
+.picker-stage{position:relative;cursor:crosshair}
+.picker-stage img{width:100%;filter:var(--map-filter);pointer-events:none}
+.menus{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+.menu-row{display:grid;grid-template-columns:1fr 110px auto 34px;gap:8px;align-items:center}
+.menu-row .toggle{padding:6px 10px;font-size:13px;white-space:nowrap}
+.rate{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px 22px}
+.rate-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px}
+.rate-dots{display:flex;gap:4px}
+.rate-dots button{width:30px;height:30px;border-radius:9px;border:1px solid var(--line-strong);background:var(--bg);font-size:12.5px;font-weight:600;color:var(--muted);padding:0}
+.rate-dots button.on{background:var(--coffee);border-color:var(--coffee);color:#FFFCF7}
+.hint{font-size:12.5px;color:var(--muted);margin:-4px 0 12px}
+.confirm{width:min(400px,calc(100vw - 32px))}
+.confirm .modal-body p{margin:0}
+
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--espresso);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:80;box-shadow:var(--shadow-lg);max-width:calc(100vw - 32px)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.footer-note{font-size:12.5px;color:var(--muted);padding:0 0 40px}
+
+/* Responsive */
+@media (max-width:1020px){
+  .main{grid-template-columns:1fr}
+  .hero{grid-template-columns:1fr}
+  .summary{width:100%}
+  .stat{flex:1;min-width:0}
+  .detail{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:45;border-radius:24px 24px 0 0;max-height:82vh;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:var(--shadow-lg)}
+  .detail.open{transform:translateY(0)}
+  .detail.is-empty{display:none}
+  .d-photo{border-radius:24px 24px 0 0}
+  .sheet-handle{display:block;position:absolute;top:8px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:rgba(255,252,247,.85);z-index:3;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+  .sheet-backdrop{position:fixed;inset:0;z-index:44;background:rgba(28,18,12,.35);display:none}
+  .sheet-backdrop.show{display:block}
+}
+@media (min-width:1021px){.sheet-backdrop{display:none!important}}
+@media (max-width:640px){
+  body{font-size:14.5px}
+  .topbar{padding-top:16px}
+  .add-label{display:none}
+  .stat{padding:12px 14px}
+  .stat-num{font-size:24px}
+  .toolbar{flex-direction:column;align-items:stretch}
+  .map-panel{padding:8px;border-radius:18px;margin:0 -6px}
+  .map-viewport{border-radius:12px}
+  .row{grid-template-columns:1fr}
+  .modal{top:auto;bottom:0;left:0;right:0;width:100%;transform:none;border-radius:24px 24px 0 0;max-height:calc(94vh - env(safe-area-inset-top,0px))}
+  .modal.show{animation:up .25s ease}
+  .modal.confirm{left:50%;top:50%;bottom:auto;width:calc(100vw - 32px);transform:translate(-50%,-50%);border-radius:20px}
+  .menu-row{grid-template-columns:1fr 92px 34px}
+  .menu-row .toggle{grid-column:1/-1;justify-self:start}
+  .modal-foot{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+  .grid{grid-template-columns:1fr}
+  .list-tools{width:100%}
+  .search{flex:1}
+  .search input{width:100%}
+  .list-head h2{font-size:24px}
+}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+[hidden]{display:none!important}
+/* ---- Kakao map version ---- */
+.kmap{width:100%;height:min(72vh,680px);border-radius:16px;overflow:hidden;background:var(--surface-2);position:relative}
+.kmap.setting{cursor:crosshair}
+.kmap .pin{position:relative;left:auto;top:auto;transform:none;transform-origin:50% 100%;display:block}
+.kmap .pin:hover,.kmap .pin:focus-visible{transform:scale(1.12)}
+.kmap .pin.active{transform:scale(1.25)}
+.company{display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:none}
+.company .dot{width:30px;height:30px;border-radius:50%;background:#332A25;color:#FFFCF7;display:flex;align-items:center;justify-content:center;border:2px solid #FFFCF7;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.company .dot svg{width:16px;height:16px}
+.company span{font-size:11.5px;font-weight:700;background:#FFFCF7;color:#332A25;padding:1px 8px;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.map-msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:28px;text-align:center;color:var(--muted);font-size:14px;z-index:2;background:var(--surface-2)}
+.map-msg h3{margin:0;font-family:var(--serif);font-weight:600;font-size:20px;color:var(--espresso)}
+.map-msg ol{text-align:left;margin:4px 0 0;padding-left:20px;max-width:440px;color:var(--text)}
+.map-msg ol li{margin:3px 0}
+.map-msg code{font-size:12.5px;background:var(--surface);padding:1px 6px;border-radius:6px;word-break:break-all}
+.map-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.set-banner{display:none;align-items:center;justify-content:space-between;gap:10px;background:var(--primary);color:var(--on-primary);border-radius:12px;padding:8px 8px 8px 14px;margin-bottom:10px;font-size:13.5px;font-weight:500}
+.set-banner.show{display:flex}
+.set-banner .btn{background:var(--surface);color:var(--text)}
+.search-row{display:flex;gap:8px}
+.search-row .input{flex:1}
+.results{list-style:none;margin:8px 0 10px;padding:0;max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.results:empty{display:none}
+.results li+li{border-top:1px solid var(--line)}
+.results button{width:100%;text-align:left;padding:9px 12px;border:0;background:none;display:block}
+.results button:hover{background:var(--surface-2)}
+.results b{display:block;font-size:14px;color:var(--text)}
+.results small{display:block;font-size:12.5px;color:var(--muted)}
+.results .none{padding:10px 12px;font-size:13px;color:var(--muted)}
+.picker-map{height:300px;border-radius:10px;overflow:hidden;background:var(--surface-2);position:relative}
+.pick-k{width:30px;height:38px;pointer-events:none}
+.pick-k svg{width:100%;height:100%;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+.pick-k path{fill:#C69A6D;stroke:#fff;stroke-width:2}
+.dist-hint{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-top:8px}
+.linkbtn{border:0;background:none;padding:0;color:var(--coffee);font-weight:600;text-decoration:underline;text-underline-offset:3px;font-size:13px}
+@media (max-width:640px){
+  .kmap{height:60vh;border-radius:12px}
+  .map-head{flex-wrap:wrap}
+  .picker-map{height:260px}
+}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-name">ONE BEAN, THREE FOUR</span>
+      <span class="brand-slogan">Coffee, Discovery &amp; Enjoyment</span>
+    </div>
+    <button class="btn btn-primary" id="addBtn" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      <span>카페 등록</span>
+    </button>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h1>COFFEE SPOT MAP</h1>
+      <p class="hero-copy">Discover good coffee around us.</p>
+      <p class="hero-desc">우리 회사 주변의 좋은 커피를 발견하고 기록하는 지도</p>
+    </div>
+    <div class="summary" id="summary" aria-live="polite"></div>
+  </section>
+
+  <div class="toolbar">
+    <div class="chips" id="filters" role="group" aria-label="카테고리 필터"></div>
+  </div>
+
+  <main class="main">
+    <section class="map-panel" id="mapPanel" aria-label="커피 지도">
+      <div class="map-head">
+        <div class="map-title">삼성역 주변<small>점선 원은 삼성역 반경 1km</small></div>
+        <div class="map-actions">
+          <button class="btn btn-ghost btn-sm" type="button" id="toCompany">회사로 이동</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="setCompany">회사 위치 설정</button>
+        </div>
+      </div>
+      <div class="set-banner" id="setBanner">
+        <span>지도에서 회사 위치를 눌러 주세요.</span>
+        <button class="btn btn-sm" type="button" id="setCancel">취소</button>
+      </div>
+      <div class="kmap" id="map">
+        <div class="map-msg" id="mapMsg"><p>지도를 불러오는 중이에요.</p></div>
+      </div>
+      <div class="legend">
+        <span><i style="background:#4B2D20"></i>카페</span>
+        <span><i style="background:#8A6045"></i>로스터리</span>
+        <span><i style="background:#C69A6D"></i>추천 카페</span>
+        <span><svg width="13" height="13" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#3F7A52"/><path d="M4.8 8.2l2.1 2.1 4.3-4.6" stroke="#fff" stroke-width="1.8" fill="none"/></svg>방문함</span>
+      </div>
+    </section>
+
+    <aside class="detail is-empty" id="detail" aria-live="polite"></aside>
+  </main>
+  <div class="sheet-backdrop" id="sheetBackdrop"></div>
+
+  <section class="list-section" aria-labelledby="listTitle">
+    <div class="list-head">
+      <h2 id="listTitle">커피 스팟 <small id="listCount"></small></h2>
+      <div class="list-tools">
+        <label class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <span class="visually-hidden">검색</span>
+          <input type="search" id="search" placeholder="카페, 메뉴, 원두 원산지 검색">
+        </label>
+        <label><span class="visually-hidden">정렬</span>
+          <select class="select" id="sort">
+            <option value="near">가까운 순</option>
+            <option value="rating">평점 높은 순</option>
+            <option value="recent">최근 등록순</option>
+          </select>
+        </label>
+        <button class="btn btn-ghost btn-sm" type="button" id="clearSamples" hidden>샘플 지우기</button>
+      </div>
+    </div>
+    <div class="grid" id="list"></div>
+  </section>
+  <p class="footer-note">지도: 카카오맵. 기록은 이 브라우저에 저장됩니다.</p>
+</div>
+
+<!-- Edit modal -->
+<div class="backdrop" id="backdrop"></div>
+<div class="modal" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+  <div class="modal-head">
+    <h3 id="editTitle">카페 등록</h3>
+    <button class="icon-btn" type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-tab="basic" type="button">기본 정보</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="more" type="button">상세 정보</button>
+  </div>
+  <div class="modal-body" id="editBody">
+    <div data-panel="basic">
+      <div class="field"><span>카카오맵에서 찾기</span>
+        <div class="search-row">
+          <input class="input" id="placeQuery" placeholder="카페 이름이나 주소로 검색" autocomplete="off" enterkeyhint="search">
+          <button class="btn btn-ghost" type="button" id="placeSearch">검색</button>
+        </div>
+        <ul class="results" id="placeResults"></ul>
+      </div>
+      <label class="field"><span>카페 이름 <em>*</em></span><input class="input" id="f_name" maxlength="60" autocomplete="off"></label>
+      <div class="field"><span>카페 유형</span>
+        <div class="seg" id="f_type">
+          <button type="button" data-v="cafe" aria-pressed="true">일반 카페</button>
+          <button type="button" data-v="roastery" aria-pressed="false">로스터리</button>
+        </div>
+      </div>
+      <div class="row">
+        <label class="field"><span>주소</span><input class="input" id="f_address" autocomplete="off"></label>
+        <label class="field"><span>회사에서 도보 (분)</span><input class="input" id="f_walk" type="number" min="0" max="120" inputmode="numeric"></label>
+      </div>
+      <div class="field"><span>지도 핀 위치</span>
+        <div class="picker">
+          <div class="picker-head">
+            <p class="picker-note" id="pickerNote" style="margin:0">검색 결과를 고르거나 지도를 눌러 핀을 놓으세요.</p>
+            <button class="btn btn-ghost btn-sm" type="button" id="pinClear" hidden>위치 지우기</button>
+          </div>
+          <div class="picker-map" id="pickerMap"></div>
+          <div class="dist-hint" id="distHint" hidden></div>
+        </div>
+      </div>
+      <div class="field"><span>카페 사진</span>
+        <div class="photo-pick">
+          <div class="photo-prev" id="photoPrev"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <label class="btn btn-ghost btn-sm" style="cursor:pointer">사진 선택<input type="file" accept="image/*" id="f_photo" hidden></label>
+            <button class="btn btn-ghost btn-sm" type="button" id="photoRemove" hidden>사진 빼기</button>
+          </div>
+        </div>
+      </div>
+      <div class="field"><span>방문 정보</span>
+        <div class="toggles">
+          <label class="toggle"><input type="checkbox" id="f_visited">방문했어요</label>
+          <label class="toggle"><input type="checkbox" id="f_recommend">재방문 추천</label>
+        </div>
+      </div>
+    </div>
+
+    <div data-panel="more" hidden>
+      <fieldset class="fs"><legend>대표 메뉴</legend>
+        <p class="hint">첫 번째 메뉴가 대표 메뉴로 표시돼요. ‘추천’을 체크한 메뉴는 추천 커피로 보여요.</p>
+        <div class="menus" id="menus"></div>
+        <button class="btn btn-ghost btn-sm" type="button" id="addMenu">메뉴 추가</button>
+      </fieldset>
+      <fieldset class="fs"><legend>커피 특징</legend>
+        <div class="row">
+          <label class="field"><span>원두 원산지</span><input class="input" id="f_origin" placeholder="예: 에티오피아 예가체프"></label>
+          <label class="field"><span>원두 종류</span><input class="input" id="f_bean" placeholder="예: 싱글 오리진, 블렌드"></label>
+        </div>
+        <label class="field"><span>로스팅 정도</span>
+          <select id="f_roast">
+            <option value="">선택 안 함</option><option>라이트</option><option>미디엄 라이트</option><option>미디엄</option><option>미디엄 다크</option><option>다크</option>
+          </select>
+        </label>
+        <label class="field"><span>커피에 대한 간단한 설명</span><textarea class="textarea" id="f_note" placeholder="맛과 인상을 한두 줄로"></textarea></label>
+      </fieldset>
+      <fieldset class="fs"><legend>맛 평가</legend>
+        <p class="hint">숫자를 다시 누르면 평가가 지워져요.</p>
+        <div class="rate" id="rates"></div>
+      </fieldset>
+      <fieldset class="fs"><legend>매장 특징</legend>
+        <label class="field"><span>분위기</span><input class="input" id="f_mood"></label>
+        <label class="field"><span>좌석 및 공간</span><input class="input" id="f_space"></label>
+        <label class="field"><span>추천 포인트</span><textarea class="textarea" id="f_point"></textarea></label>
+        <label class="field"><span>기타 메모</span><textarea class="textarea" id="f_memo"></textarea></label>
+      </fieldset>
+      <fieldset class="fs"><legend>방문 기록</legend>
+        <div class="row">
+          <label class="field"><span>방문 날짜</span><input class="input" id="f_date" type="date"></label>
+          <label class="field"><span>방문자</span><input class="input" id="f_visitor"></label>
+        </div>
+      </fieldset>
+    </div>
+  </div>
+  <div class="modal-foot">
+    <button class="btn btn-ghost" type="button" data-close>취소</button>
+    <button class="btn btn-primary" type="button" id="saveBtn">저장하기</button>
+  </div>
+</div>
+
+<!-- Confirm -->
+<div class="modal confirm" id="confirmModal" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="modal-head"><h3 id="confirmTitle">삭제할까요?</h3></div>
+  <div class="modal-body"><p id="confirmText"></p></div>
+  <div class="modal-foot">
+    <button class="btn btn-ghost" type="button" id="confirmNo">취소</button>
+    <button class="btn btn-primary" type="button" id="confirmYes" style="background:var(--danger);color:#fff">삭제</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ================= 설정 ================= */
+var CONFIG = {
+  KAKAO_JS_KEY: '2505605b7c0aa7ffe754fee16c0badc2',                    // 카카오디벨로퍼스 JavaScript 키
+  SITE_DOMAIN: 'https://onebean-threefour.github.io',
+  SAMSUNG_STATION: {lat:37.508844, lng:127.063160},
+  DEFAULT_COMPANY: {lat:37.5106, lng:127.0601},  // 대략적인 위치. 화면의 ‘회사 위치 설정’으로 바꿀 수 있어요
+  RADIUS_M: 1000,
+  WALK_M_PER_MIN: 67,                           // 시속 약 4km
+  DETOUR: 1.3                                   // 직선거리 대비 실제 보행거리 보정
+};
+var STORE_KEY = 'obtf.coffee-spot-map.kakao.v1';
+var UI_KEY = 'obtf.coffee-spot-map.kakao.ui.v1';
+
+var TASTE_KEYS = [['aroma','향'],['acidity','산미'],['sweetness','단맛'],['nuttiness','고소함'],['body','바디감'],['overall','종합 만족도']];
+var FILTERS = [['all','전체'],['cafe','카페'],['roastery','로스터리'],['recommend','추천 카페'],['unvisited','미방문 카페']];
+
+/* ================= 아이콘 ================= */
+var IC = {
+  cup:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 9h11v4.5a4.5 4.5 0 0 1-4.5 4.5h-2a4.5 4.5 0 0 1-4.5-4.5z"/><path d="M15.5 10h1.3a2.4 2.4 0 0 1 0 4.8h-1.6"/><path d="M8 3.5c-.6.8.6 1.5 0 2.4M11.5 3.5c-.6.8.6 1.5 0 2.4"/></svg>',
+  bean:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="12" rx="6" ry="8.5" transform="rotate(32 12 12)"/><path d="M9 17.6c3.2-2.4.6-6.5 5.6-11.4"/></svg>',
+  star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 17l-5.8 3.3 1.4-6.4-4.9-4.4 6.5-.7z"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  walk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4.5" r="1.8"/><path d="M10 21l2-6 3 3v3M8 12l2-4 4 1 2 3 2 1M12 15l-1.5-4"/></svg>',
+  pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>',
+  close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
+  ext:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+  photo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="12" cy="12" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg>',
+  office:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M10 21v-4h4v4"/></svg>'
+};
+var PIN_SHAPE = '<svg class="shape" viewBox="0 0 36 45" aria-hidden="true"><path d="M18 43.5C16.6 38.6 2.5 29 2.5 17.5a15.5 15.5 0 0 1 31 0C33.5 29 19.4 38.6 18 43.5z"/></svg>';
+
+/* ================= 유틸 ================= */
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function has(v){return v!==null && v!==undefined && String(v).trim()!==''}
+function uid(){return 'c_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function won(n){var x=Number(n);return has(n)&&isFinite(x)?x.toLocaleString('ko-KR')+'원':''}
+function clamp(n,a,b){return Math.max(a,Math.min(b,n))}
+function lsGet(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+function fmtDate(d){if(!has(d))return '';var p=String(d).split('-');return p.length===3?p[0]+'.'+p[1]+'.'+p[2]:d}
+function validLL(p){return p&&isFinite(p.lat)&&isFinite(p.lng)&&Math.abs(p.lat)<=90&&Math.abs(p.lng)<=180}
+function distM(a,b){
+  var R=6371000,r=Math.PI/180,dLat=(b.lat-a.lat)*r,dLng=(b.lng-a.lng)*r;
+  var h=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLng/2)*Math.sin(dLng/2);
+  return 2*R*Math.asin(Math.sqrt(h));
+}
+function walkMin(p){return Math.max(1,Math.round(distM(store.company,p)*CONFIG.DETOUR/CONFIG.WALK_M_PER_MIN))}
+function fmtDist(m){return m<1000?Math.round(m/10)*10+'m':(m/1000).toFixed(1)+'km'}
+var toastTimer;
+function toast(msg){var t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show')},2600)}
+
+/* ================= 데이터 (Supabase 등으로 옮기기 쉬운 평평한 구조) ================= */
+function normalizeCafe(c){
+  c=c||{};var t=c.taste||{};
+  return {
+    id:c.id||uid(),
+    name:String(c.name||'').trim(),
+    type:c.type==='roastery'?'roastery':'cafe',
+    address:c.address||'',
+    walk_minutes:has(c.walk_minutes)?Number(c.walk_minutes):null,
+    photo:c.photo||'',
+    pin:validLL(c.pin)?{lat:+c.pin.lat,lng:+c.pin.lng}:null,
+    kakao_place_id:c.kakao_place_id||'',
+    kakao_place_url:c.kakao_place_url||'',
+    menus:Array.isArray(c.menus)?c.menus.filter(function(m){return m&&has(m.name)}).map(function(m){return {id:m.id||uid(),name:String(m.name).trim(),price:has(m.price)?Number(m.price):null,recommended:!!m.recommended}}):[],
+    bean_origin:c.bean_origin||'', bean_type:c.bean_type||'', roast_level:c.roast_level||'', coffee_note:c.coffee_note||'',
+    taste:{aroma:t.aroma||null,acidity:t.acidity||null,sweetness:t.sweetness||null,nuttiness:t.nuttiness||null,body:t.body||null,overall:t.overall||null},
+    mood:c.mood||'', space:c.space||'', recommend_point:c.recommend_point||'', memo:c.memo||'',
+    visited:!!c.visited, visit_date:c.visit_date||'', visitor:c.visitor||'', recommend:!!c.recommend,
+    is_sample:!!c.is_sample,
+    created_at:c.created_at||new Date().toISOString(),
+    updated_at:c.updated_at||new Date().toISOString()
+  };
+}
+function sampleCafes(){
+  var now=Date.now();
+  return [
+    normalizeCafe({name:'샘플 카페',type:'cafe',walk_minutes:6,is_sample:true,
+      pin:{lat:37.5093,lng:127.0577},
+      menus:[{name:'샘플 아메리카노',price:4500},{name:'샘플 라테',price:5000,recommended:true}],
+      bean_origin:'샘플 원산지',roast_level:'미디엄',coffee_note:'샘플 데이터입니다. 실제 장소나 방문 기록이 아니에요.',
+      taste:{aroma:3,acidity:2,sweetness:3,nuttiness:4,body:3,overall:3},
+      memo:'화면이 어떻게 보이는지 보여 주는 예시예요. 목록의 ‘샘플 지우기’로 한 번에 지울 수 있어요.',
+      created_at:new Date(now-2000).toISOString()}),
+    normalizeCafe({name:'샘플 로스터리',type:'roastery',walk_minutes:4,is_sample:true,recommend:true,visited:true,
+      pin:{lat:37.5121,lng:127.0626},
+      menus:[{name:'샘플 핸드드립',price:6000,recommended:true}],
+      bean_origin:'샘플 원산지',bean_type:'싱글 오리진',roast_level:'라이트',coffee_note:'샘플 데이터입니다. 실제 장소나 방문 기록이 아니에요.',
+      taste:{aroma:4,acidity:4,sweetness:3,nuttiness:2,body:2,overall:4},
+      created_at:new Date(now-1000).toISOString()})
+  ];
+}
+
+var store=lsGet(STORE_KEY);
+if(!store||!Array.isArray(store.cafes)){store={version:1,company:CONFIG.DEFAULT_COMPANY,cafes:sampleCafes()};lsSet(STORE_KEY,store)}
+if(!validLL(store.company))store.company=CONFIG.DEFAULT_COMPANY;
+store.cafes=store.cafes.map(normalizeCafe);
+var ui=lsGet(UI_KEY)||{};
+var state={filter:'all',query:'',sort:ui.sort||'near',selectedId:null,settingCompany:false};
+
+function persist(){
+  if(!lsSet(STORE_KEY,store)){toast('저장 공간이 가득 찼어요. 사진이 있는 카페 일부를 정리해 주세요.');return false}
+  return true;
+}
+function cafeById(id){return store.cafes.filter(function(c){return c.id===id})[0]}
+
+/* ================= 목록 계산 ================= */
+function matchFilter(c,f){
+  if(f==='cafe')return c.type==='cafe';
+  if(f==='roastery')return c.type==='roastery';
+  if(f==='recommend')return c.recommend;
+  if(f==='unvisited')return !c.visited;
+  return true;
+}
+function matchQuery(c,q){
+  if(!q)return true;q=q.toLowerCase();
+  if(c.name.toLowerCase().indexOf(q)>-1)return true;
+  if((c.bean_origin||'').toLowerCase().indexOf(q)>-1)return true;
+  return c.menus.some(function(m){return m.name.toLowerCase().indexOf(q)>-1});
+}
+function visibleCafes(){
+  var list=store.cafes.filter(function(c){return matchFilter(c,state.filter)&&matchQuery(c,state.query.trim())});
+  list.sort(function(a,b){
+    if(state.sort==='rating'){var ra=a.taste.overall||0,rb=b.taste.overall||0;if(rb!==ra)return rb-ra}
+    else if(state.sort==='near'){var wa=a.walk_minutes==null?1e9:a.walk_minutes,wb=b.walk_minutes==null?1e9:b.walk_minutes;if(wa!==wb)return wa-wb}
+    return (b.created_at||'').localeCompare(a.created_at||'');
+  });
+  return list;
+}
+function oneLine(c){
+  if(has(c.coffee_note))return c.coffee_note.split('\n')[0];
+  return [c.bean_origin,c.roast_level?c.roast_level+' 로스팅':''].filter(has).join(', ');
+}
+function starsHtml(n){
+  if(!n)return '';var h='<span class="stars" aria-label="종합 '+n+'점">';
+  for(var i=1;i<=5;i++)h+=IC.star.replace('<svg','<svg class="'+(i<=n?'':'off')+'"');
+  return h+'</span>';
+}
+
+/* ================= 렌더: 요약·필터·목록 ================= */
+function renderSummary(){
+  var c=store.cafes;
+  var items=[[c.length,'등록된 카페'],[c.filter(function(x){return x.visited}).length,'방문한 카페'],[c.filter(function(x){return x.recommend}).length,'추천 카페']];
+  $('#summary').innerHTML=items.map(function(i){return '<div class="stat"><div class="stat-num">'+i[0]+'</div><div class="stat-label">'+i[1]+'</div></div>'}).join('');
+}
+function renderFilters(){
+  $('#filters').innerHTML=FILTERS.map(function(f){
+    var n=store.cafes.filter(function(c){return matchFilter(c,f[0])}).length;
+    return '<button type="button" class="chip" data-filter="'+f[0]+'" aria-pressed="'+(state.filter===f[0])+'">'+f[1]+'<span class="n">'+n+'</span></button>';
+  }).join('');
+}
+function renderList(){
+  var list=visibleCafes();
+  $('#listCount').textContent=list.length+'곳';
+  $('#clearSamples').hidden=!store.cafes.some(function(c){return c.is_sample});
+  if(!list.length){
+    $('#list').innerHTML='<div class="list-empty">'+(store.cafes.length?
+      '<strong>조건에 맞는 카페가 없어요</strong>검색어를 바꾸거나 필터를 ‘전체’로 돌려 보세요.':
+      '<strong>아직 등록된 카페가 없어요</strong>오른쪽 위 ‘카페 등록’으로 첫 커피 스팟을 남겨 보세요.')+'</div>';
+    return;
+  }
+  $('#list').innerHTML=list.map(function(c){
+    var sig=c.menus[0], line=oneLine(c);
+    return '<button type="button" class="card'+(c.id===state.selectedId?' active':'')+'" data-card="'+c.id+'">'+
+      '<div class="card-photo">'+(c.photo?'<img src="'+c.photo+'" alt="" loading="lazy">':(c.type==='roastery'?IC.bean:IC.cup))+'</div>'+
+      '<div class="card-body">'+
+        '<div class="card-top"><span class="card-name">'+esc(c.name)+'</span>'+
+          (c.recommend?'<span class="tag rec" style="padding:1px 7px">추천</span>':'')+
+          (c.is_sample?'<span class="tag sample" style="padding:0 7px">샘플 데이터</span>':'')+'</div>'+
+        '<div class="card-line">'+[c.type==='roastery'?'로스터리':'카페',c.walk_minutes!=null?'도보 '+c.walk_minutes+'분':'',c.visited?'방문함':'미방문'].filter(has).join(', ')+'</div>'+
+        (sig?'<div class="card-menu"><span>'+esc(sig.name)+'</span>'+(sig.price!=null?'<b>'+won(sig.price)+'</b>':'')+'</div>':'')+
+        (line?'<div class="card-line">'+esc(line)+'</div>':'')+
+        '<div class="card-foot">'+starsHtml(c.taste.overall)+(c.pin?'':'<span class="no-pin">지도 위치 미지정</span>')+'</div>'+
+      '</div></button>';
+  }).join('');
+}
+
+/* ================= 렌더: 상세 카드 ================= */
+function kv(rows){
+  rows=rows.filter(function(r){return has(r[1])});
+  return rows.length?'<dl class="kv">'+rows.map(function(r){return '<dt>'+r[0]+'</dt><dd>'+esc(r[1])+'</dd>'}).join('')+'</dl>':'';
+}
+function sec(title,inner){return inner?'<div class="d-sec"><h4>'+title+'</h4>'+inner+'</div>':''}
+function kakaoLink(c){
+  if(c.kakao_place_url)return c.kakao_place_url;
+  if(c.pin)return 'https://map.kakao.com/link/map/'+encodeURIComponent(c.name)+','+c.pin.lat+','+c.pin.lng;
+  return 'https://map.kakao.com/link/search/'+encodeURIComponent(has(c.address)?c.address:c.name);
+}
+function isSheet(){return window.matchMedia('(max-width:1020px)').matches}
+function renderDetail(){
+  var el=$('#detail'),c=cafeById(state.selectedId);
+  if(!c){
+    el.classList.add('is-empty');el.classList.remove('open');$('#sheetBackdrop').classList.remove('show');
+    el.innerHTML='<div class="detail-empty">'+IC.pin+'<h3>지도에서 핀을 눌러 보세요</h3><p>카페의 메뉴, 가격, 원두와 맛 평가를 여기서 볼 수 있어요.</p></div>';
+    return;
+  }
+  el.classList.remove('is-empty');
+  var recCoffees=c.menus.filter(function(m){return m.recommended}).map(function(m){return m.name}).join(', ');
+  var menuHtml=c.menus.length?'<ul class="menu-list">'+c.menus.map(function(m,i){
+    return '<li><span>'+esc(m.name)+(i===0?' <span class="rec-mark">대표</span>':(m.recommended?' <span class="rec-mark">추천</span>':''))+'</span><span class="dots"></span><span class="price">'+(m.price!=null?won(m.price):'')+'</span></li>';
+  }).join('')+'</ul>':'';
+  var coffee=menuHtml+kv([['추천 커피',recCoffees],['원두 원산지',c.bean_origin],['원두 종류',c.bean_type],['로스팅',c.roast_level]])+
+    (has(c.coffee_note)?'<p class="prose" style="margin-top:10px">'+esc(c.coffee_note)+'</p>':'');
+  var tastes=TASTE_KEYS.filter(function(k){return c.taste[k[0]]});
+  var tasteHtml=tastes.length?'<div class="taste">'+tastes.map(function(k){
+    var v=c.taste[k[0]],bars='';for(var i=1;i<=5;i++)bars+='<i class="'+(i<=v?'on':'')+'"></i>';
+    return '<div class="taste-row'+(k[0]==='overall'?' overall':'')+'"><span>'+k[1]+'</span><div class="taste-bar">'+bars+'</div><b>'+v+'</b></div>';
+  }).join('')+'</div>':'';
+  var etc=kv([['분위기',c.mood],['좌석·공간',c.space],['추천 이유',c.recommend_point],['방문 날짜',fmtDate(c.visit_date)],['방문자',c.visitor]])+
+    (has(c.memo)?'<p class="prose" style="margin-top:10px">'+esc(c.memo)+'</p>':'');
+  var dist=c.pin?distM(store.company,c.pin):null;
+  el.innerHTML='<span class="sheet-handle"></span>'+
+    '<div class="d-photo'+(c.photo?'':' no-img')+'">'+(c.photo?'<img src="'+c.photo+'" alt="'+esc(c.name)+' 사진">':'<div class="ph">'+(c.type==='roastery'?IC.bean:IC.cup)+'</div>')+
+      '<button type="button" class="d-close" id="detailClose" aria-label="상세 닫기">'+IC.close+'</button></div>'+
+    '<div class="d-body">'+
+      '<div class="d-tags">'+
+        '<span class="tag">'+(c.type==='roastery'?IC.bean+'로스터리':IC.cup+'일반 카페')+'</span>'+
+        (c.recommend?'<span class="tag rec">'+IC.star+'추천 카페</span>':'')+
+        '<span class="tag'+(c.visited?' visited':'')+'">'+(c.visited?IC.check+'방문함':'아직 안 가 봤어요')+'</span>'+
+        (c.is_sample?'<span class="tag sample">샘플 데이터</span>':'')+
+      '</div>'+
+      '<h2 class="d-name">'+esc(c.name)+'</h2>'+
+      '<div class="d-meta">'+
+        (c.walk_minutes!=null?'<span>'+IC.walk+'회사에서 도보 '+c.walk_minutes+'분</span>':'')+
+        (dist!=null?'<span>직선 '+fmtDist(dist)+'</span>':'')+
+        (has(c.address)?'<span>'+IC.pin+esc(c.address)+'</span>':'')+
+        (c.pin?'':'<span class="no-pin">지도 위치 미지정</span>')+
+      '</div>'+
+      sec('커피',coffee)+sec('맛 평가',tasteHtml)+sec('매장과 방문 기록',etc)+
+      '<div class="d-actions">'+
+        '<a class="btn btn-primary" href="'+esc(kakaoLink(c))+'" target="_blank" rel="noopener noreferrer">'+IC.ext+'카카오맵에서 위치 확인</a>'+
+        '<button type="button" class="btn btn-ghost" data-edit="'+c.id+'">'+IC.edit+'정보 수정</button>'+
+        '<button type="button" class="btn btn-danger" data-del="'+c.id+'">'+IC.trash+'삭제</button>'+
+      '</div>'+
+    '</div>';
+  el.scrollTop=0;
+  if(isSheet()){el.classList.add('open');$('#sheetBackdrop').classList.add('show')}
+}
+
+/* ================= 카카오맵 ================= */
+var K=null, map=null, overlays={}, companyOverlay=null, circle=null, mapReady=false;
+
+function LL(p){return new K.LatLng(p.lat,p.lng)}
+function pinEl(c){
+  var b=document.createElement('button');
+  b.type='button';
+  b.className='pin pin--'+c.type+(c.recommend?' is-rec':'')+(c.visited?' is-visited':'')+(c.id===state.selectedId?' active':'');
+  b.setAttribute('data-id',c.id);b.setAttribute('aria-label',c.name);
+  b.innerHTML=PIN_SHAPE+'<span class="ico">'+(c.type==='roastery'?IC.bean:IC.cup)+'</span>'+
+    (c.recommend?'<span class="badge b-star">'+IC.star+'</span>':'')+
+    (c.visited?'<span class="badge b-check">'+IC.check+'</span>':'')+
+    '<span class="tip">'+esc(c.name)+'</span>';
+  b.addEventListener('click',function(e){e.stopPropagation();if(state.settingCompany)return;select(c.id)});
+  return b;
+}
+function renderPins(){
+  if(!mapReady)return;
+  Object.keys(overlays).forEach(function(id){overlays[id].setMap(null)});overlays={};
+  visibleCafes().forEach(function(c){
+    if(!c.pin)return;
+    var o=new K.CustomOverlay({position:LL(c.pin),content:pinEl(c),xAnchor:.5,yAnchor:1,clickable:true,zIndex:c.id===state.selectedId?20:(c.recommend?4:3)});
+    o.setMap(map);overlays[c.id]=o;
+  });
+}
+function renderCompany(){
+  if(!mapReady)return;
+  if(companyOverlay)companyOverlay.setMap(null);
+  var d=document.createElement('div');d.className='company';
+  d.innerHTML='<div class="dot">'+IC.office+'</div><span>회사</span>';
+  companyOverlay=new K.CustomOverlay({position:LL(store.company),content:d,xAnchor:.5,yAnchor:.35,zIndex:2});
+  companyOverlay.setMap(map);
+}
+function mapFail(kind){
+  var msg=$('#mapMsg');msg.hidden=false;
+  msg.innerHTML='<h3>지도를 불러오지 못했어요</h3>'+
+    '<p>카페 목록과 등록은 그대로 쓸 수 있어요. 지도는 아래 항목을 확인한 뒤 새로고침하면 떠요.</p>'+
+    '<ol>'+
+      '<li>카카오디벨로퍼스 [카카오맵] &gt; [사용 설정]이 ON인지</li>'+
+      '<li>[JavaScript SDK 도메인]에 <code>'+esc(CONFIG.SITE_DOMAIN)+'</code>이 등록됐는지</li>'+
+      '<li>코드의 키가 REST API 키가 아닌 JavaScript 키인지</li>'+
+      '<li>오늘 무료 사용량을 다 썼다면 다음 날 다시 떠요</li>'+
+    '</ol>'+
+    (location.protocol==='file:'?'<p>지금은 파일을 직접 연 상태예요. 등록된 주소(GitHub Pages)에서 열어야 지도가 떠요.</p>':'');
+  if(kind)console.warn('Kakao map load failed:',kind);
+}
+function loadKakao(){
+  var done=false;
+  var timer=setTimeout(function(){if(!done){done=true;mapFail('timeout')}},12000);
+  var s=document.createElement('script');
+  s.src='https://dapi.kakao.com/v2/maps/sdk.js?appkey='+encodeURIComponent(CONFIG.KAKAO_JS_KEY)+'&libraries=services&autoload=false';
+  s.onerror=function(){if(done)return;done=true;clearTimeout(timer);mapFail('script')};
+  s.onload=function(){
+    if(done)return;
+    if(!(window.kakao&&window.kakao.maps&&window.kakao.maps.load)){done=true;clearTimeout(timer);mapFail('sdk');return}
+    window.kakao.maps.load(function(){
+      if(done)return;done=true;clearTimeout(timer);
+      try{initMap()}catch(err){mapFail(err&&err.message)}
+    });
+  };
+  document.head.appendChild(s);
+}
+function initMap(){
+  K=window.kakao.maps;
+  $('#mapMsg').hidden=true;
+  map=new K.Map($('#map'),{center:LL(store.company),level:4});
+  map.addControl(new K.ZoomControl(),K.ControlPosition.RIGHT);
+  circle=new K.Circle({center:LL(CONFIG.SAMSUNG_STATION),radius:CONFIG.RADIUS_M,strokeWeight:2,strokeColor:'#8A6045',strokeOpacity:.75,strokeStyle:'shortdash',fillColor:'#C69A6D',fillOpacity:.07});
+  circle.setMap(map);
+  K.event.addListener(map,'click',function(e){
+    if(state.settingCompany){
+      var ll=e.latLng;store.company={lat:ll.getLat(),lng:ll.getLng()};
+      persist();endSetCompany();renderCompany();
+      if(state.selectedId)renderDetail();
+      toast('회사 위치를 저장했어요');
+      return;
+    }
+    deselect();
+  });
+  mapReady=true;
+  renderCompany();renderPins();
+  if(state.selectedId){var c=cafeById(state.selectedId);if(c&&c.pin)map.panTo(LL(c.pin))}
+}
+function relayoutMain(){if(mapReady){var ctr=map.getCenter();map.relayout();map.setCenter(ctr)}}
+function startSetCompany(){
+  if(!mapReady){toast('지도가 뜬 뒤에 회사 위치를 정할 수 있어요');return}
+  state.settingCompany=true;$('#setBanner').classList.add('show');$('#map').classList.add('setting');
+  deselect();relayoutMain();
+}
+function endSetCompany(){state.settingCompany=false;$('#setBanner').classList.remove('show');$('#map').classList.remove('setting');relayoutMain()}
+
+/* ================= 선택 ================= */
+function markActive(){
+  Object.keys(overlays).forEach(function(id){
+    var el=overlays[id].getContent();var on=id===state.selectedId;
+    el.classList.toggle('active',on);overlays[id].setZIndex(on?20:3);
+  });
+  $$('.card').forEach(function(p){p.classList.toggle('active',p.getAttribute('data-card')===state.selectedId)});
+}
+function select(id,opts){
+  opts=opts||{};var c=cafeById(id);if(!c)return;
+  state.selectedId=id;
+  if(mapReady&&c.pin&&!overlays[id])renderPins();
+  markActive();renderDetail();
+  if(mapReady&&c.pin){
+    if(opts.fromList&&map.getLevel()>4)map.setLevel(4);
+    map.panTo(LL(c.pin));
+  }
+  if(opts.fromList&&c.pin&&!isSheet())$('#mapPanel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function deselect(){
+  if(!state.selectedId)return;
+  state.selectedId=null;markActive();renderDetail();
+}
+function renderAll(){renderSummary();renderFilters();renderList();renderDetail();renderPins()}
+
+/* ================= 이벤트: 메인 ================= */
+$('#filters').addEventListener('click',function(e){var b=e.target.closest('[data-filter]');if(!b)return;state.filter=b.getAttribute('data-filter');renderFilters();renderList();renderPins()});
+$('#list').addEventListener('click',function(e){var b=e.target.closest('[data-card]');if(b){e.stopPropagation();select(b.getAttribute('data-card'),{fromList:true})}});
+$('#detail').addEventListener('click',function(e){
+  if(e.target.closest('#detailClose')){deselect();return}
+  var ed=e.target.closest('[data-edit]');if(ed){openEditor(ed.getAttribute('data-edit'));return}
+  var dl=e.target.closest('[data-del]');if(dl)askDelete(dl.getAttribute('data-del'));
+});
+$('#sheetBackdrop').addEventListener('click',deselect);
+document.addEventListener('click',function(e){
+  if(!state.selectedId)return;
+  if(e.target.closest('#detail,#map,[data-card],.modal,.backdrop,#filters,.list-tools,.map-actions'))return;
+  deselect();
+});
+$('#toCompany').addEventListener('click',function(){if(mapReady){map.setLevel(4);map.panTo(LL(store.company))}});
+$('#setCompany').addEventListener('click',startSetCompany);
+$('#setCancel').addEventListener('click',endSetCompany);
+$('#search').addEventListener('input',function(e){state.query=e.target.value;renderList();renderPins()});
+$('#sort').value=state.sort;
+$('#sort').addEventListener('change',function(e){state.sort=e.target.value;lsSet(UI_KEY,{sort:state.sort});renderList()});
+$('#addBtn').addEventListener('click',function(){openEditor(null)});
+$('#clearSamples').addEventListener('click',function(){
+  var n=store.cafes.filter(function(c){return c.is_sample}).length;
+  confirmDialog('샘플 데이터를 지울까요?','예시로 넣어 둔 샘플 카페 '+n+'곳을 지워요. 직접 등록한 카페는 그대로예요.',function(){
+    store.cafes=store.cafes.filter(function(c){return !c.is_sample});
+    if(state.selectedId&&!cafeById(state.selectedId))state.selectedId=null;
+    persist();renderAll();toast('샘플 데이터를 지웠어요');
+  },'지우기');
+});
+var rT;window.addEventListener('resize',function(){clearTimeout(rT);rT=setTimeout(function(){
+  relayoutMain();
+  if(!isSheet()){$('#detail').classList.remove('open');$('#sheetBackdrop').classList.remove('show')}
+  else if(state.selectedId){$('#detail').classList.add('open');$('#sheetBackdrop').classList.add('show')}
+},100)});
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Escape')return;
+  if($('#confirmModal').classList.contains('show')){closeConfirm();return}
+  if($('#editModal').classList.contains('show')){closeEditor();return}
+  if(state.settingCompany){endSetCompany();return}
+  deselect();
+});
+
+/* ================= 사진 압축 ================= */
+function compressImage(file,maxSide,quality,cb){
+  var r=new FileReader();r.onerror=function(){cb(null)};
+  r.onload=function(){
+    var img=new Image();img.onerror=function(){cb(null)};
+    img.onload=function(){
+      var s=Math.min(1,maxSide/Math.max(img.width,img.height)),w=Math.round(img.width*s),h=Math.round(img.height*s);
+      var cv=document.createElement('canvas');cv.width=w;cv.height=h;
+      var ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);
+      try{cb(cv.toDataURL('image/jpeg',quality))}catch(err){cb(null)}
+    };
+    img.src=r.result;
+  };
+  r.readAsDataURL(file);
+}
+
+/* ================= 등록·수정 ================= */
+var draft=null,editingId=null,lastFocus=null,pmap=null,pmarker=null,pcompany=null;
+function openModal(el){lastFocus=document.activeElement;$('#backdrop').classList.add('show');el.classList.add('show');document.body.style.overflow='hidden'}
+function closeModal(el){el.classList.remove('show');if(!$$('.modal.show').length){$('#backdrop').classList.remove('show');document.body.style.overflow=''}if(lastFocus&&lastFocus.focus){try{lastFocus.focus()}catch(e){}}}
+
+function openEditor(id){
+  editingId=id;
+  var src=id?cafeById(id):null;
+  draft=JSON.parse(JSON.stringify(src||normalizeCafe({})));
+  if(!draft.menus.length)draft.menus=[{id:uid(),name:'',price:null,recommended:false}];
+  $('#editTitle').textContent=id?'카페 정보 수정':'카페 등록';
+  $('#saveBtn').textContent=id?'수정 내용 저장':'저장하기';
+  $('#placeQuery').value='';$('#placeResults').innerHTML='';
+  $('#f_name').value=draft.name;$('#f_address').value=draft.address;$('#f_walk').value=draft.walk_minutes==null?'':draft.walk_minutes;
+  $('#f_visited').checked=draft.visited;$('#f_recommend').checked=draft.recommend;
+  $('#f_origin').value=draft.bean_origin;$('#f_bean').value=draft.bean_type;$('#f_roast').value=draft.roast_level;$('#f_note').value=draft.coffee_note;
+  $('#f_mood').value=draft.mood;$('#f_space').value=draft.space;$('#f_point').value=draft.recommend_point;$('#f_memo').value=draft.memo;
+  $('#f_date').value=draft.visit_date;$('#f_visitor').value=draft.visitor;
+  setType(draft.type);renderPhoto();renderMenus();renderRates();switchTab('basic');
+  openModal($('#editModal'));
+  $('#editBody').scrollTop=0;
+  setTimeout(setupPicker,60);
+}
+function closeEditor(){closeModal($('#editModal'));draft=null}
+$$('#editModal [data-close]').forEach(function(b){b.addEventListener('click',closeEditor)});
+$('#backdrop').addEventListener('click',function(){
+  if($('#confirmModal').classList.contains('show'))closeConfirm();
+  else if($('#editModal').classList.contains('show'))closeEditor();
+});
+function switchTab(t){
+  $$('#editModal .tab').forEach(function(b){b.setAttribute('aria-selected',b.getAttribute('data-tab')===t)});
+  $$('#editModal [data-panel]').forEach(function(p){p.hidden=p.getAttribute('data-panel')!==t});
+  $('#editBody').scrollTop=0;
+  if(t==='basic')setTimeout(setupPicker,30);
+}
+$$('#editModal .tab').forEach(function(b){b.addEventListener('click',function(){switchTab(b.getAttribute('data-tab'))})});
+function setType(t){draft.type=t;$$('#f_type button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-v')===t)})}
+$('#f_type').addEventListener('click',function(e){var b=e.target.closest('[data-v]');if(b)setType(b.getAttribute('data-v'))});
+
+/* 핀 위치 지도 */
+function setupPicker(){
+  if(!draft)return;
+  if(!mapReady){
+    $('#pickerMap').innerHTML='<div class="map-msg"><p>지도가 아직 뜨지 않아서 위치를 고를 수 없어요. 다른 정보는 먼저 저장하고, 위치는 나중에 수정할 수 있어요.</p></div>';
+    updatePickerUi();return;
+  }
+  var center=draft.pin?LL(draft.pin):LL(store.company);
+  if(!pmap){
+    pmap=new K.Map($('#pickerMap'),{center:center,level:3});
+    pmap.addControl(new K.ZoomControl(),K.ControlPosition.RIGHT);
+    var d=document.createElement('div');d.className='company';d.innerHTML='<div class="dot">'+IC.office+'</div><span>회사</span>';
+    pcompany=new K.CustomOverlay({position:LL(store.company),content:d,xAnchor:.5,yAnchor:.35,zIndex:1});pcompany.setMap(pmap);
+    var m=document.createElement('div');m.className='pick-k';m.innerHTML=PIN_SHAPE.replace('class="shape"','');
+    pmarker=new K.CustomOverlay({content:m,xAnchor:.5,yAnchor:1,zIndex:5});
+    K.event.addListener(pmap,'click',function(e){
+      if(!draft)return;
+      setDraftPin({lat:e.latLng.getLat(),lng:e.latLng.getLng()},false);
+    });
+  }
+  pmap.relayout();
+  pcompany.setPosition(LL(store.company));
+  pmap.setLevel(3);pmap.setCenter(center);
+  updatePickerUi();
+}
+function setDraftPin(p,recenter){
+  draft.pin={lat:Math.round(p.lat*1e6)/1e6,lng:Math.round(p.lng*1e6)/1e6};
+  if(!$('#f_walk').value)$('#f_walk').value=walkMin(draft.pin);
+  updatePickerUi();
+  if(recenter&&pmap)pmap.panTo(LL(draft.pin));
+}
+function updatePickerUi(){
+  var hint=$('#distHint');
+  if(pmarker){if(draft.pin){pmarker.setPosition(LL(draft.pin));pmarker.setMap(pmap)}else pmarker.setMap(null)}
+  $('#pinClear').hidden=!draft.pin;
+  $('#pickerNote').textContent=draft.pin?'핀을 놓았어요. 다른 곳을 누르면 위치가 바뀌어요.':'검색 결과를 고르거나 지도를 눌러 핀을 놓으세요.';
+  if(draft.pin){
+    var m=distM(store.company,draft.pin),w=walkMin(draft.pin);
+    hint.hidden=false;
+    hint.innerHTML='<span>회사에서 직선 '+fmtDist(m)+', 걸어서 약 '+w+'분 (추정)</span><button type="button" class="linkbtn" id="useWalk">도보 시간에 넣기</button>';
+  }else{hint.hidden=true;hint.innerHTML=''}
+}
+$('#distHint').addEventListener('click',function(e){if(e.target.closest('#useWalk')&&draft&&draft.pin){$('#f_walk').value=walkMin(draft.pin);toast('도보 시간을 넣었어요')}});
+$('#pinClear').addEventListener('click',function(){draft.pin=null;draft.kakao_place_id='';draft.kakao_place_url='';updatePickerUi()});
+
+/* 장소 검색 */
+var lastResults=[];
+function placeSearch(){
+  var q=$('#placeQuery').value.trim(),box=$('#placeResults');
+  if(!q){$('#placeQuery').focus();return}
+  if(!(mapReady&&K.services)){box.innerHTML='<li class="none">지도가 떠야 검색할 수 있어요. 이름과 주소를 직접 입력해 주세요.</li>';return}
+  box.innerHTML='<li class="none">찾는 중…</li>';
+  var ps=new K.services.Places();
+  ps.keywordSearch(q,function(data,status){
+    if(status===K.services.Status.OK){
+      lastResults=data.slice(0,8);
+      box.innerHTML=lastResults.map(function(p,i){
+        var d=distM(store.company,{lat:+p.y,lng:+p.x});
+        return '<li><button type="button" data-r="'+i+'"><b>'+esc(p.place_name)+'</b><small>'+esc(p.road_address_name||p.address_name)+', 회사에서 '+fmtDist(d)+'</small></button></li>';
+      }).join('');
+    }else if(status===K.services.Status.ZERO_RESULT){
+      box.innerHTML='<li class="none">검색 결과가 없어요. 이름을 줄이거나 주소로 검색해 보세요.</li>';
+    }else{
+      box.innerHTML='<li class="none">지금은 검색할 수 없어요. 지도를 직접 눌러 위치를 정해 주세요.</li>';
+    }
+  },{location:LL(store.company),radius:5000,sort:K.services.SortBy.ACCURACY});
+}
+$('#placeSearch').addEventListener('click',placeSearch);
+$('#placeQuery').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();placeSearch()}});
+$('#placeResults').addEventListener('click',function(e){
+  var b=e.target.closest('[data-r]');if(!b||!draft)return;
+  var p=lastResults[+b.getAttribute('data-r')];if(!p)return;
+  if(!$('#f_name').value.trim())$('#f_name').value=p.place_name;
+  $('#f_address').value=p.road_address_name||p.address_name||'';
+  draft.kakao_place_id=p.id||'';draft.kakao_place_url=p.place_url||'';
+  if(/로스터리|로스팅/.test(p.place_name+' '+(p.category_name||'')))setType('roastery');
+  $('#f_walk').value='';
+  setDraftPin({lat:+p.y,lng:+p.x},true);
+  $('#placeResults').innerHTML='';
+  toast('‘'+p.place_name+'’ 위치를 넣었어요');
+});
+
+/* 사진 */
+function renderPhoto(){$('#photoPrev').innerHTML=draft.photo?'<img src="'+draft.photo+'" alt="">':IC.photo;$('#photoRemove').hidden=!draft.photo}
+$('#f_photo').addEventListener('change',function(e){
+  var f=e.target.files[0];e.target.value='';if(!f)return;
+  compressImage(f,900,0.76,function(src){if(!src){toast('사진을 읽지 못했어요. 다른 파일을 골라 주세요.');return}if(draft){draft.photo=src;renderPhoto()}});
+});
+$('#photoRemove').addEventListener('click',function(){draft.photo='';renderPhoto()});
+
+/* 메뉴 */
+function renderMenus(){
+  $('#menus').innerHTML=draft.menus.map(function(m,i){
+    return '<div class="menu-row" data-i="'+i+'">'+
+      '<input class="input" data-k="name" placeholder="'+(i===0?'대표 메뉴 이름':'메뉴 이름')+'" value="'+esc(m.name)+'" aria-label="메뉴 이름">'+
+      '<input class="input" data-k="price" type="number" min="0" step="100" inputmode="numeric" placeholder="가격(원)" value="'+(m.price==null?'':m.price)+'" aria-label="가격">'+
+      '<label class="toggle"><input type="checkbox" data-k="recommended"'+(m.recommended?' checked':'')+'>추천</label>'+
+      '<button type="button" class="icon-btn" data-rm aria-label="메뉴 삭제">'+IC.close+'</button></div>';
+  }).join('');
+}
+function menuInput(e){
+  var row=e.target.closest('[data-i]');if(!row)return;var m=draft.menus[+row.getAttribute('data-i')],k=e.target.getAttribute('data-k');
+  if(k==='name')m.name=e.target.value;else if(k==='price')m.price=e.target.value===''?null:Number(e.target.value);else if(k==='recommended')m.recommended=e.target.checked;
+}
+$('#menus').addEventListener('input',menuInput);
+$('#menus').addEventListener('change',menuInput);
+$('#menus').addEventListener('click',function(e){
+  var b=e.target.closest('[data-rm]');if(!b)return;
+  draft.menus.splice(+b.closest('[data-i]').getAttribute('data-i'),1);
+  if(!draft.menus.length)draft.menus.push({id:uid(),name:'',price:null,recommended:false});renderMenus();
+});
+$('#addMenu').addEventListener('click',function(){draft.menus.push({id:uid(),name:'',price:null,recommended:false});renderMenus();var ins=$$('#menus [data-k="name"]');ins[ins.length-1].focus()});
+
+/* 맛 평가 */
+function renderRates(){
+  $('#rates').innerHTML=TASTE_KEYS.map(function(k){
+    var v=draft.taste[k[0]],b='';
+    for(var i=1;i<=5;i++)b+='<button type="button" data-k="'+k[0]+'" data-v="'+i+'" class="'+(v&&i<=v?'on':'')+'" aria-label="'+k[1]+' '+i+'점" aria-pressed="'+(v===i)+'">'+i+'</button>';
+    return '<div class="rate-row"><span>'+k[1]+'</span><div class="rate-dots">'+b+'</div></div>';
+  }).join('');
+}
+$('#rates').addEventListener('click',function(e){
+  var b=e.target.closest('[data-k]');if(!b)return;var k=b.getAttribute('data-k'),v=+b.getAttribute('data-v');
+  draft.taste[k]=draft.taste[k]===v?null:v;renderRates();
+});
+
+/* 저장 */
+$('#saveBtn').addEventListener('click',function(){
+  var name=$('#f_name').value.trim();
+  if(!name){switchTab('basic');$('#f_name').focus();toast('카페 이름을 입력해 주세요');return}
+  var walk=$('#f_walk').value.trim();
+  var data=normalizeCafe(Object.assign({},draft,{
+    name:name,address:$('#f_address').value.trim(),walk_minutes:walk===''?null:clamp(Math.round(+walk),0,999),
+    visited:$('#f_visited').checked,recommend:$('#f_recommend').checked,
+    bean_origin:$('#f_origin').value.trim(),bean_type:$('#f_bean').value.trim(),roast_level:$('#f_roast').value,coffee_note:$('#f_note').value.trim(),
+    mood:$('#f_mood').value.trim(),space:$('#f_space').value.trim(),recommend_point:$('#f_point').value.trim(),memo:$('#f_memo').value.trim(),
+    visit_date:$('#f_date').value,visitor:$('#f_visitor').value.trim(),updated_at:new Date().toISOString()
+  }));
+  var prev=JSON.stringify(store.cafes),wasEdit=!!editingId;
+  if(wasEdit){data.is_sample=false;store.cafes=store.cafes.map(function(c){return c.id===editingId?data:c})}
+  else{data.created_at=new Date().toISOString();store.cafes.push(data)}
+  if(!persist()){store.cafes=JSON.parse(prev);return}
+  closeEditor();
+  state.query='';$('#search').value='';
+  if(!matchFilter(data,state.filter))state.filter='all';
+  state.selectedId=data.id;
+  renderAll();
+  if(mapReady&&data.pin)map.panTo(LL(data.pin));
+  toast(wasEdit?'수정 내용을 저장했어요':(data.pin?'카페를 등록하고 지도에 핀을 추가했어요':'카페를 등록했어요. 지도 위치는 나중에 정할 수 있어요'));
+});
+
+/* 확인 창 */
+var confirmCb=null;
+function confirmDialog(title,text,cb,yesLabel){
+  $('#confirmTitle').textContent=title;$('#confirmText').textContent=text;$('#confirmYes').textContent=yesLabel||'삭제';
+  confirmCb=cb;openModal($('#confirmModal'));setTimeout(function(){$('#confirmNo').focus()},30);
+}
+function closeConfirm(){confirmCb=null;closeModal($('#confirmModal'))}
+$('#confirmNo').addEventListener('click',closeConfirm);
+$('#confirmYes').addEventListener('click',function(){var cb=confirmCb;closeConfirm();if(cb)cb()});
+function askDelete(id){
+  var c=cafeById(id);if(!c)return;
+  confirmDialog('‘'+c.name+'’을(를) 삭제할까요?','지도 핀과 기록이 모두 지워지고 되돌릴 수 없어요.',function(){
+    store.cafes=store.cafes.filter(function(x){return x.id!==id});
+    state.selectedId=null;persist();renderAll();toast('카페를 삭제했어요');
+  });
+}
+
+/* ================= 시작 ================= */
+renderAll();
+loadKakao();
+})();
+</script>
+</body>
+</html>
