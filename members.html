@@ -519,6 +519,31 @@ html,body{height:auto}
   .sec-h h2{font-size:28px}
   .gate h1{font-size:44px}
 }
+#printArea{display:none}
+@page{size:A4;margin:15mm 14mm 16mm}
+@media print{
+  html,body{background:#fff!important;height:auto!important;overflow:visible!important;padding:0!important}
+  body::before{display:none}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block!important;color:#111;font-family:var(--ko);font-size:10pt;line-height:1.6}
+  .pr-top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1.5pt solid #111;padding-bottom:6pt}
+  .pr-brand{font-family:var(--serif);font-size:13pt;letter-spacing:.06em}
+  .pr-doc{font-family:var(--en);font-size:8.5pt;letter-spacing:.14em;text-transform:uppercase;color:#555}
+  .pr-title{margin:14pt 0 2pt;font-size:18pt;font-weight:600}
+  .pr-sub{margin:0;color:#555;font-size:9.5pt}
+  .pr-h{margin:16pt 0 6pt;font-size:10.5pt;font-weight:600;border-bottom:.6pt solid #111;padding-bottom:3pt;break-after:avoid}
+  .pr-t{width:100%;border-collapse:collapse;font-size:9.3pt}
+  .pr-t th,.pr-t td{border:.6pt solid #999;padding:4pt 6pt;text-align:left;vertical-align:top}
+  .pr-t th{background:#F1EEE8;font-weight:600;white-space:nowrap}
+  .pr-t td.n,.pr-t th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .pr-t tr{break-inside:avoid}
+  .pr-t tfoot td{font-weight:600;background:#FAF8F4}
+  .pr-sign{display:grid;grid-template-columns:repeat(3,1fr);margin-top:18pt;border:.6pt solid #999;break-inside:avoid}
+  .pr-sign div{padding:5pt 8pt;border-left:.6pt solid #999;min-height:22mm;font-size:9pt}
+  .pr-sign div:first-child{border-left:0}
+  .pr-sign b{display:block;font-weight:600;margin-bottom:4pt}
+  .pr-foot{margin-top:12pt;font-family:var(--en);font-size:8pt;color:#777;display:flex;justify-content:space-between}
+}
 </style>
 </head>
 <body>
@@ -565,7 +590,7 @@ html,body{height:auto}
       <span class="mon-label" id="monLabel"></span>
       <button type="button" id="nextM" aria-label="다음 달"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
-    <button type="button" class="lnk" id="csv">CSV로 내보내기</button>
+    <span style="display:flex;gap:16px;flex-wrap:wrap"><button type="button" class="lnk" id="monthPrint">월별 보고서 출력</button><button type="button" class="lnk" id="csv">CSV로 내보내기</button></span>
   </div>
 
   <section class="sum" id="sum"></section>
@@ -669,6 +694,7 @@ html,body{height:auto}
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
+<div id="printArea" aria-hidden="true"></div>
 
 <script>
 (function(){
@@ -784,11 +810,24 @@ var focusMember=null;
 
 /* 활동 보고서의 활동 비용을 팀 공동 지출로 함께 계산 (총무 기기에 있는 보고서 기준) */
 var REPORT_KEY='obtf.activity-report.v1';
-function reportExp(){
-  return REPORTS.filter(function(x){return x&&+x.cost>0}).map(function(x){
-    return {id:'rep_'+x.id,date:x.date||String(x.created_at||'').slice(0,10),member:TEAM,amount:Math.round(+x.cost),item:'활동: '+(x.title||''),place:x.place||'',memo:x.cost_note||'',source:'report',created_at:x.created_at||''};
-  }).filter(function(x){return has(x.date)});
+function reportCosts(x){
+  var list=Array.isArray(x.costs)?x.costs:[];
+  if(!list.length&&+x.cost>0)list=[{member:TEAM,name:'팀 공동',amount:+x.cost,memo:x.cost_note||''}];
+  return list.filter(function(c){return c&&+c.amount>0});
 }
+function headcountOf(x){if(+x.headcount>0)return Math.round(+x.headcount);var p=String(x.participants||'').split(/[,，、\s]+/).filter(has);return p.length||null}
+function reportDate(x){return x.date||String(x.created_at||'').slice(0,10)}
+function reportExp(){
+  var out=[];
+  REPORTS.forEach(function(x){
+    if(!x||!has(reportDate(x)))return;
+    reportCosts(x).forEach(function(c,i){
+      out.push({id:'rep_'+x.id+'_'+i,date:reportDate(x),member:c.member||TEAM,pname:c.name||'',amount:Math.round(+c.amount),item:'활동: '+(x.title||''),place:x.place||'',memo:c.memo||'',headcount:headcountOf(x),source:'report',created_at:x.created_at||''});
+    });
+  });
+  return out;
+}
+function whoName(x){if(x.member===TEAM)return '팀 공동';var m=store.members.filter(function(y){return y.id===x.member})[0];return m?m.name:(x.pname||'(지운 회원)')}
 function allExp(){return store.expenses.filter(function(x){return x.source!=='report'}).concat(reportExp())}
 function monthExp(m){return allExp().filter(function(x){return ym(x.date)===m}).sort(function(a,b){return b.date.localeCompare(a.date)||String(b.created_at).localeCompare(String(a.created_at))})}
 function renderAll(){
@@ -820,7 +859,7 @@ function renderAll(){
   var shown=focusMember?list.filter(function(x){return x.member===focusMember||x.member===TEAM}):list;
   $('#filterNote').innerHTML=focusMember?esc(memberName(focusMember))+' 님 지출과 팀 공동 지출을 보는 중<button type="button" id="clearF">전체 보기</button>':'<span class="label">'+cur.replace('-','.')+' 사용 내역</span>';
   $('#exp').innerHTML=shown.length?shown.map(function(x){
-    return '<li><span class="ed">'+fmtDate(x.date)+'</span><span class="ei">'+esc(x.item||'지출')+'<small>'+esc([x.member===TEAM?'팀 공동, 1인당 '+(store.members.length?num(x.amount/store.members.length)+'원':'-'):memberName(x.member),x.place,x.memo].filter(has).join(', '))+'</small></span><span class="ea">'+num(x.amount)+'</span>'+
+    return '<li><span class="ed">'+fmtDate(x.date)+'</span><span class="ei">'+esc(x.item||'지출')+'<small>'+esc([x.member===TEAM?'팀 공동, 1인당 '+(store.members.length?num(x.amount/store.members.length)+'원':'-'):whoName(x),x.place,x.memo].filter(has).join(', '))+'</small></span><span class="ea">'+num(x.amount)+'</span>'+
       (x.source==='report'?'<span class="eacts"><a href="report.html" style="font-size:12.5px;color:var(--cherry)">활동 보고서</a></span>':MODE==='admin'?'<span class="eacts"><button type="button" data-edit="'+x.id+'">수정</button><button type="button" data-del="'+x.id+'">삭제</button></span>':'<span></span>')+'</li>';
   }).join(''):'<li class="none">이 달의 지출 기록이 없어요.</li>';
   renderChart();
@@ -857,9 +896,34 @@ $('#exp').addEventListener('click',function(e){
     confirmDialog('지출 기록을 지울까요?',memberName(x.member)+' 님의 '+won(x.amount)+' 기록을 지워요.',function(){store.expenses=store.expenses.filter(function(y){return y.id!==x.id});persist();renderAll();toast('지출 기록을 지웠어요')})}
 });
 
+/* ===== 월별 보고서 (A4, 결재용) ===== */
+$('#monthPrint').addEventListener('click',function(){
+  var m=cur,list=monthExp(m).slice().sort(function(a,b){return a.date.localeCompare(b.date)});
+  var acts=REPORTS.filter(function(x){return ym(reportDate(x))===m}).sort(function(a,b){return reportDate(a).localeCompare(reportDate(b))});
+  var B=store.budget,n=store.members.length,total=B*n,spent=list.reduce(function(s,x){return s+x.amount},0),sp=spentMap(list);
+  var md=m.replace('-','.'),f2=function(d){return String(d).replace(/-/g,'.')};
+  var actRows=acts.map(function(x){var c=reportCosts(x).reduce(function(s,y){return s+(+y.amount)},0);return '<tr><td>'+f2(reportDate(x))+'</td><td>'+esc(x.title||'')+'</td><td>'+esc(x.place||'')+'</td><td class="n">'+(headcountOf(x)?headcountOf(x)+'명':'')+'</td><td class="n">'+(c?num(c):'')+'</td></tr>'}).join('');
+  var expRows=list.map(function(x){return '<tr><td>'+f2(x.date)+'</td><td>'+esc((x.item||'지출').replace(/^활동: /,''))+(x.memo?' <span style="color:#666">('+esc(x.memo)+')</span>':'')+'</td><td>'+esc(x.place||'')+'</td><td class="n">'+(x.headcount?x.headcount+'명':'')+'</td><td>'+esc(x.member===TEAM?'팀 공동':whoName(x))+'</td><td class="n">'+num(x.amount)+'</td></tr>'}).join('');
+  var memRows=store.members.map(function(mb){var s=sp[mb.id]||0;return '<tr><td>'+esc(mb.name)+'</td><td class="n">'+num(B)+'</td><td class="n">'+num(s)+'</td><td class="n">'+num(B-s)+'</td></tr>'}).join('');
+  $('#printArea').innerHTML=
+    '<div class="pr-top"><span class="pr-brand">ONE BEAN, THREE FOUR</span><span class="pr-doc">Monthly Budget Report</span></div>'+
+    '<h1 class="pr-title">원두쓰리포 '+md+' 활동비 사용 보고</h1>'+
+    '<p class="pr-sub">1인당 월 예산 '+won(B)+', 회원 '+n+'명</p>'+
+    '<h2 class="pr-h">요약</h2><table class="pr-t"><tbody>'+
+      '<tr><th>전체 예산</th><td class="n">'+won(total)+'</td><th>사용 금액</th><td class="n">'+won(spent)+'</td></tr>'+
+      '<tr><th>잔액</th><td class="n">'+won(total-spent)+'</td><th>집행률</th><td class="n">'+(total?Math.round(spent/total*100):0)+'%</td></tr></tbody></table>'+
+    '<h2 class="pr-h">활동 내역</h2>'+(actRows?'<table class="pr-t"><thead><tr><th>날짜</th><th>활동</th><th>장소</th><th class="n">인원</th><th class="n">비용(원)</th></tr></thead><tbody>'+actRows+'</tbody></table>':'<p style="color:#666">이 달의 활동 보고서가 없어요.</p>')+
+    '<h2 class="pr-h">지출 내역</h2>'+(expRows?'<table class="pr-t"><thead><tr><th>날짜</th><th>내용</th><th>장소</th><th class="n">인원</th><th>사용자</th><th class="n">금액(원)</th></tr></thead><tbody>'+expRows+'</tbody><tfoot><tr><td colspan="5">합계</td><td class="n">'+num(spent)+'</td></tr></tfoot></table>':'<p style="color:#666">이 달의 지출이 없어요.</p>')+
+    (memRows?'<h2 class="pr-h">회원별 정산</h2><table class="pr-t"><thead><tr><th>회원</th><th class="n">예산</th><th class="n">사용</th><th class="n">잔액</th></tr></thead><tbody>'+memRows+'</tbody></table><p style="margin:4pt 0 0;color:#666;font-size:8.5pt">팀 공동 지출은 회원 수로 나눠 각자 사용 금액에 포함했어요.</p>':'')+
+    '<div class="pr-sign"><div><b>작성 (총무)</b></div><div><b>검토</b></div><div><b>승인</b></div></div>'+
+    '<div class="pr-foot"><span>원두쓰리포 Coffee, Discovery &amp; Enjoyment</span><span>작성일 '+today().replace(/-/g,'.')+'</span></div>';
+  var old=document.title;document.title='원두쓰리포_활동비_월별보고서_'+md;
+  setTimeout(function(){window.print();setTimeout(function(){document.title=old},500)},50);
+});
+
 /* ===== CSV ===== */
 $('#csv').addEventListener('click',function(){
-  var rows=[['날짜','회원','금액','내용','장소','메모']].concat(allExp().slice().sort(function(a,b){return a.date.localeCompare(b.date)}).map(function(x){return [x.date,memberName(x.member),x.amount,x.item||'',x.place||'',x.memo||'']}));
+  var rows=[['날짜','회원','금액','내용','장소','메모']].concat(allExp().slice().sort(function(a,b){return a.date.localeCompare(b.date)}).map(function(x){return [x.date,whoName(x),x.amount,x.item||'',x.place||'',x.memo||'']}));
   var csv='\ufeff'+rows.map(function(r){return r.map(function(c){c=String(c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')}).join('\n');
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='원두쓰리포_활동비_'+today()+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
 });

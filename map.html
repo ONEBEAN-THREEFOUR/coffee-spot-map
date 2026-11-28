@@ -529,7 +529,7 @@ p,dd,li{text-wrap:pretty}
           </label>
           <button type="button" class="lnk" id="photoRemove" hidden style="align-self:flex-start">사진 빼기</button>
         </div>
-        <label class="field" id="ownerWrap"><span>작성자 비밀번호 <em>*</em> <small>(나중에 수정·삭제할 때 필요, 4자 이상)</small></span><input class="in" type="password" id="f_owner" autocomplete="new-password"></label>
+
       </div>
     </div>
 
@@ -1133,7 +1133,7 @@ function editCafe(id){
 $$('[data-add]').forEach(function(b){b.addEventListener('click',function(){editPin=null})});
 function openEditor(id){
   editingId=id;var src=id?cafeById(id):null;
-  if(!id)editPin=null;$('#ownerWrap').hidden=!!id;$('#f_owner').value='';
+  if(!id)editPin=null;
   draft=JSON.parse(JSON.stringify(src||normalizeCafe({})));
   if(!draft.menus.length)draft.menus=[{id:uid(),name:'',price:null,recommended:false}];
   $('#editTitle').innerHTML=id?'Edit <em>Spot</em>':'New <em>Spot</em>';
@@ -1282,8 +1282,7 @@ function save(){
     mood:$('#f_mood').value.trim(),space:$('#f_space').value.trim(),recommend_point:$('#f_point').value.trim(),memo:$('#f_memo').value.trim(),
     visit_date:$('#f_date').value,visitor:$('#f_visitor').value.trim(),updated_at:new Date().toISOString()
   }));
-  var wasEdit=!!editingId,pin=wasEdit?editPin:$('#f_owner').value;
-  if(!wasEdit&&(!pin||pin.length<4)){goStep(0);$('#f_owner').focus();toast('작성자 비밀번호를 4자 이상 정해 주세요');return}
+  var wasEdit=!!editingId,pin=wasEdit?editPin:null;
   if(!ONLINE){toast('서버에 연결되지 않아 저장하지 못했어요');return}
   data.is_sample=false;if(!wasEdit)data.created_at=new Date().toISOString();
   $('#nextBtn').disabled=true;$('#saveNow').disabled=true;
@@ -1342,20 +1341,20 @@ $('#pinYes').addEventListener('click',pinSubmit);
 $('#pinInput').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();pinSubmit()}});
 $('#pinNo').addEventListener('click',function(){pinOpts=null;closeModal($('#pinModal'))});
 function requireOwner(tbl,id,what,cb){
-  askPin({title:'작성자 확인',text:what+'을(를) 기록할 때 정한 비밀번호를 입력해 주세요. 총무 비밀번호로도 열 수 있어요.',
-    verify:function(p){return DB.rpc('check_owner',{p_tbl:tbl,p_id:id,p_pin:p})},ok:cb});
+  askPin({title:'비밀번호 확인',text:what+'을(를) 고치거나 지우려면 회원 비밀번호나 총무 비밀번호를 입력해 주세요.',
+    verify:function(p){return DB.rpc('check_pin',{p_pin:p})},ok:cb});
 }
 
 $('#migrate').addEventListener('click',function(){
   if(!localOnly.length)return;
-  askPin({title:'작성자 비밀번호 정하기',text:'올릴 카페 '+localOnly.length+'곳의 작성자 비밀번호를 정해 주세요. 나중에 수정·삭제할 때 필요해요.',ok:function(p){
+  (function(p){
     var list=localOnly.slice(),done=0,mig=lsGet('obtf.migrated.cafes')||{};
     (function next(){
       if(!list.length){lsSet('obtf.migrated.cafes',mig);toast(done+'곳을 공유 지도에 올렸어요');loadRemote(true);return}
       var c=list.shift();c.is_sample=false;
-      DB.rpc('save_item',{p_tbl:'cafes',p_id:c.id,p_data:c,p_pin:p}).then(function(){done++;mig[c.id]=1;next()},function(e){mig[c.id]=1;next()});
+      DB.rpc('save_item',{p_tbl:'cafes',p_id:c.id,p_data:c,p_pin:null}).then(function(){done++;mig[c.id]=1;next()},function(e){mig[c.id]=1;next()});
     })();
-  }});
+  })(null);
 });
 
 /* ================= 시작 ================= */

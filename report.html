@@ -492,6 +492,13 @@ html,body{height:auto}
 .pe button svg{width:12px;height:12px}
 .pe-add{width:96px;height:96px;border:1px dashed var(--grey);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12.5px;color:var(--grey);cursor:pointer}
 .pe-add svg{width:18px;height:18px}
+.clines{display:flex;flex-direction:column;gap:8px}
+.crow{display:grid;grid-template-columns:150px 120px minmax(0,1fr) 40px;gap:10px;align-items:end}
+.crow select{width:100%;height:46px;border:0;border-bottom:1px solid var(--ink);background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231B1916' stroke-width='1.6'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 2px center/13px;font-size:15px;appearance:none;-webkit-appearance:none;border-radius:0;padding:0 2px}
+.crow .xbtn{width:40px;height:40px;border-color:var(--rule)}
+.cfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px}
+.ctotal{font-family:var(--en);font-size:15px;font-weight:500}
+@media (max-width:860px){.crow{grid-template-columns:minmax(0,1fr) 110px 40px;padding-bottom:12px;border-bottom:1px dashed var(--rule)}.crow .cm{grid-column:1/3}}
 .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 
 /* print area (screen: hidden) */
@@ -582,7 +589,7 @@ html,body{height:auto}
 <div class="backdrop" id="backdrop"></div>
 <div class="modal" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
   <div class="m-head">
-    <div><h2 id="editTitle">New <em>Report</em></h2><p>활동 제목만 있으면 저장할 수 있어요. 원두명은 각자 소감에 적어요.</p></div>
+    <div><h2 id="editTitle">New <em>Report</em></h2><p>활동 제목만 있으면 저장할 수 있어요. 고치거나 지울 때는 회원 비밀번호가 필요해요.</p></div>
     <button class="xbtn" type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
   <div class="m-body" id="editBody">
@@ -607,15 +614,17 @@ html,body{height:auto}
     </div>
     <div class="block">
       <h3>활동 비용</h3>
-      <p class="hint">여기 적은 비용은 회원 전용 페이지의 팀 예산에서 ‘팀 공동’으로 정산돼요.</p>
-      <div class="row">
-        <label class="field"><span>금액 (원)</span><input class="in" id="f_cost" type="number" min="0" step="100" inputmode="numeric" placeholder="예: 28000"></label>
-        <label class="field"><span>내역</span><input class="in" id="f_cost_note" maxlength="60" placeholder="예: 원두 2종, 디저트"></label>
-      </div>
+      <p class="hint">누가 얼마를 썼는지 적어요. 회원을 고르면 그 회원의 월 예산에서, ‘팀 공동’은 회원 수로 나눠 모두의 예산에서 빠져요.</p>
+      <div class="clines" id="costLines"></div>
+      <div class="cfoot"><button class="btn sm" type="button" id="addCost">+ 항목 추가</button><span id="costTotal" class="ctotal"></span></div>
+      <p class="hint" id="memberHint" hidden style="margin-top:10px">회원 전용 페이지에서 회원을 추가하면 여기서 이름을 고를 수 있어요.</p>
     </div>
     <div class="block">
       <h3>참여</h3>
-      <label class="field"><span>참여자</span><input class="in" id="f_people" placeholder="예: 김OO, 이OO, 박OO"></label>
+      <div class="row">
+        <label class="field"><span>참여자</span><input class="in" id="f_people" placeholder="예: 김OO, 이OO, 박OO"></label>
+        <label class="field"><span>인원 (명)</span><input class="in" id="f_headcount" type="number" min="0" max="999" inputmode="numeric" placeholder="예: 6"></label>
+      </div>
       <div class="row3">
         <label class="field"><span>장소 담당</span><input class="in" id="f_r_place"></label>
         <label class="field"><span>진행 담당</span><input class="in" id="f_r_host"></label>
@@ -624,7 +633,6 @@ html,body{height:auto}
     </div>
   </div>
   <div class="m-foot" style="flex-wrap:wrap">
-    <label class="field" id="ownerWrap" style="margin:0;flex:1 1 200px"><span>작성자 비밀번호 <small>(수정·삭제할 때 필요, 4자 이상)</small></span><input class="in" type="password" id="f_owner" autocomplete="new-password"></label>
     <button class="btn sm" type="button" data-close>취소</button>
     <button class="btn sm pri" type="button" id="saveBtn">저장하기</button>
   </div>
@@ -685,13 +693,22 @@ function normalize(r){
   return {
     id:r.id||uid(), date:r.date||'', title:String(r.title||r.activity||'').trim(), overview:r.overview||'', content:r.content||'',
     place:r.place||'', spot_id:r.spot_id||'', participants:r.participants||'',
-    cost:has(r.cost)&&isFinite(+r.cost)&&+r.cost>0?Math.round(+r.cost):null, cost_note:r.cost_note||'', owner:r.owner||'',
+    costs:normCosts(r), headcount:has(r.headcount)&&isFinite(+r.headcount)?Math.round(+r.headcount):null,
+    cost:null, cost_note:'', owner:'',
     roles:{place:roles.place||'',host:roles.host||'',recorder:roles.recorder||''},
     photos:Array.isArray(r.photos)?r.photos.filter(has).slice(0,MAX_PHOTOS):[],
     comments:Array.isArray(r.comments)?r.comments.filter(function(c){return c&&has(c.text)}).map(function(c){return {id:c.id||uid('c_'),name:String(c.name||'').trim()||'익명',bean:String(c.bean||'').trim(),owner:c.owner||'',text:String(c.text),created_at:c.created_at||new Date().toISOString()}}):[],
     created_at:r.created_at||new Date().toISOString(), updated_at:r.updated_at||new Date().toISOString()
   };
 }
+var TEAM='__team__',MEMBERS=[];
+function normCosts(r){
+  var list=Array.isArray(r.costs)?r.costs:[];
+  if(!list.length&&has(r.cost)&&+r.cost>0)list=[{member:TEAM,name:'팀 공동',amount:+r.cost,memo:r.cost_note||''}];
+  return list.filter(function(c){return c&&isFinite(+c.amount)&&+c.amount>0}).map(function(c){return {id:c.id||uid('k_'),member:c.member||TEAM,name:c.member===TEAM||!c.member?'팀 공동':(c.name||''),amount:Math.round(+c.amount),memo:String(c.memo||'')}});
+}
+function costTotal(r){return (r.costs||[]).reduce(function(s,c){return s+c.amount},0)}
+function costText(c){return (c.member===TEAM?'팀 공동':c.name)+' '+c.amount.toLocaleString('ko-KR')+'원'+(c.memo?' ('+c.memo+')':'')}
 var store=lsGet(STORE_KEY);
 if(!store||!Array.isArray(store.reports))store={version:1,reports:[]};
 store.reports=store.reports.map(normalize);
@@ -747,7 +764,7 @@ function renderList(anim){
         '<span class="mon">'+esc(d.slice(0,7))+'<small class="label">'+esc(d.slice(8)?d.slice(8)+'일':'')+'</small></span>'+
         '<span class="rcol" style="min-width:0"><span class="act" style="font-family:var(--ko);font-weight:600;font-size:24px;letter-spacing:-.01em;line-height:1.3">'+esc(r.title)+'</span>'+
           (has(r.overview)?'<span class="plan">'+esc(r.overview)+'</span>':'')+
-          '<span class="rmeta">'+(r.place?'<span class="tg" style="text-transform:none;letter-spacing:0;font-family:var(--ko)">'+esc(r.place)+'</span>':'')+'<span class="tg r">소감 '+r.comments.length+'</span>'+(r.cost?'<span class="tg">비용 '+r.cost.toLocaleString('ko-KR')+'</span>':'')+'</span></span>'+
+          '<span class="rmeta">'+(r.place?'<span class="tg" style="text-transform:none;letter-spacing:0;font-family:var(--ko)">'+esc(r.place)+'</span>':'')+'<span class="tg r">소감 '+r.comments.length+'</span>'+(r.costs.length?'<span class="tg">비용 '+costTotal(r).toLocaleString('ko-KR')+'</span>':'')+'</span></span>'+
         '<span class="rep rcol" style="grid-template-columns:1fr"><span class="rthumb">'+(r.photos[0]?'<img src="'+r.photos[0]+'" alt="" loading="lazy">':'<span class="ph">'+esc(String(r.title).charAt(0)||'·')+'</span>')+'</span></span>'+
       '</button></li>';
     }).join('');
@@ -762,7 +779,7 @@ var curPhoto=0;
 function openView(id){state.openId=id;curPhoto=0;renderView();var v=$('#view');v.classList.add('open');v.setAttribute('aria-hidden','false');$('.page').hidden=true;window.scrollTo(0,0)}
 function closeView(){var id=state.openId;state.openId=null;var v=$('#view');v.classList.remove('open');v.setAttribute('aria-hidden','true');$('.page').hidden=false;var row=id&&$('.row-a[data-id="'+id+'"]');if(row)row.scrollIntoView({block:'center'});else window.scrollTo(0,0)}
 function infoRows(r){
-  return [['날짜',fmtDate(r.date)],['장소',r.place],['참여자',r.participants],['활동 비용',r.cost?r.cost.toLocaleString('ko-KR')+'원 (팀 예산 정산)'+(r.cost_note?', '+r.cost_note:''):''],
+  return [['날짜',fmtDate(r.date)],['장소',r.place],['참여자',r.participants],['인원',r.headcount?r.headcount+'명':''],['활동 비용',r.costs.length?costTotal(r).toLocaleString('ko-KR')+'원 (예산 정산)':''],['비용 내역',r.costs.map(costText).join(', ')],
     ['장소 담당',r.roles.place],['진행 담당',r.roles.host],['기록 담당',r.roles.recorder]].filter(function(x){return has(x[1])});
 }
 function renderView(){
@@ -784,7 +801,6 @@ function renderView(){
         (r.comments.length?'<ul class="cm-list">'+r.comments.map(function(c){return '<li><span><span class="cm-name">'+esc(c.name)+'</span><span class="cm-date">'+fmtStamp(c.created_at)+'</span>'+(c.bean?'<span style="display:block;font-family:var(--ko);font-size:13.5px;color:var(--grey);margin-top:2px">원두 '+esc(c.bean)+'</span>':'')+'</span><button type="button" class="cm-del" data-cdel="'+c.id+'">지우기</button><p class="cm-text">'+esc(c.text)+'</p></li>'}).join('')+'</ul>':'<p class="cm-empty">아직 소감이 없어요. 첫 소감을 남겨 주세요.</p>')+
         '<div class="cm-form"><label class="field" style="margin:0"><span>이름</span><input class="in" id="cmName" maxlength="20" value="'+esc(ui.name||'')+'" autocomplete="nickname"></label>'+
         '<label class="field" style="margin:0"><span>원두명 <small>(마신 커피의 원두)</small></span><input class="in" id="cmBean" maxlength="60" placeholder="예: 에티오피아 구지 내추럴"></label>'+
-        '<label class="field" style="margin:0"><span>비밀번호 <small>(내 소감을 지울 때 필요, 4자 이상)</small></span><input class="in" type="password" id="cmPin" maxlength="30" autocomplete="new-password"></label>'+
         '<label class="field" style="margin:0"><span>소감</span><textarea class="ta" id="cmText" maxlength="300" placeholder="오늘 마신 커피, 공간, 기억에 남는 순간을 짧게"></textarea></label>'+
         '<div class="r"><span class="cnt" id="cmCnt">0 / 300</span><button type="button" class="btn sm pri" id="cmAdd">소감 남기기</button></div></div>'+
       '</section>'+
@@ -807,8 +823,7 @@ function addComment(){
   var name=$('#cmName').value.trim(),text=$('#cmText').value.trim();
   if(!name){$('#cmName').focus();toast('이름을 입력해 주세요');return}
   if(!text){$('#cmText').focus();toast('소감을 입력해 주세요');return}
-  var pin=$('#cmPin').value;
-  if(pin.length<4){$('#cmPin').focus();toast('비밀번호를 4자 이상 입력해 주세요');return}
+  var pin=null;
   if(!ONLINE){toast('서버에 연결되지 않아 남기지 못했어요');return}
   var c={id:uid('c_'),name:name,bean:$('#cmBean').value.trim(),text:text,created_at:new Date().toISOString()};
   $('#cmAdd').disabled=true;
@@ -880,8 +895,9 @@ function openEditor(id){
   $('#f_date').value=draft.date;$('#f_title').value=draft.title;$('#f_overview').value=draft.overview;$('#f_content').value=draft.content;
   $('#f_people').value=draft.participants;
   $('#f_r_place').value=draft.roles.place;$('#f_r_host').value=draft.roles.host;$('#f_r_rec').value=draft.roles.recorder;
-  $('#f_cost').value=draft.cost||'';$('#f_cost_note').value=draft.cost_note;
-  $('#f_owner').value='';$('#ownerWrap').hidden=!!src;if(!src)editPin=null;
+  $('#f_headcount').value=draft.headcount==null?'':draft.headcount;
+  if(!src)editPin=null;
+  renderCosts();loadMembers().then(renderCosts);
   fillPlaceSelect(draft.place);renderPhotos();
   openModal($('#editModal'));$('#editBody').scrollTop=0;
   setTimeout(function(){if(!src)$('#f_title').focus()},60);
@@ -916,12 +932,12 @@ $('#saveBtn').addEventListener('click',function(){
   if(!draft)return;
   var title=$('#f_title').value.trim();
   if(!title){$('#f_title').focus();toast('활동 제목을 입력해 주세요');return}
-  var cost=$('#f_cost').value.trim();
-  if(cost!==''&&!(isFinite(+cost)&&+cost>=0)){$('#f_cost').focus();toast('비용은 숫자로 입력해 주세요');return}
-  var needOwner=!editingId,ow=needOwner?$('#f_owner').value:editPin;
-  if(needOwner&&(!ow||ow.length<4)){$('#f_owner').focus();toast('작성자 비밀번호를 4자 이상 정해 주세요');return}
+  var bad=draft.costs.filter(function(c){return c.amount!==''&&c.amount!=null&&!(isFinite(+c.amount)&&+c.amount>=0)})[0];
+  if(bad){toast('비용 금액은 숫자로 입력해 주세요');return}
+  var hc=$('#f_headcount').value.trim();
+  if(hc!==''&&!(isFinite(+hc)&&+hc>=0)){$('#f_headcount').focus();toast('인원은 숫자로 입력해 주세요');return}
   if(!ONLINE){toast('서버에 연결되지 않아 저장하지 못했어요');return}
-  saveDone(title,cost,ow);
+  saveDone(title,null,editingId?editPin:null);
 });
 function saveDone(title,cost,pin){
   var placeVal=$('#s_place').value===CUSTOM?$('#f_place').value.trim():$('#s_place').value;
@@ -930,7 +946,8 @@ function saveDone(title,cost,pin){
     date:$('#f_date').value, title:title, overview:$('#f_overview').value.trim(), content:$('#f_content').value.trim(),
     place:placeVal, spot_id:spot?spot.id:'', participants:$('#f_people').value.trim(),
     roles:{place:$('#f_r_place').value.trim(),host:$('#f_r_host').value.trim(),recorder:$('#f_r_rec').value.trim()},
-    cost:cost===''?null:+cost, cost_note:$('#f_cost_note').value.trim(), owner:'',
+    costs:draft.costs.map(function(c){var m=MEMBERS.filter(function(x){return x.id===c.member})[0];return {id:c.id,member:c.member,name:c.member===TEAM?'팀 공동':(m?m.name:c.name),amount:+c.amount,memo:c.memo}}).filter(function(c){return c.amount>0}),
+    headcount:$('#f_headcount').value.trim()===''?null:+$('#f_headcount').value, owner:'',
     updated_at:new Date().toISOString()
   }));
   var wasEdit=!!editingId;
@@ -967,9 +984,39 @@ $('#pinYes').addEventListener('click',pinSubmit);
 $('#pinInput').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();pinSubmit()}});
 $('#pinNo').addEventListener('click',function(){pinOpts=null;closeModal($('#pinModal'))});
 function requireOwner(tbl,id,what,cb){
-  askPin({title:'작성자 확인',text:what+'을(를) 기록할 때 정한 비밀번호를 입력해 주세요. 총무 비밀번호로도 열 수 있어요.',
-    verify:function(p){return DB.rpc('check_owner',{p_tbl:tbl,p_id:id,p_pin:p})},ok:cb});
+  askPin({title:'비밀번호 확인',text:what+'을(를) 고치거나 지우려면 회원 비밀번호나 총무 비밀번호를 입력해 주세요.',
+    verify:function(p){return DB.rpc('check_pin',{p_pin:p})},ok:cb});
 }
+
+/* ---------- 활동 비용 항목 ---------- */
+function payerOptions(sel){
+  var opts='<option value="'+TEAM+'"'+(sel===TEAM?' selected':'')+'>팀 공동</option>'+MEMBERS.map(function(m){return '<option value="'+esc(m.id)+'"'+(sel===m.id?' selected':'')+'>'+esc(m.name)+'</option>'}).join('');
+  if(sel&&sel!==TEAM&&!MEMBERS.some(function(m){return m.id===sel})){var c=draft.costs.filter(function(x){return x.member===sel})[0];opts+='<option value="'+esc(sel)+'" selected>'+esc(c&&c.name||'(지운 회원)')+'</option>'}
+  return opts;
+}
+function renderCosts(){
+  if(!draft)return;
+  if(!draft.costs.length)draft.costs=[{id:uid('k_'),member:TEAM,name:'팀 공동',amount:'',memo:''}];
+  $('#costLines').innerHTML=draft.costs.map(function(c,i){
+    return '<div class="crow" data-i="'+i+'"><select data-k="member" aria-label="누가">'+payerOptions(c.member)+'</select>'+
+      '<input class="in" data-k="amount" type="number" min="0" step="100" inputmode="numeric" placeholder="금액(원)" value="'+(c.amount===''||c.amount==null?'':c.amount)+'" aria-label="금액">'+
+      '<input class="in cm" data-k="memo" maxlength="40" placeholder="내역 (예: 핸드드립)" value="'+esc(c.memo||'')+'" aria-label="내역">'+
+      '<button type="button" class="xbtn" data-crm aria-label="항목 삭제"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
+  }).join('');
+  $('#memberHint').hidden=MEMBERS.length>0;
+  updateCostTotal();
+}
+function updateCostTotal(){var s=draft.costs.reduce(function(a,c){return a+(+c.amount||0)},0);$('#costTotal').textContent=s?'합계 '+s.toLocaleString('ko-KR')+'원':''}
+function costInput(e){
+  var row=e.target.closest('[data-i]');if(!row||!draft)return;var c=draft.costs[+row.getAttribute('data-i')],k=e.target.getAttribute('data-k');if(!k)return;
+  if(k==='amount')c.amount=e.target.value===''?'':+e.target.value;else if(k==='member'){c.member=e.target.value;var m=MEMBERS.filter(function(x){return x.id===c.member})[0];c.name=c.member===TEAM?'팀 공동':(m?m.name:c.name)}else c.memo=e.target.value;
+  updateCostTotal();
+}
+$('#costLines').addEventListener('input',costInput);
+$('#costLines').addEventListener('change',costInput);
+$('#costLines').addEventListener('click',function(e){var b=e.target.closest('[data-crm]');if(!b)return;draft.costs.splice(+b.closest('[data-i]').getAttribute('data-i'),1);renderCosts()});
+$('#addCost').addEventListener('click',function(){var last=draft.costs[draft.costs.length-1];draft.costs.push({id:uid('k_'),member:MEMBERS[0]?MEMBERS[0].id:TEAM,name:MEMBERS[0]?MEMBERS[0].name:'팀 공동',amount:'',memo:''});renderCosts();var ins=$$('#costLines [data-k="amount"]');ins[ins.length-1].focus()});
+function loadMembers(){return DB.rpc('get_members',{}).then(function(m){MEMBERS=Array.isArray(m)?m.filter(function(x){return x&&x.id&&x.name}):[]}).catch(function(){MEMBERS=[]})}
 
 /* ---------- confirm ---------- */
 var confirmCb=null;
@@ -985,7 +1032,7 @@ function askDelete(id,pin){
 }
 $('#migrate').addEventListener('click',function(){
   if(!localOnly.length)return;
-  askPin({title:'작성자 비밀번호 정하기',text:'올릴 보고서 '+localOnly.length+'개의 작성자 비밀번호를 정해 주세요. 소감도 같은 비밀번호로 함께 올라가요.',ok:function(p){
+  (function(p){
     var list=localOnly.slice(),done=0,mig=lsGet('obtf.migrated.reports')||{};
     (function next(){
       if(!list.length){lsSet('obtf.migrated.reports',mig);toast('보고서 '+done+'개를 올렸어요');loadRemote(true);return}
@@ -995,7 +1042,7 @@ $('#migrate').addEventListener('click',function(){
         return cs.reduce(function(pr,c){return pr.then(function(){var d=JSON.parse(JSON.stringify(c));delete d.owner;return DB.rpc('save_item',{p_tbl:'comments',p_id:c.id,p_data:d,p_pin:p,p_report_id:r.id}).catch(function(){})})},Promise.resolve());
       }).then(function(){done++;mig[r.id]=1;next()},function(){mig[r.id]=1;next()});
     })();
-  }});
+  })(null);
 });
 
 /* ---------- header & keys ---------- */
@@ -1014,6 +1061,7 @@ document.addEventListener('keydown',function(e){
 
 renderAll();
 loadRemote();
+loadMembers();
 })();
 </script>
 </body>
