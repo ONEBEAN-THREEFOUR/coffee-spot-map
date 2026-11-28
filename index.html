@@ -415,6 +415,8 @@ button{cursor:pointer}
 body{word-break:keep-all;overflow-wrap:break-word}
 h1,h2,h3{text-wrap:balance}
 p,dd,li{text-wrap:pretty}
+/* iPhone: 입력칸 글자를 16px 이상으로 해서 자동 확대(화면 잘림) 방지 */
+@media (max-width:860px){input,select,textarea{font-size:16px!important}.overall .in,.amt-in{font-size:24px!important}.modal{max-height:calc(100dvh - env(safe-area-inset-top,0px) - 8px)}}
 
 /* ================= Home (index) ================= */
 html,body{height:auto}

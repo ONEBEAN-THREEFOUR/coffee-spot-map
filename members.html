@@ -415,6 +415,8 @@ button{cursor:pointer}
 body{word-break:keep-all;overflow-wrap:break-word}
 h1,h2,h3{text-wrap:balance}
 p,dd,li{text-wrap:pretty}
+/* iPhone: 입력칸 글자를 16px 이상으로 해서 자동 확대(화면 잘림) 방지 */
+@media (max-width:860px){input,select,textarea{font-size:16px!important}.overall .in,.amt-in{font-size:24px!important}.modal{max-height:calc(100dvh - env(safe-area-inset-top,0px) - 8px)}}
 
 /* ================= Members ================= */
 html,body{height:auto}
@@ -531,7 +533,7 @@ html,body{height:auto}
 <section class="gate" id="gate">
   <div class="gate-in">
     <h1>Members <em>Only</em></h1>
-    <p>회원 비밀번호를 입력하면 예산 현황을 볼 수 있어요.<br>총무는 총무 비밀번호로 들어가면 기록하고 게시할 수 있어요.</p>
+    <p>회원 비밀번호를 입력하면 예산 현황을 볼 수 있어요.<br>총무는 총무 비밀번호로 들어가면 기록하고 고칠 수 있어요.</p>
     <form id="gateForm" autocomplete="off">
       <div class="srow">
         <input class="in" type="password" id="pw" placeholder="비밀번호" aria-label="비밀번호" inputmode="text" autocomplete="current-password">
@@ -552,7 +554,7 @@ html,body{height:auto}
       <span class="pubinfo" id="pubInfo"></span>
       <button class="btn sm pri" type="button" id="addExp" data-admin>지출 기록</button>
       <button class="btn sm" type="button" id="manage" data-admin>회원·예산 설정</button>
-      <button class="btn sm" type="button" id="publish" data-admin>회원에게 게시</button>
+      <button class="btn sm" type="button" id="publish" data-admin>회원 비밀번호 바꾸기</button>
       <button class="btn sm" type="button" id="lock">잠그기</button>
     </div>
   </section>
@@ -627,7 +629,7 @@ html,body{height:auto}
     </div>
     <div class="block">
       <h3>총무 비밀번호 바꾸기</h3>
-      <p class="hint">이 기기의 총무 비밀번호예요. 회원 비밀번호는 ‘회원에게 게시’에서 정해요. 비워 두면 바꾸지 않아요.</p>
+      <p class="hint">회원 비밀번호는 위쪽 ‘회원 비밀번호 바꾸기’에서 바꿔요. 비워 두면 바꾸지 않아요.</p>
       <label class="field"><span>지금 총무 비밀번호</span><input class="in" type="password" id="pwOld" autocomplete="current-password"></label>
       <div class="row">
         <label class="field"><span>새 비밀번호 <small>(4자 이상)</small></span><input class="in" type="password" id="pwNew" autocomplete="new-password"></label>
@@ -643,30 +645,18 @@ html,body{height:auto}
 
 <div class="modal" id="pubModal" role="dialog" aria-modal="true" aria-labelledby="pubTitle">
   <div class="m-head">
-    <div><h2 id="pubTitle">Publish to <em>Members</em></h2><p>지금 기록을 잠긴 파일(budget.json)로 만들어요. 회원 비밀번호를 아는 사람만 열 수 있어요.</p></div>
+    <div><h2 id="pubTitle">Member <em>Password</em></h2><p>회원들이 이 페이지를 볼 때 쓰는 비밀번호예요. 바꾸면 회원들에게 새 비밀번호를 알려 주세요.</p></div>
     <button class="xbtn" type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
   <div class="m-body">
-    <div class="block">
-      <h3>회원 비밀번호</h3>
-      <p class="hint">회원들이 볼 때 쓰는 비밀번호예요. 바꾸고 싶으면 새 비밀번호로 만들면 돼요.</p>
-      <div class="row">
-        <label class="field"><span>회원 비밀번호 <small>(4자 이상)</small></span><input class="in" type="password" id="mpw" autocomplete="new-password"></label>
-        <label class="field"><span>한 번 더</span><input class="in" type="password" id="mpw2" autocomplete="new-password"></label>
-      </div>
-    </div>
-    <div class="block">
-      <h3>올리는 방법</h3>
-      <ol class="steps-txt">
-        <li>아래 ‘파일 만들기’를 누르면 <b>budget.json</b>이 저장돼요.</li>
-        <li><a href="https://github.com/ONEBEAN-THREEFOUR/coffee-spot-map/upload/main" target="_blank" rel="noopener">GitHub 업로드 페이지</a>에서 그 파일을 올리고 Commit changes를 누르세요.</li>
-        <li>1~2분 뒤 회원들이 새 내용을 볼 수 있어요.</li>
-      </ol>
+    <div class="row">
+      <label class="field"><span>새 회원 비밀번호 <small>(4자 이상)</small></span><input class="in" type="password" id="mpw" autocomplete="new-password"></label>
+      <label class="field"><span>한 번 더</span><input class="in" type="password" id="mpw2" autocomplete="new-password"></label>
     </div>
   </div>
   <div class="m-foot">
     <button class="btn sm" type="button" data-close>취소</button>
-    <button class="btn sm pri" type="button" id="pubMake">파일 만들기</button>
+    <button class="btn sm pri" type="button" id="pubMake">바꾸기</button>
   </div>
 </div>
 
@@ -686,8 +676,7 @@ html,body{height:auto}
 /* ===== 설정 =====
    비밀번호 바꾸기: PASSWORD_SHA256 값을 새 비밀번호의 SHA-256 값으로 바꿔 주세요. */
 var CONFIG={
-  PASSWORD_SHA256:'19b4aa62455427e4323ae321b880a1b961c939413a87078520b09f590b002f58', /* 총무 비밀번호 */
-  BUDGET_FILE:'budget.json',
+  
   DEFAULT_BUDGET:20000,
   START:'2026-12', END:'2027-12'
 };
@@ -709,65 +698,60 @@ function addMonth(m,n){var y=+m.slice(0,4),mo=+m.slice(5,7)-1+n;y+=Math.floor(mo
 function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 var toastT;function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('show')},2400)}
 
-/* ===== gate ===== */
-function sha256hex(s){
-  if(window.crypto&&crypto.subtle){
-    return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(function(buf){return Array.prototype.map.call(new Uint8Array(buf),function(b){return ('0'+b.toString(16)).slice(-2)}).join('')});
+/* ===== 공유 저장소 (Supabase) ===== */
+var SB_URL='https://drjqvyceaipknlhvwmcc.supabase.co', SB_KEY='sb_publishable_wU3aLPyXiDhit5HzKz8EWA_Fn_lpAiH';
+var DB={
+  get:function(path){
+    return fetch(SB_URL+'/rest/v1/'+path,{headers:{apikey:SB_KEY,Accept:'application/json'},cache:'no-store'})
+      .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()});
+  },
+  rpc:function(fn,args){
+    return fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(args||{})})
+      .then(function(r){return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}
+        if(!r.ok){var m=(j&&(j.message||j.hint||j.error))||('HTTP '+r.status);throw new Error(m)}return j})});
   }
-  return Promise.reject(new Error('no-crypto'));
-}
-function pwHash(){try{return localStorage.getItem(PW_KEY)||CONFIG.PASSWORD_SHA256}catch(e){return CONFIG.PASSWORD_SHA256}}
-/* ===== 암호화 (AES-GCM, PBKDF2) ===== */
-function b64(buf){var s='',a=new Uint8Array(buf);for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s)}
-function unb64(s){var b=atob(s),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
-function deriveKey(pw,salt){
-  return crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']).then(function(base){
-    return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:150000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
-  });
-}
-function encryptJSON(obj,pw){
-  var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
-  return deriveKey(pw,salt).then(function(k){return crypto.subtle.encrypt({name:'AES-GCM',iv:iv},k,new TextEncoder().encode(JSON.stringify(obj)))})
-    .then(function(ct){return {v:1,kdf:'PBKDF2-SHA256-150000',alg:'AES-GCM',salt:b64(salt),iv:b64(iv),data:b64(ct)}});
-}
-function decryptJSON(file,pw){
-  return deriveKey(pw,unb64(file.salt)).then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(file.iv)},k,unb64(file.data))})
-    .then(function(pt){return JSON.parse(new TextDecoder().decode(pt))});
-}
-function fetchBudget(){
-  return fetch(CONFIG.BUDGET_FILE+'?t='+Date.now(),{cache:'no-store'}).then(function(r){if(r.status===404)throw new Error('nofile');if(!r.ok)throw new Error('net');return r.json()});
-}
+};
+function dbErr(e){var m=String(e&&e.message||'');return /비밀번호|너무|찾을|4자/.test(m)?m:'서버에 저장하지 못했어요. 인터넷 연결을 확인해 주세요.'}
 
-/* ===== 접속: 총무(admin)는 이 기기 기록 수정, 회원(viewer)은 게시된 기록 보기 ===== */
-var MODE=null,pubMeta=null;
+/* ===== 접속: 서버에서 비밀번호 확인. 총무(admin)는 수정, 회원(viewer)은 보기 ===== */
+var MODE=null,PIN=null,REPORTS=[];
 function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k);if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v)}catch(e){return null}}
-function enterAdmin(){MODE='admin';store=localStore;showApp()}
-function enterViewer(data){MODE='viewer';store=normalizeStore(data);pubMeta=data.published_at||null;showApp()}
 function stampFull(iso){var d=new Date(iso);if(isNaN(d))return '';return d.getFullYear()+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+('0'+d.getDate()).slice(-2)+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+function loadReports(){
+  return DB.get('reports?select=id,data,created_at').then(function(rows){REPORTS=rows.map(function(r){var d=r.data||{};d.id=r.id;d.created_at=d.created_at||r.created_at;return d})}).catch(function(){REPORTS=[]});
+}
+function enter(res,pin){
+  PIN=pin;MODE=res.role==='admin'?'admin':'viewer';
+  var data=res.data;
+  if(!data&&MODE==='admin'){
+    var local=lsGet(STORE_KEY);
+    if(local&&Array.isArray(local.members)&&local.members.length){data=local;store=normalizeStore(data);persist();toast('이 기기에 있던 예산 기록을 서버에 올렸어요')}
+  }
+  store=normalizeStore(data);
+  $('#pubInfo').textContent=res.updated_at?'마지막 저장 '+stampFull(res.updated_at):'';
+  loadReports().then(showApp);
+}
 function showApp(){
   $('#gate').hidden=true;$('#app').hidden=false;
   $$('[data-admin]').forEach(function(b){b.hidden=MODE!=='admin'});
   $('#modeTag').innerHTML=MODE==='admin'?'<span class="mode-tag" style="margin-right:10px">총무</span>':'';
-  var lp=lsGet(PUB_KEY);
-  $('#pubInfo').textContent=MODE==='viewer'?(pubMeta?'게시 기준 '+stampFull(pubMeta):''):(lp?'마지막 게시 '+stampFull(lp):'아직 게시 안 함');
   $('#noteSec').innerHTML=MODE==='admin'
-    ?'총무 화면이에요. 여기서 고친 내용은 이 기기에 저장되고, <b>회원에게 게시</b>로 파일을 만들어 GitHub에 올려야 회원 화면에 반영돼요.<br>게시 파일은 회원 비밀번호로 잠겨 있어서 비밀번호를 모르는 사람은 내용을 볼 수 없어요.'
-    :'총무가 게시한 내용을 보는 화면이에요. 수정은 총무만 할 수 있어요.<br>내용이 오래됐다면 총무에게 새로 게시해 달라고 알려 주세요.';
+    ?'총무 화면이에요. 기록하면 바로 서버에 저장되고, 회원들도 회원 비밀번호로 같은 내용을 볼 수 있어요.'
+    :'총무가 기록한 내용을 보는 화면이에요. 수정은 총무만 할 수 있어요.';
   renderAll();
 }
 function gateError(m){$('#pwErr').textContent=m;var g=$('#gate');g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake');$('#pw').select()}
 $('#gateForm').addEventListener('submit',function(e){
   e.preventDefault();var v=$('#pw').value;if(!v){$('#pw').focus();return}
-  if(!(window.crypto&&crypto.subtle)){$('#pwErr').textContent='이 브라우저에서는 열 수 없어요. 사이트 주소(https)로 열어 주세요.';return}
   $('#pwErr').textContent='확인하는 중…';
-  sha256hex(v).then(function(h){
-    if(h===pwHash()){ss(SESSION_KEY,h);ss(VIEW_KEY,null);$('#pw').value='';$('#pwErr').textContent='';enterAdmin();return}
-    return fetchBudget().then(function(file){
-      return decryptJSON(file,v).then(function(data){ss(VIEW_KEY,v);ss(SESSION_KEY,null);$('#pw').value='';$('#pwErr').textContent='';enterViewer(data)},function(){gateError('비밀번호가 맞지 않아요.')});
-    },function(err){gateError(err&&err.message==='nofile'?'아직 게시된 예산이 없어요. 총무에게 게시를 부탁해 주세요.':'비밀번호가 맞지 않거나 파일을 불러오지 못했어요.')});
-  });
+  DB.rpc('get_budget',{p_pin:v}).then(function(res){ss(SESSION_KEY,v);$('#pw').value='';$('#pwErr').textContent='';enter(res,v)},
+    function(err){gateError(/비밀번호/.test(String(err&&err.message))?'비밀번호가 맞지 않아요.':'서버에 연결하지 못했어요. 잠시 뒤 다시 해 주세요.')});
 });
-$('#lock').addEventListener('click',function(){ss(SESSION_KEY,null);ss(VIEW_KEY,null);MODE=null;$('#app').hidden=true;$('#gate').hidden=false;window.scrollTo(0,0);setTimeout(function(){$('#pw').focus()},50)});
+$('#lock').addEventListener('click',function(){ss(SESSION_KEY,null);MODE=null;PIN=null;$('#app').hidden=true;$('#gate').hidden=false;window.scrollTo(0,0);setTimeout(function(){$('#pw').focus()},50)});
+document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState!=='visible'||!PIN||$$('.modal.show').length)return;
+  DB.rpc('get_budget',{p_pin:PIN}).then(function(res){store=normalizeStore(res.data);$('#pubInfo').textContent=res.updated_at?'마지막 저장 '+stampFull(res.updated_at):'';loadReports().then(renderAll)}).catch(function(){});
+});
 
 /* ===== data ===== */
 function normalizeStore(s){
@@ -776,9 +760,14 @@ function normalizeStore(s){
   s.expenses=(s.expenses||[]).filter(function(x){return x&&has(x.date)&&isFinite(x.amount)});
   return s;
 }
-var localStore=normalizeStore(lsGet(STORE_KEY));
-var store=localStore;
-function persist(){if(MODE!=='admin')return false;if(!lsSet(STORE_KEY,store)){toast('저장하지 못했어요');return false}return true}
+var store=normalizeStore(null);
+/* 총무가 바꾸면 바로 서버에 저장 (화면은 먼저 바뀌고, 실패하면 알림) */
+function persist(){
+  if(MODE!=='admin')return false;
+  var snap=JSON.parse(JSON.stringify(store));snap.expenses=snap.expenses.filter(function(x){return x.source!=='report'});
+  DB.rpc('save_budget',{p_data:snap,p_pin:PIN}).then(function(t){$('#pubInfo').textContent='마지막 저장 '+stampFull(t)},function(e){toast('서버에 저장하지 못했어요. 인터넷 연결을 확인해 주세요')});
+  return true;
+}
 var TEAM='__team__';
 function memberName(id){if(id===TEAM)return '팀 공동';var m=store.members.filter(function(x){return x.id===id})[0];return m?m.name:'(지운 회원)'}
 /* 회원별 사용액: 팀 공동 지출은 회원 수로 나눠서 각자에게 더해요 */
@@ -793,7 +782,15 @@ function spentMap(list){
 var cur=(function(){var t=ym(today());return t<CONFIG.START?CONFIG.START:(t>CONFIG.END?CONFIG.END:t)})();
 var focusMember=null;
 
-function monthExp(m){return store.expenses.filter(function(x){return ym(x.date)===m}).sort(function(a,b){return b.date.localeCompare(a.date)||String(b.created_at).localeCompare(String(a.created_at))})}
+/* 활동 보고서의 활동 비용을 팀 공동 지출로 함께 계산 (총무 기기에 있는 보고서 기준) */
+var REPORT_KEY='obtf.activity-report.v1';
+function reportExp(){
+  return REPORTS.filter(function(x){return x&&+x.cost>0}).map(function(x){
+    return {id:'rep_'+x.id,date:x.date||String(x.created_at||'').slice(0,10),member:TEAM,amount:Math.round(+x.cost),item:'활동: '+(x.title||''),place:x.place||'',memo:x.cost_note||'',source:'report',created_at:x.created_at||''};
+  }).filter(function(x){return has(x.date)});
+}
+function allExp(){return store.expenses.filter(function(x){return x.source!=='report'}).concat(reportExp())}
+function monthExp(m){return allExp().filter(function(x){return ym(x.date)===m}).sort(function(a,b){return b.date.localeCompare(a.date)||String(b.created_at).localeCompare(String(a.created_at))})}
 function renderAll(){
   $('#budgetLabel').textContent=won(store.budget);
   $('#monLabel').textContent=cur.replace('-','.');
@@ -803,7 +800,7 @@ function renderAll(){
   var totalBudget=store.budget*members.length,totalSpent=list.reduce(function(s,x){return s+x.amount},0),totalRem=totalBudget-totalSpent;
   /* 누적 (시작 월부터 이번 달까지) */
   var months=0,m=CONFIG.START;while(m<=cur){months++;m=addMonth(m,1)}
-  var cumSpent=store.expenses.filter(function(x){return ym(x.date)>=CONFIG.START&&ym(x.date)<=cur}).reduce(function(s,x){return s+x.amount},0);
+  var cumSpent=allExp().filter(function(x){return ym(x.date)>=CONFIG.START&&ym(x.date)<=cur}).reduce(function(s,x){return s+x.amount},0);
   var cumBudget=store.budget*members.length*months;
   var pct=totalBudget?Math.max(0,Math.min(100,totalRem/totalBudget*100)):0;
   $('#sum').innerHTML='<div class="sum-l"><span class="label">'+cur.replace('-','.')+' 전체 남은 예산</span>'+
@@ -824,7 +821,7 @@ function renderAll(){
   $('#filterNote').innerHTML=focusMember?esc(memberName(focusMember))+' 님 지출과 팀 공동 지출을 보는 중<button type="button" id="clearF">전체 보기</button>':'<span class="label">'+cur.replace('-','.')+' 사용 내역</span>';
   $('#exp').innerHTML=shown.length?shown.map(function(x){
     return '<li><span class="ed">'+fmtDate(x.date)+'</span><span class="ei">'+esc(x.item||'지출')+'<small>'+esc([x.member===TEAM?'팀 공동, 1인당 '+(store.members.length?num(x.amount/store.members.length)+'원':'-'):memberName(x.member),x.place,x.memo].filter(has).join(', '))+'</small></span><span class="ea">'+num(x.amount)+'</span>'+
-      (MODE==='admin'?'<span class="eacts"><button type="button" data-edit="'+x.id+'">수정</button><button type="button" data-del="'+x.id+'">삭제</button></span>':'<span></span>')+'</li>';
+      (x.source==='report'?'<span class="eacts"><a href="report.html" style="font-size:12.5px;color:var(--cherry)">활동 보고서</a></span>':MODE==='admin'?'<span class="eacts"><button type="button" data-edit="'+x.id+'">수정</button><button type="button" data-del="'+x.id+'">삭제</button></span>':'<span></span>')+'</li>';
   }).join(''):'<li class="none">이 달의 지출 기록이 없어요.</li>';
   renderChart();
 }
@@ -832,7 +829,7 @@ function renderChart(){
   var el=$('#chart'),mem=store.members,B=store.budget;
   $('#chartLabel').textContent=cur.replace('-','.')+' 회원별 남은 예산';
   if(!mem.length||!B){el.innerHTML='<p class="none">회원과 예산을 정하면 그래프가 그려져요.</p>';return}
-  var spent=spentMap(store.expenses.filter(function(x){return ym(x.date)===cur}));
+  var spent=spentMap(allExp().filter(function(x){return ym(x.date)===cur}));
   var data=mem.map(function(m){var s=spent[m.id]||0;return {name:m.name,s:s,r:B-s}});
   var maxV=Math.max(B,Math.max.apply(null,data.map(function(d){return d.s})));
   var W=Math.max(300,el.clientWidth||600),H=240,top=28,bot=30,ch=H-top-bot,n=data.length,slot=W/n,bw=Math.min(64,slot*0.56);
@@ -862,7 +859,7 @@ $('#exp').addEventListener('click',function(e){
 
 /* ===== CSV ===== */
 $('#csv').addEventListener('click',function(){
-  var rows=[['날짜','회원','금액','내용','장소','메모']].concat(store.expenses.slice().sort(function(a,b){return a.date.localeCompare(b.date)}).map(function(x){return [x.date,memberName(x.member),x.amount,x.item||'',x.place||'',x.memo||'']}));
+  var rows=[['날짜','회원','금액','내용','장소','메모']].concat(allExp().slice().sort(function(a,b){return a.date.localeCompare(b.date)}).map(function(x){return [x.date,memberName(x.member),x.amount,x.item||'',x.place||'',x.memo||'']}));
   var csv='\ufeff'+rows.map(function(r){return r.map(function(c){c=String(c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')}).join('\n');
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='원두쓰리포_활동비_'+today()+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
 });
@@ -943,33 +940,19 @@ $('#setSave').addEventListener('click',function(){
   if(!o){$('#pwOld').focus();toast('지금 비밀번호를 입력해 주세요');return}
   if(n.length<4){$('#pwNew').focus();toast('새 비밀번호는 4자 이상으로 정해 주세요');return}
   if(n!==n2){$('#pwNew2').focus();toast('새 비밀번호가 서로 달라요');return}
-  sha256hex(o).then(function(ho){
-    if(ho!==pwHash()){$('#pwOld').focus();$('#pwOld').select();toast('지금 비밀번호가 맞지 않아요');return}
-    return sha256hex(n).then(function(hn){
-      try{localStorage.setItem(PW_KEY,hn);sessionStorage.setItem(SESSION_KEY,hn)}catch(e){toast('비밀번호를 저장하지 못했어요');return}
-      saveSettings('설정과 새 비밀번호를 저장했어요');
-    });
-  }).catch(function(){toast('이 브라우저에서는 비밀번호를 바꿀 수 없어요')});
+  DB.rpc('set_password',{p_key:'admin',p_new:n,p_admin_pin:o}).then(function(){
+    PIN=n;ss(SESSION_KEY,n);saveSettings('설정과 새 총무 비밀번호를 저장했어요');
+  },function(e){$('#pwOld').focus();$('#pwOld').select();toast(/비밀번호/.test(String(e&&e.message))?'지금 총무 비밀번호가 맞지 않아요':'서버에 연결하지 못했어요')});
 });
 
-/* publish: 회원 비밀번호로 잠근 budget.json 만들기 */
-$('#publish').addEventListener('click',function(){if(!store.members.length){toast('먼저 회원을 추가해 주세요');return}$('#mpw').value='';$('#mpw2').value='';openModal($('#pubModal'));setTimeout(function(){$('#mpw').focus()},60)});
+/* 회원 비밀번호 바꾸기 (총무만) */
+$('#publish').addEventListener('click',function(){$('#mpw').value='';$('#mpw2').value='';openModal($('#pubModal'));setTimeout(function(){$('#mpw').focus()},60)});
 $('#pubMake').addEventListener('click',function(){
   var a=$('#mpw').value,b=$('#mpw2').value;
   if(a.length<4){$('#mpw').focus();toast('회원 비밀번호는 4자 이상으로 정해 주세요');return}
   if(a!==b){$('#mpw2').focus();toast('비밀번호가 서로 달라요');return}
-  sha256hex(a).then(function(h){
-    if(h===pwHash()){toast('회원 비밀번호는 총무 비밀번호와 다르게 정해 주세요');return}
-    var now=new Date().toISOString();
-    var payload={version:1,published_at:now,budget:store.budget,members:store.members,expenses:store.expenses};
-    return encryptJSON(payload,a).then(function(file){
-      file.published_at=now;
-      var link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(file)],{type:'application/json'}));link.download='budget.json';document.body.appendChild(link);link.click();
-      setTimeout(function(){URL.revokeObjectURL(link.href);link.remove()},800);
-      lsSet(PUB_KEY,now);$('#pubInfo').textContent='마지막 게시 '+stampFull(now);
-      closeModal($('#pubModal'));toast('budget.json을 만들었어요. GitHub에 올려 주세요');
-    });
-  }).catch(function(){toast('파일을 만들지 못했어요')});
+  if(a===PIN){toast('회원 비밀번호는 총무 비밀번호와 다르게 정해 주세요');return}
+  DB.rpc('set_password',{p_key:'member',p_new:a,p_admin_pin:PIN}).then(function(){closeModal($('#pubModal'));toast('회원 비밀번호를 바꿨어요. 회원들에게 알려 주세요')},function(e){toast(dbErr(e))});
 });
 
 /* confirm */
@@ -983,9 +966,8 @@ function closeNav(){document.body.classList.remove('nav-open');$('#burger').setA
 $('#burger').addEventListener('click',function(){var o=document.body.classList.toggle('nav-open');this.setAttribute('aria-expanded',o)});
 
 (function(){
-  if(ss(SESSION_KEY)===pwHash()){enterAdmin();return}
-  var vp=ss(VIEW_KEY);
-  if(vp&&window.crypto&&crypto.subtle){fetchBudget().then(function(f){return decryptJSON(f,vp)}).then(enterViewer).catch(function(){ss(VIEW_KEY,null);$('#pw').focus()});return}
+  var p=ss(SESSION_KEY);
+  if(p){DB.rpc('get_budget',{p_pin:p}).then(function(res){enter(res,p)},function(){ss(SESSION_KEY,null);$('#pw').focus()});return}
   setTimeout(function(){$('#pw').focus()},100);
 })();
 })();

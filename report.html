@@ -415,6 +415,8 @@ button{cursor:pointer}
 body{word-break:keep-all;overflow-wrap:break-word}
 h1,h2,h3{text-wrap:balance}
 p,dd,li{text-wrap:pretty}
+/* iPhone: 입력칸 글자를 16px 이상으로 해서 자동 확대(화면 잘림) 방지 */
+@media (max-width:860px){input,select,textarea{font-size:16px!important}.overall .in,.amt-in{font-size:24px!important}.modal{max-height:calc(100dvh - env(safe-area-inset-top,0px) - 8px)}}
 
 /* ================= Activity Report ================= */
 html,body{height:auto}
@@ -571,7 +573,7 @@ html,body{height:auto}
   </section>
   <div class="ftabs" style="padding:0"></div>
   <ol class="tl" id="timeline"></ol>
-  <p style="margin:40px 0 0;font-size:12.5px;color:var(--grey)">기록은 이 브라우저에 저장돼요.</p>
+  <p style="margin:40px 0 0;font-size:12.5px;color:var(--grey)"><span id="syncState"></span> <button type="button" class="lnk" id="migrate" hidden></button></p>
 </main>
 
 <article class="view" id="view" aria-hidden="true" aria-label="활동 보고서"></article>
@@ -604,6 +606,14 @@ html,body{height:auto}
       </div>
     </div>
     <div class="block">
+      <h3>활동 비용</h3>
+      <p class="hint">여기 적은 비용은 회원 전용 페이지의 팀 예산에서 ‘팀 공동’으로 정산돼요.</p>
+      <div class="row">
+        <label class="field"><span>금액 (원)</span><input class="in" id="f_cost" type="number" min="0" step="100" inputmode="numeric" placeholder="예: 28000"></label>
+        <label class="field"><span>내역</span><input class="in" id="f_cost_note" maxlength="60" placeholder="예: 원두 2종, 디저트"></label>
+      </div>
+    </div>
+    <div class="block">
       <h3>참여</h3>
       <label class="field"><span>참여자</span><input class="in" id="f_people" placeholder="예: 김OO, 이OO, 박OO"></label>
       <div class="row3">
@@ -613,9 +623,19 @@ html,body{height:auto}
       </div>
     </div>
   </div>
-  <div class="m-foot">
+  <div class="m-foot" style="flex-wrap:wrap">
+    <label class="field" id="ownerWrap" style="margin:0;flex:1 1 200px"><span>작성자 비밀번호 <small>(수정·삭제할 때 필요, 4자 이상)</small></span><input class="in" type="password" id="f_owner" autocomplete="new-password"></label>
     <button class="btn sm" type="button" data-close>취소</button>
     <button class="btn sm pri" type="button" id="saveBtn">저장하기</button>
+  </div>
+</div>
+
+<div class="modal confirm" id="pinModal" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+  <div class="m-head"><div><h2 id="pinTitle" style="font-family:var(--ko);font-size:22px;font-weight:600">비밀번호 확인</h2></div></div>
+  <div class="m-body"><p id="pinText" style="margin:0 0 14px;color:var(--grey)"></p><input class="in" type="password" id="pinInput" aria-label="비밀번호" autocomplete="current-password"><div id="pinErr" style="min-height:20px;margin-top:8px;font-size:13px;color:var(--cherry)"></div></div>
+  <div class="m-foot">
+    <button class="btn sm" type="button" id="pinNo">취소</button>
+    <button class="btn sm pri" type="button" id="pinYes">확인</button>
   </div>
 </div>
 
@@ -665,9 +685,10 @@ function normalize(r){
   return {
     id:r.id||uid(), date:r.date||'', title:String(r.title||r.activity||'').trim(), overview:r.overview||'', content:r.content||'',
     place:r.place||'', spot_id:r.spot_id||'', participants:r.participants||'',
+    cost:has(r.cost)&&isFinite(+r.cost)&&+r.cost>0?Math.round(+r.cost):null, cost_note:r.cost_note||'', owner:r.owner||'',
     roles:{place:roles.place||'',host:roles.host||'',recorder:roles.recorder||''},
     photos:Array.isArray(r.photos)?r.photos.filter(has).slice(0,MAX_PHOTOS):[],
-    comments:Array.isArray(r.comments)?r.comments.filter(function(c){return c&&has(c.text)}).map(function(c){return {id:c.id||uid('c_'),name:String(c.name||'').trim()||'익명',bean:String(c.bean||'').trim(),text:String(c.text),created_at:c.created_at||new Date().toISOString()}}):[],
+    comments:Array.isArray(r.comments)?r.comments.filter(function(c){return c&&has(c.text)}).map(function(c){return {id:c.id||uid('c_'),name:String(c.name||'').trim()||'익명',bean:String(c.bean||'').trim(),owner:c.owner||'',text:String(c.text),created_at:c.created_at||new Date().toISOString()}}):[],
     created_at:r.created_at||new Date().toISOString(), updated_at:r.updated_at||new Date().toISOString()
   };
 }
@@ -676,7 +697,38 @@ if(!store||!Array.isArray(store.reports))store={version:1,reports:[]};
 store.reports=store.reports.map(normalize);
 var ui=lsGet(UI_KEY)||{};
 var state={openId:null};
-function persist(){if(!lsSet(STORE_KEY,store)){toast('저장 공간이 가득 찼어요. 사진 수를 줄여 주세요.');return false}return true}
+/* ===== 공유 저장소 (Supabase) ===== */
+var SB_URL='https://drjqvyceaipknlhvwmcc.supabase.co', SB_KEY='sb_publishable_wU3aLPyXiDhit5HzKz8EWA_Fn_lpAiH';
+var DB={
+  get:function(path){
+    return fetch(SB_URL+'/rest/v1/'+path,{headers:{apikey:SB_KEY,Accept:'application/json'},cache:'no-store'})
+      .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()});
+  },
+  rpc:function(fn,args){
+    return fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(args||{})})
+      .then(function(r){return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}
+        if(!r.ok){var m=(j&&(j.message||j.hint||j.error))||('HTTP '+r.status);throw new Error(m)}return j})});
+  }
+};
+function dbErr(e){var m=String(e&&e.message||'');return /비밀번호|너무|찾을|4자/.test(m)?m:'서버에 저장하지 못했어요. 인터넷 연결을 확인해 주세요.'}
+function persist(){lsSet(STORE_KEY,store);return true} /* 기기 캐시 */
+var ONLINE=false,editPin=null,localOnly=[];
+function loadRemote(silent){
+  return Promise.all([DB.get('reports?select=id,data,created_at&order=created_at.asc'),DB.get('comments?select=id,report_id,data,created_at&order=created_at.asc')]).then(function(res){
+    var cm={};res[1].forEach(function(c){var d=c.data||{};d.id=c.id;(cm[c.report_id]=cm[c.report_id]||[]).push(d)});
+    var server=res[0].map(function(r){var d=r.data||{};d.id=r.id;d.created_at=d.created_at||r.created_at;d.comments=cm[r.id]||[];return normalize(d)});
+    var ids={};server.forEach(function(r){ids[r.id]=1});
+    var mig=lsGet('obtf.migrated.reports')||{};
+    var cached=lsGet(STORE_KEY);
+    localOnly=(cached&&Array.isArray(cached.reports)?cached.reports:[]).filter(function(r){return r&&has(r.title)&&!ids[r.id]&&!mig[r.id]}).map(normalize);
+    store.reports=server;ONLINE=true;persist();
+    renderAll();
+    $('#syncState').textContent='모든 회원이 함께 보는 보고서예요.';
+    var m=$('#migrate');m.hidden=!localOnly.length;m.textContent='이 기기에만 있는 보고서 '+localOnly.length+'개 올리기';
+  }).catch(function(){ONLINE=false;$('#syncState').textContent='서버에 연결하지 못해 이 기기 기록을 보여 줘요.';if(!silent)toast('서버에 연결하지 못했어요')});
+}
+function reportData(r){var d=JSON.parse(JSON.stringify(r));delete d.comments;delete d.owner;return d}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&!$$('.modal.show').length)loadRemote(true)});
 function byId(id){return store.reports.filter(function(r){return r.id===id})[0]}
 function spots(){var s=lsGet(SPOT_KEY);return s&&Array.isArray(s.cafes)?s.cafes.filter(function(c){return c&&has(c.name)&&!c.is_sample}):[]}
 
@@ -695,7 +747,7 @@ function renderList(anim){
         '<span class="mon">'+esc(d.slice(0,7))+'<small class="label">'+esc(d.slice(8)?d.slice(8)+'일':'')+'</small></span>'+
         '<span class="rcol" style="min-width:0"><span class="act" style="font-family:var(--ko);font-weight:600;font-size:24px;letter-spacing:-.01em;line-height:1.3">'+esc(r.title)+'</span>'+
           (has(r.overview)?'<span class="plan">'+esc(r.overview)+'</span>':'')+
-          '<span class="rmeta">'+(r.place?'<span class="tg" style="text-transform:none;letter-spacing:0;font-family:var(--ko)">'+esc(r.place)+'</span>':'')+'<span class="tg r">소감 '+r.comments.length+'</span></span></span>'+
+          '<span class="rmeta">'+(r.place?'<span class="tg" style="text-transform:none;letter-spacing:0;font-family:var(--ko)">'+esc(r.place)+'</span>':'')+'<span class="tg r">소감 '+r.comments.length+'</span>'+(r.cost?'<span class="tg">비용 '+r.cost.toLocaleString('ko-KR')+'</span>':'')+'</span></span>'+
         '<span class="rep rcol" style="grid-template-columns:1fr"><span class="rthumb">'+(r.photos[0]?'<img src="'+r.photos[0]+'" alt="" loading="lazy">':'<span class="ph">'+esc(String(r.title).charAt(0)||'·')+'</span>')+'</span></span>'+
       '</button></li>';
     }).join('');
@@ -710,7 +762,7 @@ var curPhoto=0;
 function openView(id){state.openId=id;curPhoto=0;renderView();var v=$('#view');v.classList.add('open');v.setAttribute('aria-hidden','false');$('.page').hidden=true;window.scrollTo(0,0)}
 function closeView(){var id=state.openId;state.openId=null;var v=$('#view');v.classList.remove('open');v.setAttribute('aria-hidden','true');$('.page').hidden=false;var row=id&&$('.row-a[data-id="'+id+'"]');if(row)row.scrollIntoView({block:'center'});else window.scrollTo(0,0)}
 function infoRows(r){
-  return [['날짜',fmtDate(r.date)],['장소',r.place],['참여자',r.participants],
+  return [['날짜',fmtDate(r.date)],['장소',r.place],['참여자',r.participants],['활동 비용',r.cost?r.cost.toLocaleString('ko-KR')+'원 (팀 예산 정산)'+(r.cost_note?', '+r.cost_note:''):''],
     ['장소 담당',r.roles.place],['진행 담당',r.roles.host],['기록 담당',r.roles.recorder]].filter(function(x){return has(x[1])});
 }
 function renderView(){
@@ -732,6 +784,7 @@ function renderView(){
         (r.comments.length?'<ul class="cm-list">'+r.comments.map(function(c){return '<li><span><span class="cm-name">'+esc(c.name)+'</span><span class="cm-date">'+fmtStamp(c.created_at)+'</span>'+(c.bean?'<span style="display:block;font-family:var(--ko);font-size:13.5px;color:var(--grey);margin-top:2px">원두 '+esc(c.bean)+'</span>':'')+'</span><button type="button" class="cm-del" data-cdel="'+c.id+'">지우기</button><p class="cm-text">'+esc(c.text)+'</p></li>'}).join('')+'</ul>':'<p class="cm-empty">아직 소감이 없어요. 첫 소감을 남겨 주세요.</p>')+
         '<div class="cm-form"><label class="field" style="margin:0"><span>이름</span><input class="in" id="cmName" maxlength="20" value="'+esc(ui.name||'')+'" autocomplete="nickname"></label>'+
         '<label class="field" style="margin:0"><span>원두명 <small>(마신 커피의 원두)</small></span><input class="in" id="cmBean" maxlength="60" placeholder="예: 에티오피아 구지 내추럴"></label>'+
+        '<label class="field" style="margin:0"><span>비밀번호 <small>(내 소감을 지울 때 필요, 4자 이상)</small></span><input class="in" type="password" id="cmPin" maxlength="30" autocomplete="new-password"></label>'+
         '<label class="field" style="margin:0"><span>소감</span><textarea class="ta" id="cmText" maxlength="300" placeholder="오늘 마신 커피, 공간, 기억에 남는 순간을 짧게"></textarea></label>'+
         '<div class="r"><span class="cnt" id="cmCnt">0 / 300</span><button type="button" class="btn sm pri" id="cmAdd">소감 남기기</button></div></div>'+
       '</section>'+
@@ -741,7 +794,8 @@ function renderView(){
 $('#view').addEventListener('click',function(e){
   var b=e.target.closest('[data-v]');
   if(b){var a=b.getAttribute('data-v');
-    if(a==='close')closeView();else if(a==='edit')openEditor(state.openId);else if(a==='del')askDelete(state.openId);else if(a==='print')printReport(state.openId);
+    var rr=byId(state.openId);
+    if(a==='close')closeView();else if(a==='edit'){if(!ONLINE){toast('서버에 연결된 뒤에 수정할 수 있어요');return}requireOwner('reports',state.openId,'이 보고서',function(p){editPin=p;openEditor(state.openId)})}else if(a==='del'){if(!ONLINE){toast('서버에 연결된 뒤에 삭제할 수 있어요');return}requireOwner('reports',state.openId,'이 보고서',function(p){askDelete(state.openId,p)})}else if(a==='print')printReport(state.openId);
     return}
   var p=e.target.closest('[data-ph]');if(p){curPhoto=+p.getAttribute('data-ph');renderView();return}
   if(e.target.closest('#cmAdd')){addComment();return}
@@ -753,18 +807,27 @@ function addComment(){
   var name=$('#cmName').value.trim(),text=$('#cmText').value.trim();
   if(!name){$('#cmName').focus();toast('이름을 입력해 주세요');return}
   if(!text){$('#cmText').focus();toast('소감을 입력해 주세요');return}
-  r.comments.push({id:uid('c_'),name:name,bean:$('#cmBean').value.trim(),text:text,created_at:new Date().toISOString()});
-  r.updated_at=new Date().toISOString();
-  if(!persist()){r.comments.pop();return}
+  var pin=$('#cmPin').value;
+  if(pin.length<4){$('#cmPin').focus();toast('비밀번호를 4자 이상 입력해 주세요');return}
+  if(!ONLINE){toast('서버에 연결되지 않아 남기지 못했어요');return}
+  var c={id:uid('c_'),name:name,bean:$('#cmBean').value.trim(),text:text,created_at:new Date().toISOString()};
+  $('#cmAdd').disabled=true;
+  DB.rpc('save_item',{p_tbl:'comments',p_id:c.id,p_data:c,p_pin:pin,p_report_id:r.id}).then(function(){$('#cmAdd').disabled=false;addCommentDone(r,name,c)},function(e){$('#cmAdd').disabled=false;toast(dbErr(e))});
+}
+function addCommentDone(r,name,c){
+  r.comments.push(c);persist();
   ui.name=name;lsSet(UI_KEY,ui);
   renderAll();var s=$('#cmSec');if(s)s.scrollIntoView({behavior:'smooth',block:'start'});
   toast('소감을 남겼어요');
 }
 function delComment(cid){
   var r=byId(state.openId);if(!r)return;var c=r.comments.filter(function(x){return x.id===cid})[0];if(!c)return;
-  confirmDialog('소감을 지울까요?','‘'+c.name+'’ 님의 소감을 지워요. 되돌릴 수 없어요.',function(){
-    r.comments=r.comments.filter(function(x){return x.id!==cid});persist();renderAll();toast('소감을 지웠어요');
-  },'지우기');
+  if(!ONLINE){toast('서버에 연결된 뒤에 지울 수 있어요');return}
+  requireOwner('comments',cid,'‘'+c.name+'’ 님의 소감',function(p){
+    confirmDialog('소감을 지울까요?','‘'+c.name+'’ 님의 소감을 지워요. 되돌릴 수 없어요.',function(){
+      DB.rpc('delete_item',{p_tbl:'comments',p_id:cid,p_pin:p}).then(function(){r.comments=r.comments.filter(function(x){return x.id!==cid});persist();renderAll();toast('소감을 지웠어요')},function(e){toast(dbErr(e))});
+    },'지우기');
+  });
 }
 
 /* ---------- print (A4 report) ---------- */
@@ -817,6 +880,8 @@ function openEditor(id){
   $('#f_date').value=draft.date;$('#f_title').value=draft.title;$('#f_overview').value=draft.overview;$('#f_content').value=draft.content;
   $('#f_people').value=draft.participants;
   $('#f_r_place').value=draft.roles.place;$('#f_r_host').value=draft.roles.host;$('#f_r_rec').value=draft.roles.recorder;
+  $('#f_cost').value=draft.cost||'';$('#f_cost_note').value=draft.cost_note;
+  $('#f_owner').value='';$('#ownerWrap').hidden=!!src;if(!src)editPin=null;
   fillPlaceSelect(draft.place);renderPhotos();
   openModal($('#editModal'));$('#editBody').scrollTop=0;
   setTimeout(function(){if(!src)$('#f_title').focus()},60);
@@ -851,21 +916,60 @@ $('#saveBtn').addEventListener('click',function(){
   if(!draft)return;
   var title=$('#f_title').value.trim();
   if(!title){$('#f_title').focus();toast('활동 제목을 입력해 주세요');return}
+  var cost=$('#f_cost').value.trim();
+  if(cost!==''&&!(isFinite(+cost)&&+cost>=0)){$('#f_cost').focus();toast('비용은 숫자로 입력해 주세요');return}
+  var needOwner=!editingId,ow=needOwner?$('#f_owner').value:editPin;
+  if(needOwner&&(!ow||ow.length<4)){$('#f_owner').focus();toast('작성자 비밀번호를 4자 이상 정해 주세요');return}
+  if(!ONLINE){toast('서버에 연결되지 않아 저장하지 못했어요');return}
+  saveDone(title,cost,ow);
+});
+function saveDone(title,cost,pin){
   var placeVal=$('#s_place').value===CUSTOM?$('#f_place').value.trim():$('#s_place').value;
   var spot=spots().filter(function(c){return c.name===placeVal})[0];
   var data=normalize(Object.assign({},draft,{
     date:$('#f_date').value, title:title, overview:$('#f_overview').value.trim(), content:$('#f_content').value.trim(),
     place:placeVal, spot_id:spot?spot.id:'', participants:$('#f_people').value.trim(),
     roles:{place:$('#f_r_place').value.trim(),host:$('#f_r_host').value.trim(),recorder:$('#f_r_rec').value.trim()},
+    cost:cost===''?null:+cost, cost_note:$('#f_cost_note').value.trim(), owner:'',
     updated_at:new Date().toISOString()
   }));
-  var prev=JSON.stringify(store.reports),wasEdit=!!editingId;
-  if(wasEdit)store.reports=store.reports.map(function(r){return r.id===editingId?data:r});
-  else{data.created_at=new Date().toISOString();store.reports.push(data)}
-  if(!persist()){store.reports=JSON.parse(prev);return}
+  var wasEdit=!!editingId;
+  if(!wasEdit)data.created_at=new Date().toISOString();
+  $('#saveBtn').disabled=true;
+  DB.rpc('save_item',{p_tbl:'reports',p_id:data.id,p_data:reportData(data),p_pin:pin}).then(function(){
+    $('#saveBtn').disabled=false;
+    if(wasEdit)store.reports=store.reports.map(function(r){return r.id===editingId?data:r});else store.reports.push(data);
+    persist();afterSave(data,wasEdit);
+  },function(e){$('#saveBtn').disabled=false;toast(dbErr(e))});
+}
+function afterSave(data,wasEdit){
   closeEditor();renderAll(true);openView(data.id);
   toast(wasEdit?'보고서를 수정했어요':'보고서를 저장했어요');
-});
+}
+
+/* ===== 비밀번호 창 ===== */
+var pinOpts=null;
+function askPin(opts){
+  pinOpts=opts;$('#pinTitle').textContent=opts.title||'비밀번호 확인';$('#pinText').textContent=opts.text||'';$('#pinInput').value='';$('#pinErr').textContent='';$('#pinYes').disabled=false;
+  openModal($('#pinModal'));setTimeout(function(){$('#pinInput').focus()},60);
+}
+function pinSubmit(){
+  if(!pinOpts)return;var v=$('#pinInput').value,o=pinOpts;
+  if(v.length<4){$('#pinErr').textContent='4자 이상 입력해 주세요.';$('#pinInput').focus();return}
+  if(!o.verify){pinOpts=null;closeModal($('#pinModal'));o.ok(v);return}
+  $('#pinYes').disabled=true;$('#pinErr').textContent='확인하는 중…';
+  o.verify(v).then(function(good){
+    $('#pinYes').disabled=false;
+    if(good){pinOpts=null;closeModal($('#pinModal'));o.ok(v)}else{$('#pinErr').textContent='비밀번호가 맞지 않아요.';$('#pinInput').select()}
+  },function(){$('#pinYes').disabled=false;$('#pinErr').textContent='서버에 연결하지 못했어요.'});
+}
+$('#pinYes').addEventListener('click',pinSubmit);
+$('#pinInput').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();pinSubmit()}});
+$('#pinNo').addEventListener('click',function(){pinOpts=null;closeModal($('#pinModal'))});
+function requireOwner(tbl,id,what,cb){
+  askPin({title:'작성자 확인',text:what+'을(를) 기록할 때 정한 비밀번호를 입력해 주세요. 총무 비밀번호로도 열 수 있어요.',
+    verify:function(p){return DB.rpc('check_owner',{p_tbl:tbl,p_id:id,p_pin:p})},ok:cb});
+}
 
 /* ---------- confirm ---------- */
 var confirmCb=null;
@@ -873,12 +977,26 @@ function confirmDialog(t,x,cb,yes){$('#confirmTitle').textContent=t;$('#confirmT
 function closeConfirm(){confirmCb=null;closeModal($('#confirmModal'))}
 $('#confirmNo').addEventListener('click',closeConfirm);
 $('#confirmYes').addEventListener('click',function(){var cb=confirmCb;closeConfirm();if(cb)cb()});
-function askDelete(id){
+function askDelete(id,pin){
   var r=byId(id);if(!r)return;
-  confirmDialog('보고서를 삭제할까요?','‘'+r.title+'’ 보고서와 회원 소감 '+r.comments.length+'개가 모두 지워져요.',function(){
-    store.reports=store.reports.filter(function(x){return x.id!==id});persist();closeView();renderAll();toast('보고서를 삭제했어요');
+  confirmDialog('보고서를 삭제할까요?','‘'+r.title+'’ 보고서와 회원 소감 '+r.comments.length+'개가 모든 회원 화면에서 지워져요.',function(){
+    DB.rpc('delete_item',{p_tbl:'reports',p_id:id,p_pin:pin}).then(function(){store.reports=store.reports.filter(function(x){return x.id!==id});persist();closeView();renderAll();toast('보고서를 삭제했어요')},function(e){toast(dbErr(e))});
   });
 }
+$('#migrate').addEventListener('click',function(){
+  if(!localOnly.length)return;
+  askPin({title:'작성자 비밀번호 정하기',text:'올릴 보고서 '+localOnly.length+'개의 작성자 비밀번호를 정해 주세요. 소감도 같은 비밀번호로 함께 올라가요.',ok:function(p){
+    var list=localOnly.slice(),done=0,mig=lsGet('obtf.migrated.reports')||{};
+    (function next(){
+      if(!list.length){lsSet('obtf.migrated.reports',mig);toast('보고서 '+done+'개를 올렸어요');loadRemote(true);return}
+      var r=list.shift();
+      DB.rpc('save_item',{p_tbl:'reports',p_id:r.id,p_data:reportData(r),p_pin:p}).then(function(){
+        var cs=r.comments.slice();
+        return cs.reduce(function(pr,c){return pr.then(function(){var d=JSON.parse(JSON.stringify(c));delete d.owner;return DB.rpc('save_item',{p_tbl:'comments',p_id:c.id,p_data:d,p_pin:p,p_report_id:r.id}).catch(function(){})})},Promise.resolve());
+      }).then(function(){done++;mig[r.id]=1;next()},function(){mig[r.id]=1;next()});
+    })();
+  }});
+});
 
 /* ---------- header & keys ---------- */
 function closeNav(){document.body.classList.remove('nav-open');$('#burger').setAttribute('aria-expanded','false')}
@@ -887,6 +1005,7 @@ $$('[data-new]').forEach(function(b){b.addEventListener('click',function(){close
 $$('[data-soon]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();closeNav();toast('준비 중인 페이지예요.')})});
 document.addEventListener('keydown',function(e){
   if(e.key!=='Escape')return;
+  if($('#pinModal').classList.contains('show')){pinOpts=null;closeModal($('#pinModal'));return}
   if($('#confirmModal').classList.contains('show')){closeConfirm();return}
   if($('#editModal').classList.contains('show')){closeEditor();return}
   if(document.body.classList.contains('nav-open')){closeNav();return}
@@ -894,6 +1013,7 @@ document.addEventListener('keydown',function(e){
 });
 
 renderAll();
+loadRemote();
 })();
 </script>
 </body>

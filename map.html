@@ -414,6 +414,8 @@ button{cursor:pointer}
 body{word-break:keep-all;overflow-wrap:break-word}
 h1,h2,h3{text-wrap:balance}
 p,dd,li{text-wrap:pretty}
+/* iPhone: 입력칸 글자를 16px 이상으로 해서 자동 확대(화면 잘림) 방지 */
+@media (max-width:860px){input,select,textarea{font-size:16px!important}.overall .in,.amt-in{font-size:24px!important}.modal{max-height:calc(100dvh - env(safe-area-inset-top,0px) - 8px)}}
 </style>
 </head>
 <body class="view-map">
@@ -450,8 +452,10 @@ p,dd,li{text-wrap:pretty}
     <div class="pane" id="pane">
       <div class="list" id="list"></div>
       <div class="pane-foot" id="paneFoot">
-        <span>지도: 카카오맵. 기록은 이 브라우저에 저장돼요.</span>
+        <span>지도: 카카오맵.</span>
         <button type="button" id="clearSamples" hidden>샘플 데이터 지우기</button>
+        <button type="button" id="migrate" hidden></button>
+        <span id="syncState"></span>
       </div>
     </div>
   </aside>
@@ -525,6 +529,7 @@ p,dd,li{text-wrap:pretty}
           </label>
           <button type="button" class="lnk" id="photoRemove" hidden style="align-self:flex-start">사진 빼기</button>
         </div>
+        <label class="field" id="ownerWrap"><span>작성자 비밀번호 <em>*</em> <small>(나중에 수정·삭제할 때 필요, 4자 이상)</small></span><input class="in" type="password" id="f_owner" autocomplete="new-password"></label>
       </div>
     </div>
 
@@ -609,6 +614,15 @@ p,dd,li{text-wrap:pretty}
       <button class="btn sm save-now" type="button" id="saveNow">지금 저장</button>
       <button class="btn sm pri" type="button" id="nextBtn">다음</button>
     </div>
+  </div>
+</div>
+
+<div class="modal confirm" id="pinModal" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+  <div class="m-head"><div><h2 id="pinTitle" style="font-family:var(--ko);font-size:22px;font-weight:600">비밀번호 확인</h2></div></div>
+  <div class="m-body"><p id="pinText" style="margin:0 0 14px;color:var(--grey)"></p><input class="in" type="password" id="pinInput" aria-label="비밀번호" autocomplete="off"><div id="pinErr" style="min-height:20px;margin-top:8px;font-size:13px;color:var(--cherry)"></div></div>
+  <div class="m-foot">
+    <button class="btn sm" type="button" id="pinNo">취소</button>
+    <button class="btn sm pri" type="button" id="pinYes">확인</button>
   </div>
 </div>
 
@@ -724,6 +738,21 @@ function ratingHtml(v,sz){
 }
 function ph(c){return '<div class="ph">'+esc(initial(c.name))+'</div>'}
 
+/* ===== 공유 저장소 (Supabase) ===== */
+var SB_URL='https://drjqvyceaipknlhvwmcc.supabase.co', SB_KEY='sb_publishable_wU3aLPyXiDhit5HzKz8EWA_Fn_lpAiH';
+var DB={
+  get:function(path){
+    return fetch(SB_URL+'/rest/v1/'+path,{headers:{apikey:SB_KEY,Accept:'application/json'},cache:'no-store'})
+      .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()});
+  },
+  rpc:function(fn,args){
+    return fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(args||{})})
+      .then(function(r){return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}
+        if(!r.ok){var m=(j&&(j.message||j.hint||j.error))||('HTTP '+r.status);throw new Error(m)}return j})});
+  }
+};
+function dbErr(e){var m=String(e&&e.message||'');return /비밀번호|너무|찾을|4자/.test(m)?m:'서버에 저장하지 못했어요. 인터넷 연결을 확인해 주세요.'}
+
 /* ================= 데이터 (기존 구조 그대로) ================= */
 function normalizeCafe(c){
   c=c||{};var t=c.taste||{};
@@ -762,7 +791,22 @@ store.company=CONFIG.DEFAULT_COMPANY; /* 회사 위치 고정: 무역센터 */
 store.cafes=store.cafes.map(normalizeCafe);
 var ui=lsGet(UI_KEY)||{};
 var state={filter:'all',query:'',sort:ui.sort||'near',selectedId:null,detailOpen:false,settingCompany:false,view:'map',numbers:{}};
-function persist(){if(!lsSet(STORE_KEY,store)){toast('저장 공간이 가득 찼어요. 사진이 있는 카페 일부를 정리해 주세요.');return false}return true}
+function persist(){lsSet(STORE_KEY,store);return true} /* 기기 캐시 */
+var ONLINE=false,editPin=null,localOnly=[];
+function loadRemote(silent){
+  return DB.get('cafes?select=id,data,created_at&order=created_at.asc').then(function(rows){
+    var server=rows.map(function(r){var c=normalizeCafe(r.data);c.id=r.id;c.is_sample=false;return c});
+    var ids={};server.forEach(function(c){ids[c.id]=1});
+    var mig=lsGet('obtf.migrated.cafes')||{};
+    localOnly=(lsGet(STORE_KEY)||{cafes:[]}).cafes.filter(function(c){return c&&!c.is_sample&&has(c.name)&&!ids[c.id]&&!mig[c.id]}).map(normalizeCafe);
+    store.cafes=server;ONLINE=true;persist();
+    if(state.selectedId&&!cafeById(state.selectedId)){state.selectedId=null;state.detailOpen=false}
+    renderAll();if(state.detailOpen&&state.selectedId&&!isMobile())renderList();
+    $('#syncState').textContent='모든 회원이 함께 보는 지도예요.';
+    var m=$('#migrate');m.hidden=!localOnly.length;m.textContent='이 기기에만 있는 카페 '+localOnly.length+'곳 올리기';
+  }).catch(function(){ONLINE=false;$('#syncState').textContent='서버에 연결하지 못해 이 기기 기록을 보여 줘요.';if(!silent)toast('서버에 연결하지 못했어요')});
+}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&!$$('.modal.show').length)loadRemote(true)});
 function cafeById(id){return store.cafes.filter(function(c){return c.id===id})[0]}
 
 /* ================= 목록 계산 ================= */
@@ -971,7 +1015,7 @@ function handleDetailAct(e){
   var b=e.target.closest('[data-act]');if(!b)return;
   var a=b.getAttribute('data-act');
   if(a==='back')closeDetail();
-  else if(a==='edit')openEditor(state.selectedId);
+  else if(a==='edit')editCafe(state.selectedId);
   else if(a==='del')askDelete(state.selectedId);
 }
 $('#list').addEventListener('click',function(e){
@@ -982,7 +1026,7 @@ $('#list').addEventListener('mouseover',function(e){var it=e.target.closest('.it
 $('#list').addEventListener('mouseout',function(e){var it=e.target.closest('.item');if(it)hot(it.getAttribute('data-id'),false)});
 $('#sheet').addEventListener('click',handleDetailAct);
 $('#sfMap').addEventListener('click',function(){var id=state.selectedId;closeDetail();setView('map');softSelect(id);scrollCardIntoView(id)});
-$('#sfEdit').addEventListener('click',function(){openEditor(state.selectedId)});
+$('#sfEdit').addEventListener('click',function(){editCafe(state.selectedId)});
 
 /* 모바일 카드 */
 $('#cards').addEventListener('click',function(e){var c=e.target.closest('.card');if(c)openDetail(c.getAttribute('data-id'))});
@@ -1060,6 +1104,7 @@ window.addEventListener('resize',function(){clearTimeout(rT);rT=setTimeout(funct
 },120)});
 document.addEventListener('keydown',function(e){
   if(e.key!=='Escape')return;
+  if($('#pinModal').classList.contains('show')){pinOpts=null;closeModal($('#pinModal'));return}
   if($('#confirmModal').classList.contains('show')){closeConfirm();return}
   if($('#editModal').classList.contains('show')){closeEditor();return}
     if(document.body.classList.contains('nav-open')){closeNav();return}
@@ -1081,8 +1126,14 @@ function compressImage(file,maxSide,q,cb){
 var draft=null,editingId=null,lastFocus=null,pmap=null,pmarker=null,poffice=null,step=0;
 function openModal(el){lastFocus=document.activeElement;document.body.classList.add('modal-open');$('#backdrop').classList.add('show');el.classList.add('show');document.body.style.overflow='hidden'}
 function closeModal(el){el.classList.remove('show');if(!$$('.modal.show').length){$('#backdrop').classList.remove('show');document.body.style.overflow='';document.body.classList.remove('modal-open')}if(lastFocus&&lastFocus.focus){try{lastFocus.focus()}catch(e){}}}
+function editCafe(id){
+  if(!ONLINE){toast('서버에 연결된 뒤에 수정할 수 있어요');return}
+  requireOwner('cafes',id,'이 카페',function(p){editPin=p;openEditor(id)});
+}
+$$('[data-add]').forEach(function(b){b.addEventListener('click',function(){editPin=null})});
 function openEditor(id){
   editingId=id;var src=id?cafeById(id):null;
+  if(!id)editPin=null;$('#ownerWrap').hidden=!!id;$('#f_owner').value='';
   draft=JSON.parse(JSON.stringify(src||normalizeCafe({})));
   if(!draft.menus.length)draft.menus=[{id:uid(),name:'',price:null,recommended:false}];
   $('#editTitle').innerHTML=id?'Edit <em>Spot</em>':'New <em>Spot</em>';
@@ -1231,10 +1282,18 @@ function save(){
     mood:$('#f_mood').value.trim(),space:$('#f_space').value.trim(),recommend_point:$('#f_point').value.trim(),memo:$('#f_memo').value.trim(),
     visit_date:$('#f_date').value,visitor:$('#f_visitor').value.trim(),updated_at:new Date().toISOString()
   }));
-  var prev=JSON.stringify(store.cafes),wasEdit=!!editingId;
-  if(wasEdit){data.is_sample=false;store.cafes=store.cafes.map(function(c){return c.id===editingId?data:c})}
-  else{data.created_at=new Date().toISOString();store.cafes.push(data)}
-  if(!persist()){store.cafes=JSON.parse(prev);return}
+  var wasEdit=!!editingId,pin=wasEdit?editPin:$('#f_owner').value;
+  if(!wasEdit&&(!pin||pin.length<4)){goStep(0);$('#f_owner').focus();toast('작성자 비밀번호를 4자 이상 정해 주세요');return}
+  if(!ONLINE){toast('서버에 연결되지 않아 저장하지 못했어요');return}
+  data.is_sample=false;if(!wasEdit)data.created_at=new Date().toISOString();
+  $('#nextBtn').disabled=true;$('#saveNow').disabled=true;
+  DB.rpc('save_item',{p_tbl:'cafes',p_id:data.id,p_data:data,p_pin:pin}).then(function(){
+    $('#nextBtn').disabled=false;$('#saveNow').disabled=false;
+    if(wasEdit)store.cafes=store.cafes.map(function(c){return c.id===editingId?data:c});else store.cafes.push(data);
+    persist();afterSave(data,wasEdit);
+  },function(e){$('#nextBtn').disabled=false;$('#saveNow').disabled=false;toast(dbErr(e))});
+}
+function afterSave(data,wasEdit){
   closeEditor();
   state.query='';$('#search').value='';if(!matchFilter(data,state.filter))state.filter='all';
   state.detailOpen=false;renderAll();
@@ -1251,17 +1310,60 @@ $('#confirmNo').addEventListener('click',closeConfirm);
 $('#confirmYes').addEventListener('click',function(){var cb=confirmCb;closeConfirm();if(cb)cb()});
 function askDelete(id){
   var c=cafeById(id);if(!c)return;
-  confirmDialog('‘'+c.name+'’을(를) 삭제할까요?','지도 핀과 기록이 모두 지워지고 되돌릴 수 없어요.',function(){
-    store.cafes=store.cafes.filter(function(x){return x.id!==id});
-    state.detailOpen=false;state.selectedId=null;$('#sheet').classList.remove('open');$('#sheetFoot').hidden=true;document.body.classList.remove('sheet-open');
-    persist();renderAll();toast('카페를 삭제했어요');
+  if(!ONLINE){toast('서버에 연결된 뒤에 삭제할 수 있어요');return}
+  requireOwner('cafes',id,'이 카페',function(p){
+    confirmDialog('‘'+c.name+'’을(를) 삭제할까요?','모든 회원의 지도에서 지워지고 되돌릴 수 없어요.',function(){
+      DB.rpc('delete_item',{p_tbl:'cafes',p_id:id,p_pin:p}).then(function(){
+        store.cafes=store.cafes.filter(function(x){return x.id!==id});
+        state.detailOpen=false;state.selectedId=null;$('#sheet').classList.remove('open');$('#sheetFoot').hidden=true;document.body.classList.remove('sheet-open');
+        persist();renderAll();toast('카페를 삭제했어요');
+      },function(e){toast(dbErr(e))});
+    });
   });
 }
 
+/* ===== 비밀번호 창 ===== */
+var pinOpts=null;
+function askPin(opts){
+  pinOpts=opts;$('#pinTitle').textContent=opts.title||'비밀번호 확인';$('#pinText').textContent=opts.text||'';$('#pinInput').value='';$('#pinErr').textContent='';$('#pinYes').disabled=false;
+  openModal($('#pinModal'));setTimeout(function(){$('#pinInput').focus()},60);
+}
+function pinSubmit(){
+  if(!pinOpts)return;var v=$('#pinInput').value,o=pinOpts;
+  if(v.length<4){$('#pinErr').textContent='4자 이상 입력해 주세요.';$('#pinInput').focus();return}
+  if(!o.verify){pinOpts=null;closeModal($('#pinModal'));o.ok(v);return}
+  $('#pinYes').disabled=true;$('#pinErr').textContent='확인하는 중…';
+  o.verify(v).then(function(good){
+    $('#pinYes').disabled=false;
+    if(good){pinOpts=null;closeModal($('#pinModal'));o.ok(v)}else{$('#pinErr').textContent='비밀번호가 맞지 않아요.';$('#pinInput').select()}
+  },function(){$('#pinYes').disabled=false;$('#pinErr').textContent='서버에 연결하지 못했어요.'});
+}
+$('#pinYes').addEventListener('click',pinSubmit);
+$('#pinInput').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();pinSubmit()}});
+$('#pinNo').addEventListener('click',function(){pinOpts=null;closeModal($('#pinModal'))});
+function requireOwner(tbl,id,what,cb){
+  askPin({title:'작성자 확인',text:what+'을(를) 기록할 때 정한 비밀번호를 입력해 주세요. 총무 비밀번호로도 열 수 있어요.',
+    verify:function(p){return DB.rpc('check_owner',{p_tbl:tbl,p_id:id,p_pin:p})},ok:cb});
+}
+
+$('#migrate').addEventListener('click',function(){
+  if(!localOnly.length)return;
+  askPin({title:'작성자 비밀번호 정하기',text:'올릴 카페 '+localOnly.length+'곳의 작성자 비밀번호를 정해 주세요. 나중에 수정·삭제할 때 필요해요.',ok:function(p){
+    var list=localOnly.slice(),done=0,mig=lsGet('obtf.migrated.cafes')||{};
+    (function next(){
+      if(!list.length){lsSet('obtf.migrated.cafes',mig);toast(done+'곳을 공유 지도에 올렸어요');loadRemote(true);return}
+      var c=list.shift();c.is_sample=false;
+      DB.rpc('save_item',{p_tbl:'cafes',p_id:c.id,p_data:c,p_pin:p}).then(function(){done++;mig[c.id]=1;next()},function(e){mig[c.id]=1;next()});
+    })();
+  }});
+});
+
 /* ================= 시작 ================= */
+store.cafes=store.cafes.filter(function(c){return !c.is_sample});
 setView('map');
 renderAll();
 loadKakao();
+loadRemote();
 })();
 </script>
 </body>
