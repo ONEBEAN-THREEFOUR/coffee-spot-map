@@ -578,8 +578,7 @@ html,body{height:auto}
   </div>
   <div class="m-body">
     <div data-ap="login">
-      <label class="field"><span>이름</span><input class="in" id="authName" maxlength="20" autocomplete="username"></label>
-      <label class="field"><span>비밀번호</span><input class="in" type="password" id="authPw" autocomplete="current-password"></label>
+      <label class="field"><span>내 비밀번호</span><input class="in" type="password" id="authPw" autocomplete="current-password"></label>
       <label class="chk-line"><input type="checkbox" id="authKeep" checked> 이 기기에 로그인 유지</label>
     </div>
     <div data-ap="apply" hidden>
@@ -589,7 +588,7 @@ html,body{height:auto}
         <label class="field"><span>비밀번호 확인 <em>*</em></span><input class="in" type="password" id="apPw2" autocomplete="new-password"></label>
       </div>
       <label class="field"><span>한마디 <small>(선택)</small></span><input class="in" id="apNote" maxlength="100" placeholder="예: 마케팅팀, 핸드드립 좋아해요"></label>
-      <p class="hint" style="margin:0">관리자가 승인하면 이 이름과 비밀번호로 로그인할 수 있어요.</p>
+      <p class="hint" style="margin:0">관리자가 승인하면 이 비밀번호로 로그인할 수 있어요. 다른 회원과 겹치지 않는 비밀번호로 정해 주세요.</p>
     </div>
     <div data-ap="me" hidden>
       <p id="authMe" style="margin:0 0 16px;font-size:16px"></p>
@@ -636,7 +635,7 @@ html,body{height:auto}
     if(a){q('#authMe').innerHTML='<b>'+a.name.replace(/[<>&]/g,'')+'</b>'+(a.role==='admin'?' (관리자)':'')+' 님으로 로그인돼 있어요.';['#cpOld','#cpNew','#cpNew2'].forEach(function(s){q(s).value=''});show('me')}
     else{show(which||'login');['#authPw','#apName','#apPw','#apPw2','#apNote'].forEach(function(s){q(s).value=''})}
     q('#authBackdrop').classList.add('show');q('#authModal').classList.add('show');
-    setTimeout(function(){var f=tab==='login'?(q('#authName').value?q('#authPw'):q('#authName')):(tab==='apply'?q('#apName'):null);if(f)f.focus()},60);
+    setTimeout(function(){var f=tab==='login'?q('#authPw'):(tab==='apply'?q('#apName'):null);if(f)f.focus()},60);
   }
   function close(){q('#authModal').classList.remove('show');if(!document.querySelector('.modal.show'))q('#authBackdrop').classList.remove('show')}
   function toast(m){var t=document.getElementById('toast');if(!t)return;t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2600)}
@@ -644,11 +643,11 @@ html,body{height:auto}
     var err=q('#authErr'),btn=q('#authGo');
     if(tab==='me'){clear();close();toast('로그아웃했어요');return}
     if(tab==='login'){
-      var n=q('#authName').value.trim(),v=q('#authPw').value,keep=q('#authKeep').checked;
-      if(!n){q('#authName').focus();return}if(!v){q('#authPw').focus();return}
+      var v=q('#authPw').value,keep=q('#authKeep').checked;
+      if(!v){q('#authPw').focus();return}
       btn.disabled=true;err.textContent='확인하는 중…';
-      rpc('login',{p_name:n,p_pin:v,p_remember:keep}).then(function(a){btn.disabled=false;try{localStorage.setItem('obtf.lastname',n)}catch(e){}save(a,keep);close();var cb=after;after=null;if(cb)cb(a)},
-        function(e){btn.disabled=false;var m=String(e&&e.message);err.textContent=/승인|비밀번호|이름/.test(m)?m:'서버에 연결하지 못했어요.';q('#authPw').select()});
+      rpc('login_pw',{p_pin:v,p_remember:keep}).then(function(a){btn.disabled=false;save(a,keep);close();var cb=after;after=null;if(cb)cb(a)},
+        function(e){btn.disabled=false;var m=String(e&&e.message);err.textContent=/승인|비밀번호/.test(m)?m:'서버에 연결하지 못했어요.';q('#authPw').select()});
       return;
     }
     var nm=q('#apName').value.trim(),p1=q('#apPw').value,p2=q('#apPw2').value;
@@ -667,10 +666,9 @@ html,body{height:auto}
   q('#authGo').addEventListener('click',go);
   q('#authCancel').addEventListener('click',close);q('#authX').addEventListener('click',close);q('#authBackdrop').addEventListener('click',close);
   q('#authTabs').addEventListener('click',function(e){var b=e.target.closest('[data-at]');if(b)show(b.getAttribute('data-at'))});
-  ['#authName','#authPw','#apName','#apPw','#apPw2','#apNote'].forEach(function(s){q(s).addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();go()}})});
+  ['#authPw','#apName','#apPw','#apPw2','#apNote'].forEach(function(s){q(s).addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();go()}})});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&q('#authModal').classList.contains('show'))close()});
   Array.prototype.forEach.call(document.querySelectorAll('[data-auth]'),function(b){b.addEventListener('click',function(){document.body.classList.remove('nav-open');open(b.getAttribute('data-auth')||'login')})});
-  try{q('#authName').value=localStorage.getItem('obtf.lastname')||''}catch(e){}
   function requireLogin(cb){var a=get();if(a)cb(a);else open('login',cb)}
   window.OBTF_AUTH={get:get,clear:clear,open:open,require:requireLogin};
   paint();
