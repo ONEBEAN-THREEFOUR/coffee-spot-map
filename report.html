@@ -564,19 +564,15 @@ html,body{height:auto}
   <section class="intro">
     <div>
       <h1>Activity <em>Report</em></h1>
-      <p class="sub">2026.12 – 2027.12, 원두쓰리포 연간 활동 기록과 회원 소감</p>
+      <p class="sub">원두쓰리포 활동 기록과 회원 소감</p>
     </div>
     <div class="intro-r">
       <span class="progress" id="progress"></span>
       <button class="btn pri sm" type="button" data-new>보고서 쓰기</button>
     </div>
   </section>
-  <div class="ftabs" id="ftabs" role="group" aria-label="필터"></div>
+  <div class="ftabs" style="padding:0"></div>
   <ol class="tl" id="timeline"></ol>
-  <div id="extraWrap" hidden>
-    <div class="sec-h"><h2>Extra <em>Activities</em></h2><span class="label">계획 외 활동</span></div>
-    <ol class="tl" id="extra"></ol>
-  </div>
   <p style="margin:40px 0 0;font-size:12.5px;color:var(--grey)">기록은 이 브라우저에 저장돼요.</p>
 </main>
 
@@ -586,29 +582,23 @@ html,body{height:auto}
 <div class="backdrop" id="backdrop"></div>
 <div class="modal" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
   <div class="m-head">
-    <div><h2 id="editTitle">New <em>Report</em></h2><p>제목만 있으면 저장할 수 있어요. 사진은 4장까지 올릴 수 있어요.</p></div>
+    <div><h2 id="editTitle">New <em>Report</em></h2><p>활동 제목만 있으면 저장할 수 있어요. 원두명은 각자 소감에 적어요.</p></div>
     <button class="xbtn" type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
   <div class="m-body" id="editBody">
     <div class="block">
       <h3>활동</h3>
+      <label class="field"><span>활동 제목 <em>*</em></span><input class="in" id="f_title" maxlength="80" placeholder="예: Nearby Coffee Discovery, 회사 앞 첫 카페 탐방"></label>
       <div class="row">
-        <div class="field"><label for="s_plan"><span>활동 (PJ)</span></label>
-          <select id="s_plan"></select>
-          <input class="in" id="f_actname" placeholder="활동 이름 직접 입력" hidden aria-label="활동 이름 직접 입력" style="margin-top:6px">
-        </div>
-        <label class="field"><span>활동 날짜</span><input class="in" id="f_date" type="date"></label>
-      </div>
-      <div class="field"><span>유형</span>
-        <div class="seg" id="f_type">
-          <button type="button" data-v="external" aria-pressed="true">외부활동</button>
-          <button type="button" data-v="internal" aria-pressed="false">내부활동</button>
+        <label class="field"><span>날짜</span><input class="in" id="f_date" type="date"></label>
+        <div class="field"><label for="s_place"><span>장소</span></label>
+          <select id="s_place"></select>
+          <input class="in" id="f_place" placeholder="장소 직접 입력" hidden aria-label="장소 직접 입력" style="margin-top:6px">
         </div>
       </div>
     </div>
     <div class="block">
       <h3>보고 내용</h3>
-      <label class="field"><span>제목 <em>*</em></span><input class="in" id="f_title" maxlength="80" placeholder="예: 회사 앞 첫 카페 탐방"></label>
       <label class="field"><span>개요</span><textarea class="ta" id="f_overview" style="min-height:70px" placeholder="무엇을 했는지 한두 줄로"></textarea></label>
       <label class="field"><span>내용</span><textarea class="ta" id="f_content" style="min-height:160px" placeholder="진행 순서, 주문한 메뉴, 이야기 나눈 것, 결과 등"></textarea></label>
       <div class="field"><span>사진 <small>(최대 4장)</small></span>
@@ -616,14 +606,7 @@ html,body{height:auto}
       </div>
     </div>
     <div class="block">
-      <h3>정보</h3>
-      <div class="row">
-        <div class="field"><label for="s_place"><span>장소</span></label>
-          <select id="s_place"></select>
-          <input class="in" id="f_place" placeholder="장소 직접 입력" hidden aria-label="장소 직접 입력" style="margin-top:6px">
-        </div>
-        <label class="field"><span>원두명</span><input class="in" id="f_bean" placeholder="예: 에티오피아 구지 내추럴"></label>
-      </div>
+      <h3>참여</h3>
       <label class="field"><span>참여자</span><input class="in" id="f_people" placeholder="예: 김OO, 이OO, 박OO"></label>
       <div class="row3">
         <label class="field"><span>장소 담당</span><input class="in" id="f_r_place"></label>
@@ -659,24 +642,6 @@ var UI_KEY='obtf.activity-report.ui.v1';
 var SPOT_KEY='obtf.coffee-spot-map.kakao.v1';
 var MAX_PHOTOS=4;
 
-/* 2026.12 ~ 2027.12 연간 운영계획 */
-var PLAN=[
-  {key:'2026-12',title:'Nearby Coffee Discovery',type:'external',where:'회사 인근 카페 1곳',summary:'회사 주변의 새로운 카페를 찾아가 맛, 가격, 분위기를 평가하고 맛지도 첫 장소를 등록해요.'},
-  {key:'2027-01',title:'Blind Coffee Challenge',type:'internal',where:'사내',summary:'정체를 숨긴 커피 2~3종을 시음하고 원두를 추측해요. 가장 선호하는 커피를 골라요.'},
-  {key:'2027-02',title:'Roastery Expedition',type:'external',where:'로스터리 1곳',summary:'로스터리의 대표 원두를 마시며 원산지와 로스팅 특징을 살펴봐요.'},
-  {key:'2027-03',title:'Coffee & Dessert Pairing',type:'external',where:'디저트가 있는 카페 1곳',summary:'커피와 디저트를 함께 주문해 가장 잘 어울리는 조합을 찾아요.'},
-  {key:'2027-04',title:'Hand Drip Cafe Tour',type:'external',where:'핸드드립 전문 카페 1곳',summary:'매장 추천 핸드드립으로 원두별 산미, 단맛, 바디감을 비교해요.'},
-  {key:'2027-05',title:'Coffee Aroma Detective',type:'external',where:'원두 선택이 가능한 곳 1곳',summary:'싱글 오리진 커피의 향미를 각자 추측하고, 사람마다 다르게 느끼는 점을 나눠요.'},
-  {key:'2027-06',title:'Hidden Cafe Discovery',type:'external',where:'새로운 카페 1곳',summary:'아직 가 보지 않은 카페에서 새로운 공간과 메뉴를 발견해요.'},
-  {key:'2027-07',title:'World Bean Journey',type:'external',where:'여러 산지 원두를 다루는 로스터리 1곳',summary:'산지가 다른 커피를 마시고 생산 국가와 지역을 세계 원두 지도에 기록해요.'},
-  {key:'2027-08',title:'HOT vs COLD',type:'external',where:'HOT·ICE 주문이 가능한 카페 1곳',summary:'같은 커피를 HOT과 ICE로 비교하고 선호 방식을 골라요.'},
-  {key:'2027-09',title:'One Bean, Different Brew',type:'external',where:'추출 비교가 가능한 핸드드립 카페 1곳',summary:'한 원두를 다른 추출 방식으로 마시며 맛과 향의 차이를 비교해요.'},
-  {key:'2027-10',title:'My Signature Coffee',type:'internal',where:'사내',summary:'드리퍼와 드립백으로 각자 나만의 시그니처 커피를 만들고 대표 커피를 뽑아요.'},
-  {key:'2027-11',title:'Coffee Taste Exchange',type:'external',where:'메뉴가 다양한 카페 1곳',summary:'서로의 메뉴를 추천하고 평소 마시지 않던 커피에 도전해요.'},
-  {key:'2027-12',title:'One Bean, Three Four Awards',type:'internal',where:'사내',summary:'1년 기록을 정리하고 올해의 원두, 카페, 커피, 시그니처 레시피를 선정해요.'}
-];
-var TYPE_KO={external:'외부활동',internal:'내부활동'};
-var FILTERS=[['all','전체'],['external','외부활동'],['internal','내부활동'],['done','기록됨']];
 var IC={
   x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>',
@@ -693,8 +658,6 @@ function lsGet(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
 function fmtDate(d){if(!has(d))return '';var p=String(d).split('-');return p.length===3?p[0]+'.'+p[1]+'.'+p[2]:d}
 function fmtStamp(iso){var d=new Date(iso);if(isNaN(d))return '';return d.getFullYear()+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+('0'+d.getDate()).slice(-2)}
-function monLabel(key){return key?key.replace('-','.'):''}
-function planBy(key){return PLAN.filter(function(p){return p.key===key})[0]}
 var toastT;function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('show')},2600)}
 function italicLast(title){var w=String(title).trim().split(' ');if(w.length<2)return esc(title);var last=w.pop();return esc(w.join(' '))+' <em>'+esc(last)+'</em>'}
 
@@ -702,12 +665,11 @@ function italicLast(title){var w=String(title).trim().split(' ');if(w.length<2)r
 function normalize(r){
   r=r||{};var roles=r.roles||{};
   return {
-    id:r.id||uid(), plan_key:r.plan_key||'', activity:r.activity||'', type:r.type==='internal'?'internal':'external',
-    date:r.date||'', title:String(r.title||'').trim(), overview:r.overview||'', content:r.content||'',
-    place:r.place||'', spot_id:r.spot_id||'', bean_name:r.bean_name||'', participants:r.participants||'',
+    id:r.id||uid(), date:r.date||'', title:String(r.title||r.activity||'').trim(), overview:r.overview||'', content:r.content||'',
+    place:r.place||'', spot_id:r.spot_id||'', participants:r.participants||'',
     roles:{place:roles.place||'',host:roles.host||'',recorder:roles.recorder||''},
     photos:Array.isArray(r.photos)?r.photos.filter(has).slice(0,MAX_PHOTOS):[],
-    comments:Array.isArray(r.comments)?r.comments.filter(function(c){return c&&has(c.text)}).map(function(c){return {id:c.id||uid('c_'),name:String(c.name||'').trim()||'익명',text:String(c.text),created_at:c.created_at||new Date().toISOString()}}):[],
+    comments:Array.isArray(r.comments)?r.comments.filter(function(c){return c&&has(c.text)}).map(function(c){return {id:c.id||uid('c_'),name:String(c.name||'').trim()||'익명',bean:String(c.bean||'').trim(),text:String(c.text),created_at:c.created_at||new Date().toISOString()}}):[],
     created_at:r.created_at||new Date().toISOString(), updated_at:r.updated_at||new Date().toISOString()
   };
 }
@@ -715,69 +677,42 @@ var store=lsGet(STORE_KEY);
 if(!store||!Array.isArray(store.reports))store={version:1,reports:[]};
 store.reports=store.reports.map(normalize);
 var ui=lsGet(UI_KEY)||{};
-var state={filter:'all',openId:null};
+var state={openId:null};
 function persist(){if(!lsSet(STORE_KEY,store)){toast('저장 공간이 가득 찼어요. 사진 수를 줄여 주세요.');return false}return true}
 function byId(id){return store.reports.filter(function(r){return r.id===id})[0]}
-function reportFor(key){return store.reports.filter(function(r){return r.plan_key===key})[0]}
-function activityName(r){var p=planBy(r.plan_key);return p?p.title:(r.activity||'Extra Activity')}
 function spots(){var s=lsGet(SPOT_KEY);return s&&Array.isArray(s.cafes)?s.cafes.filter(function(c){return c&&has(c.name)&&!c.is_sample}):[]}
 
 /* ---------- list ---------- */
-function matches(type,done){
-  if(state.filter==='external')return type==='external';
-  if(state.filter==='internal')return type==='internal';
-  if(state.filter==='done')return done;
-  return true;
-}
-function renderTabs(){
-  var counts={all:PLAN.length+extras().length,external:0,internal:0,done:0};
-  PLAN.forEach(function(p){counts[p.type]++;if(reportFor(p.key))counts.done++});
-  extras().forEach(function(r){counts[r.type]++;counts.done++});
-  $('#ftabs').innerHTML=FILTERS.map(function(f){return '<button type="button" class="tab" data-f="'+f[0]+'" aria-pressed="'+(state.filter===f[0])+'">'+f[1]+'<span class="num">'+counts[f[0]]+'</span></button>'}).join('');
-  var done=PLAN.filter(function(p){return reportFor(p.key)}).length;
-  $('#progress').innerHTML='<b>'+done+'</b>/ '+PLAN.length+' 활동 기록';
-}
-function extras(){return store.reports.filter(function(r){return !planBy(r.plan_key)}).sort(function(a,b){return (b.date||b.created_at).localeCompare(a.date||a.created_at)})}
-function repBlock(r){
-  return '<span class="rep rcol"><span class="rthumb">'+(r.photos[0]?'<img src="'+r.photos[0]+'" alt="" loading="lazy">':'<span class="ph">'+esc(String(r.title).charAt(0)||'·')+'</span>')+'</span>'+
-    '<span style="min-width:0"><span class="rtitle">'+esc(r.title)+'</span>'+(has(r.overview)?'<span class="rov">'+esc(r.overview)+'</span>':'')+
-    '<span class="rmeta">'+(r.date?'<span class="tg">'+esc(fmtDate(r.date))+'</span>':'')+(r.place?'<span class="tg" style="text-transform:none;letter-spacing:0;font-family:var(--ko)">'+esc(r.place)+'</span>':'')+'<span class="tg r">소감 '+r.comments.length+'</span></span></span></span>';
-}
+function sorted(){return store.reports.slice().sort(function(a,b){return (b.date||b.created_at.slice(0,10)).localeCompare(a.date||a.created_at.slice(0,10))||b.created_at.localeCompare(a.created_at)})}
 function renderList(anim){
-  var html=PLAN.map(function(p){
-    var r=reportFor(p.key);if(!matches(p.type,!!r))return '';
-    return '<li><button type="button" class="row-a" data-plan="'+p.key+'"'+(r?' data-id="'+r.id+'"':'')+'>'+
-      '<span class="mon">'+monLabel(p.key)+'<small class="label">'+TYPE_KO[p.type]+'</small></span>'+
-      '<span class="rcol" style="min-width:0"><span class="act">'+italicLast(p.title)+'</span><span class="plan">'+esc(p.summary)+'</span></span>'+
-      (r?repBlock(r):'<span class="todo rcol"><span>아직 보고서가 없어요.</span><span class="lnk">보고서 쓰기</span></span>')+
-    '</button></li>';
-  }).join('');
-  var tl=$('#timeline');tl.innerHTML=html||'<li class="cm-empty" style="padding:40px 0">조건에 맞는 활동이 없어요.</li>';
-  var ex=extras().filter(function(r){return matches(r.type,true)});
-  $('#extraWrap').hidden=!ex.length;
-  $('#extra').innerHTML=ex.map(function(r){
-    return '<li><button type="button" class="row-a" data-id="'+r.id+'"><span class="mon">'+esc(r.date?fmtDate(r.date).slice(0,7):'—')+'<small class="label">'+TYPE_KO[r.type]+'</small></span>'+
-      '<span class="rcol" style="min-width:0"><span class="act">'+italicLast(activityName(r))+'</span></span>'+repBlock(r)+'</button></li>';
-  }).join('');
+  var list=sorted();
+  $('#progress').innerHTML='<b>'+list.length+'</b>개의 활동 기록';
+  var tl=$('#timeline');
+  if(!list.length){
+    tl.innerHTML='<li class="cm-empty" style="padding:48px 0"><span style="display:block;font-family:var(--serif);font-size:30px;color:var(--ink);margin-bottom:6px">First <em>report</em></span>‘보고서 쓰기’로 첫 활동을 기록해 보세요.</li>';
+  }else{
+    tl.innerHTML=list.map(function(r){
+      var d=r.date?fmtDate(r.date):fmtStamp(r.created_at);
+      return '<li><button type="button" class="row-a" data-id="'+r.id+'">'+
+        '<span class="mon">'+esc(d.slice(0,7))+'<small class="label">'+esc(d.slice(8)?d.slice(8)+'일':'')+'</small></span>'+
+        '<span class="rcol" style="min-width:0"><span class="act" style="font-family:var(--ko);font-weight:600;font-size:24px;letter-spacing:-.01em;line-height:1.3">'+esc(r.title)+'</span>'+
+          (has(r.overview)?'<span class="plan">'+esc(r.overview)+'</span>':'')+
+          '<span class="rmeta">'+(r.place?'<span class="tg" style="text-transform:none;letter-spacing:0;font-family:var(--ko)">'+esc(r.place)+'</span>':'')+'<span class="tg r">소감 '+r.comments.length+'</span></span></span>'+
+        '<span class="rep rcol" style="grid-template-columns:1fr"><span class="rthumb">'+(r.photos[0]?'<img src="'+r.photos[0]+'" alt="" loading="lazy">':'<span class="ph">'+esc(String(r.title).charAt(0)||'·')+'</span>')+'</span></span>'+
+      '</button></li>';
+    }).join('');
+  }
   if(anim){tl.classList.remove('swap');void tl.offsetWidth;tl.classList.add('swap')}
 }
-function renderAll(anim){renderTabs();renderList(anim);if(state.openId)renderView()}
-
-$('#ftabs').addEventListener('click',function(e){var b=e.target.closest('[data-f]');if(!b)return;state.filter=b.getAttribute('data-f');renderAll(true)});
-function rowClick(e){
-  var b=e.target.closest('.row-a');if(!b)return;
-  var id=b.getAttribute('data-id');
-  if(id)openView(id);else openEditor(null,b.getAttribute('data-plan'));
-}
-$('#timeline').addEventListener('click',rowClick);
-$('#extra').addEventListener('click',rowClick);
+function renderAll(anim){renderList(anim);if(state.openId)renderView()}
+$('#timeline').addEventListener('click',function(e){var b=e.target.closest('.row-a');if(b)openView(b.getAttribute('data-id'))});
 
 /* ---------- detail view ---------- */
 var curPhoto=0;
 function openView(id){state.openId=id;curPhoto=0;renderView();var v=$('#view');v.classList.add('open');v.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';v.scrollTop=0}
 function closeView(){state.openId=null;var v=$('#view');v.classList.remove('open');v.setAttribute('aria-hidden','true');document.body.style.overflow=''}
 function infoRows(r){
-  return [['활동',activityName(r)],['활동 월',planBy(r.plan_key)?monLabel(r.plan_key):''],['유형',TYPE_KO[r.type]],['날짜',fmtDate(r.date)],['장소',r.place],['원두명',r.bean_name],['참여자',r.participants],
+  return [['날짜',fmtDate(r.date)],['장소',r.place],['참여자',r.participants],
     ['장소 담당',r.roles.place],['진행 담당',r.roles.host],['기록 담당',r.roles.recorder]].filter(function(x){return has(x[1])});
 }
 function renderView(){
@@ -788,17 +723,17 @@ function renderView(){
     '<div class="v-bar"><button type="button" class="back" data-v="close">'+IC.back+'목록으로</button>'+
       '<div class="v-acts"><button type="button" class="lnk" data-v="print">보고서 출력</button><button type="button" class="lnk" data-v="edit">수정</button><button type="button" class="lnk del" data-v="del">삭제</button></div></div>'+
     '<div class="v-in">'+
-      '<div class="label">'+esc([planBy(r.plan_key)?monLabel(r.plan_key):'',TYPE_KO[r.type]].filter(has).join('  /  '))+'</div>'+
-      '<h1 class="v-act">'+italicLast(activityName(r))+'</h1>'+
-      '<h2 class="v-title">'+esc(r.title)+'</h2>'+
+      '<div class="label">'+esc([fmtDate(r.date),r.place].filter(has).join('  /  '))+'</div>'+
+      '<h1 class="v-title" style="font-size:clamp(28px,3.4vw,40px);margin-top:12px">'+esc(r.title)+'</h1>'+
       '<div class="gal"><div class="main">'+(photos[curPhoto]?'<img src="'+photos[curPhoto]+'" alt="활동 사진 '+(curPhoto+1)+'">':'<div class="ph">'+esc(String(r.title).charAt(0)||'·')+'</div>')+'</div>'+
         (photos.length>1?'<div class="thumbs">'+photos.map(function(p,i){return '<button type="button" data-ph="'+i+'" aria-pressed="'+(i===curPhoto)+'" aria-label="사진 '+(i+1)+' 보기"><img src="'+p+'" alt=""></button>'}).join('')+'</div>':'')+'</div>'+
       (has(r.overview)?'<p class="lead">'+esc(r.overview)+'</p>':'')+
       (has(r.content)?'<p class="body">'+esc(r.content)+'</p>':'')+
       (rows.length?'<section class="sec"><h3>정보</h3><dl class="info">'+rows.map(function(x){return '<dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd>'}).join('')+'</dl></section>':'')+
       '<section class="sec" id="cmSec"><h3>회원 소감 '+r.comments.length+'</h3>'+
-        (r.comments.length?'<ul class="cm-list">'+r.comments.map(function(c){return '<li><span><span class="cm-name">'+esc(c.name)+'</span><span class="cm-date">'+fmtStamp(c.created_at)+'</span></span><button type="button" class="cm-del" data-cdel="'+c.id+'">지우기</button><p class="cm-text">'+esc(c.text)+'</p></li>'}).join('')+'</ul>':'<p class="cm-empty">아직 소감이 없어요. 첫 소감을 남겨 주세요.</p>')+
+        (r.comments.length?'<ul class="cm-list">'+r.comments.map(function(c){return '<li><span><span class="cm-name">'+esc(c.name)+'</span><span class="cm-date">'+fmtStamp(c.created_at)+'</span>'+(c.bean?'<span style="display:block;font-family:var(--ko);font-size:13.5px;color:var(--grey);margin-top:2px">원두 '+esc(c.bean)+'</span>':'')+'</span><button type="button" class="cm-del" data-cdel="'+c.id+'">지우기</button><p class="cm-text">'+esc(c.text)+'</p></li>'}).join('')+'</ul>':'<p class="cm-empty">아직 소감이 없어요. 첫 소감을 남겨 주세요.</p>')+
         '<div class="cm-form"><label class="field" style="margin:0"><span>이름</span><input class="in" id="cmName" maxlength="20" value="'+esc(ui.name||'')+'" autocomplete="nickname"></label>'+
+        '<label class="field" style="margin:0"><span>원두명 <small>(마신 커피의 원두)</small></span><input class="in" id="cmBean" maxlength="60" placeholder="예: 에티오피아 구지 내추럴"></label>'+
         '<label class="field" style="margin:0"><span>소감</span><textarea class="ta" id="cmText" maxlength="300" placeholder="오늘 마신 커피, 공간, 기억에 남는 순간을 짧게"></textarea></label>'+
         '<div class="r"><span class="cnt" id="cmCnt">0 / 300</span><button type="button" class="btn sm pri" id="cmAdd">소감 남기기</button></div></div>'+
       '</section>'+
@@ -819,7 +754,7 @@ function addComment(){
   var name=$('#cmName').value.trim(),text=$('#cmText').value.trim();
   if(!name){$('#cmName').focus();toast('이름을 입력해 주세요');return}
   if(!text){$('#cmText').focus();toast('소감을 입력해 주세요');return}
-  r.comments.push({id:uid('c_'),name:name,text:text,created_at:new Date().toISOString()});
+  r.comments.push({id:uid('c_'),name:name,bean:$('#cmBean').value.trim(),text:text,created_at:new Date().toISOString()});
   r.updated_at=new Date().toISOString();
   if(!persist()){r.comments.pop();return}
   ui.name=name;lsSet(UI_KEY,ui);
@@ -839,19 +774,18 @@ function printReport(id){
   var rows=infoRows(r);
   var ph=r.photos;
   $('#printArea').innerHTML=
-    '<div class="pr-top"><span class="pr-brand">ONE BEAN, THREE FOUR</span><span class="pr-doc">Activity Report'+(planBy(r.plan_key)?'  '+monLabel(r.plan_key):'')+'</span></div>'+
-    '<h1 class="pr-act">'+italicLast(activityName(r))+'</h1>'+
-    '<p class="pr-title">'+esc(r.title)+'</p>'+
+    '<div class="pr-top"><span class="pr-brand">ONE BEAN, THREE FOUR</span><span class="pr-doc">Activity Report</span></div>'+
+    '<h1 class="pr-title" style="font-size:20pt;margin-top:16pt">'+esc(r.title)+'</h1>'+
     (rows.length?'<table class="pr-meta"><tbody>'+pairRows(rows)+'</tbody></table>':'')+
     (has(r.overview)?'<h2 class="pr-h">개요</h2><p class="pr-lead">'+esc(r.overview)+'</p>':'')+
     (has(r.content)?'<h2 class="pr-h">내용</h2><p class="pr-body">'+esc(r.content)+'</p>':'')+
     (ph.length?'<h2 class="pr-h">활동 사진</h2><div class="pr-photos'+(ph.length===1?' one':'')+'">'+ph.map(function(p){return '<img src="'+p+'" alt="">'}).join('')+'</div>':'')+
     '<h2 class="pr-h">회원 소감 ('+r.comments.length+')</h2>'+
-    (r.comments.length?'<ul class="pr-cm">'+r.comments.map(function(c){return '<li><b>'+esc(c.name)+'</b><span>'+fmtStamp(c.created_at)+'</span><p>'+esc(c.text)+'</p></li>'}).join('')+'</ul>':'<p style="color:#666">등록된 소감이 없어요.</p>')+
+    (r.comments.length?'<ul class="pr-cm">'+r.comments.map(function(c){return '<li><b>'+esc(c.name)+'</b><span>'+fmtStamp(c.created_at)+'</span>'+(c.bean?'<em style="font-style:normal;color:#555;margin-left:8pt">원두 '+esc(c.bean)+'</em>':'')+'<p>'+esc(c.text)+'</p></li>'}).join('')+'</ul>':'<p style="color:#666">등록된 소감이 없어요.</p>')+
     '<div class="pr-sign"><div><b>작성</b>'+esc(r.roles.recorder||'')+'</div><div><b>진행</b>'+esc(r.roles.host||'')+'</div><div><b>확인</b></div></div>'+
     '<div class="pr-foot"><span>Coffee, Discovery &amp; Enjoyment</span><span>출력일 '+fmtStamp(new Date().toISOString())+'</span></div>';
   var imgs=$$('#printArea img'),left=imgs.length;
-  function go(){var old=document.title;document.title='원두쓰리포_활동보고서_'+(r.plan_key||fmtDate(r.date)||'')+'_'+r.title;window.print();setTimeout(function(){document.title=old},500)}
+  function go(){var old=document.title;document.title='원두쓰리포_활동보고서_'+(r.date||'')+'_'+r.title;window.print();setTimeout(function(){document.title=old},500)}
   if(!left){go();return}
   var fired=false;function one(){if(--left<=0&&!fired){fired=true;go()}}
   imgs.forEach(function(im){if(im.complete)one();else{im.onload=one;im.onerror=one}});
@@ -868,9 +802,6 @@ var draft=null,editingId=null,lastFocus=null;
 var CUSTOM='__custom__';
 function openModal(el){lastFocus=document.activeElement;document.body.classList.add('modal-open');$('#backdrop').classList.add('show');el.classList.add('show');document.body.style.overflow='hidden'}
 function closeModal(el){el.classList.remove('show');if(!$$('.modal.show').length){$('#backdrop').classList.remove('show');document.body.classList.remove('modal-open');document.body.style.overflow=state.openId?'hidden':''}if(lastFocus&&lastFocus.focus){try{lastFocus.focus()}catch(e){}}}
-function fillPlanSelect(){
-  $('#s_plan').innerHTML=PLAN.map(function(p){var taken=reportFor(p.key)&&(!draft||reportFor(p.key).id!==editingId);return '<option value="'+p.key+'"'+(taken?' disabled':'')+'>'+monLabel(p.key)+'  '+esc(p.title)+(taken?' (작성됨)':'')+'</option>'}).join('')+'<option value="'+CUSTOM+'">계획 외 활동 (직접 입력)</option>';
-}
 function fillPlaceSelect(val){
   var list=spots().map(function(c){return c.name});
   var opts='<option value="">선택 안 함</option>'+list.map(function(n){return '<option value="'+esc(n)+'">'+esc(n)+'</option>'}).join('')+'<option value="'+CUSTOM+'">직접 입력…</option>';
@@ -879,32 +810,22 @@ function fillPlaceSelect(val){
   else if(list.indexOf(val)>-1){$('#s_place').value=val;$('#f_place').value=val;$('#f_place').hidden=true}
   else{$('#s_place').value=CUSTOM;$('#f_place').value=val;$('#f_place').hidden=false}
 }
-function setType(t){draft.type=t;$$('#f_type button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-v')===t)})}
-function openEditor(id,planKey){
+function openEditor(id){
   editingId=id||null;
   var src=id?byId(id):null;
-  draft=JSON.parse(JSON.stringify(src||normalize({plan_key:planKey||''})));
-  if(!src&&!planKey){var free=PLAN.filter(function(p){return !reportFor(p.key)})[0];draft.plan_key=free?free.key:''}
-  if(!src&&planBy(draft.plan_key))draft.type=planBy(draft.plan_key).type;
+  draft=JSON.parse(JSON.stringify(src||normalize({})));
   $('#editTitle').innerHTML=src?'Edit <em>Report</em>':'New <em>Report</em>';
-  fillPlanSelect();
-  if(planBy(draft.plan_key)){$('#s_plan').value=draft.plan_key;$('#f_actname').hidden=true;$('#f_actname').value=''}
-  else{$('#s_plan').value=CUSTOM;$('#f_actname').hidden=false;$('#f_actname').value=draft.activity}
   $('#f_date').value=draft.date;$('#f_title').value=draft.title;$('#f_overview').value=draft.overview;$('#f_content').value=draft.content;
-  $('#f_bean').value=draft.bean_name;$('#f_people').value=draft.participants;
+  $('#f_people').value=draft.participants;
   $('#f_r_place').value=draft.roles.place;$('#f_r_host').value=draft.roles.host;$('#f_r_rec').value=draft.roles.recorder;
-  fillPlaceSelect(draft.place);setType(draft.type);renderPhotos();
+  fillPlaceSelect(draft.place);renderPhotos();
   openModal($('#editModal'));$('#editBody').scrollTop=0;
+  setTimeout(function(){if(!src)$('#f_title').focus()},60);
 }
 function closeEditor(){closeModal($('#editModal'));draft=null}
 $$('#editModal [data-close]').forEach(function(b){b.addEventListener('click',closeEditor)});
 $('#backdrop').addEventListener('click',function(){if($('#confirmModal').classList.contains('show'))closeConfirm();else if($('#editModal').classList.contains('show'))closeEditor()});
-$('#s_plan').addEventListener('change',function(){
-  if(this.value===CUSTOM){$('#f_actname').hidden=false;$('#f_actname').focus()}
-  else{$('#f_actname').hidden=true;var p=planBy(this.value);if(p)setType(p.type)}
-});
 $('#s_place').addEventListener('change',function(){if(this.value===CUSTOM){$('#f_place').hidden=false;$('#f_place').value='';$('#f_place').focus()}else{$('#f_place').hidden=true;$('#f_place').value=this.value}});
-$('#f_type').addEventListener('click',function(e){var b=e.target.closest('[data-v]');if(b)setType(b.getAttribute('data-v'))});
 
 function renderPhotos(){
   $('#photosEdit').innerHTML=draft.photos.map(function(p,i){return '<div class="pe"><img src="'+p+'" alt="사진 '+(i+1)+'"><button type="button" data-prm="'+i+'" aria-label="사진 '+(i+1)+' 빼기">'+IC.x+'</button></div>'}).join('')+
@@ -930,16 +851,12 @@ $('#photoInput').addEventListener('change',function(e){
 $('#saveBtn').addEventListener('click',function(){
   if(!draft)return;
   var title=$('#f_title').value.trim();
-  if(!title){$('#f_title').focus();toast('제목을 입력해 주세요');return}
-  var pv=$('#s_plan').value,isCustom=pv===CUSTOM;
-  if(isCustom&&!$('#f_actname').value.trim()){$('#f_actname').focus();toast('활동 이름을 입력해 주세요');return}
-  if(!isCustom){var other=reportFor(pv);if(other&&other.id!==editingId){toast('이 활동은 이미 보고서가 있어요');return}}
+  if(!title){$('#f_title').focus();toast('활동 제목을 입력해 주세요');return}
   var placeVal=$('#s_place').value===CUSTOM?$('#f_place').value.trim():$('#s_place').value;
   var spot=spots().filter(function(c){return c.name===placeVal})[0];
   var data=normalize(Object.assign({},draft,{
-    plan_key:isCustom?'':pv, activity:isCustom?$('#f_actname').value.trim():'',
     date:$('#f_date').value, title:title, overview:$('#f_overview').value.trim(), content:$('#f_content').value.trim(),
-    place:placeVal, spot_id:spot?spot.id:'', bean_name:$('#f_bean').value.trim(), participants:$('#f_people').value.trim(),
+    place:placeVal, spot_id:spot?spot.id:'', participants:$('#f_people').value.trim(),
     roles:{place:$('#f_r_place').value.trim(),host:$('#f_r_host').value.trim(),recorder:$('#f_r_rec').value.trim()},
     updated_at:new Date().toISOString()
   }));
