@@ -719,10 +719,7 @@ p,dd,li{text-wrap:pretty}
     <div class="panel" data-step="3" hidden>
       <div class="block">
         <h3>방문 기록</h3>
-        <div class="row">
-          <label class="field"><span>방문 날짜</span><input class="in" id="f_date" type="date"></label>
-          <label class="field"><span>방문자</span><input class="in" id="f_visitor" placeholder="예: 커피 동호회 4명"></label>
-        </div>
+        <label class="field"><span>방문 날짜</span><input class="in" id="f_date" type="date"></label>
         <div class="switches" style="grid-template-columns:1fr">
           <label class="sw"><span>재방문 추천<small>지도 핀에 붉은 점이 붙어요</small></span><input type="checkbox" id="f_recommend"></label>
         </div>
@@ -1020,7 +1017,7 @@ function detailHtml(c,mobile){
       tasting+
       sec('대표 메뉴',menu)+
       sec('공간',kv([['분위기',c.mood],['좌석·공간',c.space]]))+
-      sec('방문 기록',kv([['재방문',c.recommend?'추천해요':''],['방문 날짜',fmtDate(c.visit_date)],['방문자',c.visitor]]))+
+      sec('방문 기록',kv([['재방문',c.recommend?'추천해요':''],['방문 날짜',fmtDate(c.visit_date)]]))+
       sec('메모',notes)+
       (mobile?'<div class="d-acts" style="margin-top:26px"><a class="lnk" href="'+esc(kakaoLink(c))+'" target="_blank" rel="noopener noreferrer">'+IC.ext+'카카오맵에서 열기</a>'+(canEdit(c)?'<button type="button" class="lnk del" data-act="del">삭제</button>':'')+'</div>':'')+
     '</div></div>';
@@ -1268,7 +1265,7 @@ function openEditor(id){
   comboSet('s_origin',draft.bean_origin);comboSet('s_bean',draft.bean_type);$('#f_roast').value=draft.roast_level;$('#f_note').value=draft.coffee_note;
   $('#f_overall').value=draft.taste.overall==null?'':draft.taste.overall;
   $('#f_mood').value=draft.mood;$('#f_space').value=draft.space;$('#f_point').value=draft.recommend_point;$('#f_memo').value=draft.memo;
-  $('#f_date').value=draft.visit_date;$('#f_visitor').value=draft.visitor;$('#flavorCustom').value='';
+  $('#f_date').value=draft.visit_date;$('#flavorCustom').value='';
   setType(draft.type);renderPhoto();renderMenus();renderRates();fillRegions(draft.bean_region);renderFlavors();renderOverall();
   openModal($('#editModal'));goStep(0);
 }
@@ -1404,7 +1401,7 @@ function save(){
     visited:true,recommend:$('#f_recommend').checked,
     bean_origin:$('#f_origin').value.trim(),bean_region:$('#f_region').value.trim(),bean_type:$('#f_bean').value.trim(),roast_level:$('#f_roast').value,coffee_note:$('#f_note').value.trim(),
     mood:$('#f_mood').value.trim(),space:$('#f_space').value.trim(),recommend_point:$('#f_point').value.trim(),memo:$('#f_memo').value.trim(),
-    visit_date:$('#f_date').value,visitor:$('#f_visitor').value.trim(),updated_at:new Date().toISOString()
+    visit_date:$('#f_date').value,updated_at:new Date().toISOString()
   }));
   var wasEdit=!!editingId,au=OBTF_AUTH.get(),pin=au&&au.token;
   if(!pin){OBTF_AUTH.open('login');return}

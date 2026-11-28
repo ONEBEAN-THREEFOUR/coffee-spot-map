@@ -562,7 +562,7 @@ html,body{height:auto}
   .pr-cm b{font-weight:600}
   .pr-cm span{font-family:var(--en);font-size:8pt;color:#666;margin-left:6pt}
   .pr-cm p{margin:2pt 0 0;white-space:pre-wrap}
-  .pr-sign{display:grid;grid-template-columns:repeat(3,1fr);margin-top:14pt;border:0.6pt solid #999;font-size:9pt;break-inside:avoid}
+  .pr-sign{display:grid;grid-template-columns:repeat(2,1fr);margin-top:14pt;border:0.6pt solid #999;font-size:9pt;break-inside:avoid}
   .pr-sign div{padding:5pt 8pt;border-left:0.6pt solid #999;min-height:16mm}
   .pr-sign div:first-child{border-left:0}
   .pr-sign b{display:block;font-weight:600;margin-bottom:4pt;background:none}
@@ -719,14 +719,14 @@ html,body{height:auto}
   <div class="m-body" id="editBody">
     <div class="block">
       <h3>활동</h3>
-      <label class="field"><span>활동 제목 <em>*</em></span><input class="in" id="f_title" maxlength="80" placeholder="예: Nearby Coffee Discovery, 회사 앞 첫 카페 탐방"></label>
       <div class="row">
-        <label class="field"><span>날짜</span><input class="in" id="f_date" type="date"></label>
         <div class="field"><label for="s_place"><span>장소</span></label>
           <select id="s_place"></select>
           <input class="in" id="f_place" placeholder="장소 직접 입력" hidden aria-label="장소 직접 입력" style="margin-top:6px">
         </div>
+        <label class="field"><span>날짜</span><input class="in" id="f_date" type="date"></label>
       </div>
+      <label class="field"><span>활동 제목 <em>*</em></span><input class="in" id="f_title" maxlength="80" placeholder="예: Nearby Coffee Discovery, 회사 앞 첫 카페 탐방"></label>
     </div>
     <div class="block">
       <h3>보고 내용</h3>
@@ -737,13 +737,6 @@ html,body{height:auto}
       </div>
     </div>
     <div class="block">
-      <h3>활동 비용</h3>
-      <p class="hint">누가 얼마를 썼는지 적어요. 회원을 고르면 그 회원의 월 예산에서, ‘팀 공동’은 회원 수로 나눠 모두의 예산에서 빠져요.</p>
-      <div class="clines" id="costLines"></div>
-      <div class="cfoot"><button class="btn sm" type="button" id="addCost">+ 항목 추가</button><span id="costTotal" class="ctotal"></span></div>
-      <p class="hint" id="memberHint" hidden style="margin-top:10px">회원 전용 페이지에서 회원을 추가하면 여기서 이름을 고를 수 있어요.</p>
-    </div>
-    <div class="block">
       <h3>참여</h3>
       <div class="field"><span class="pp-head">참여 회원 <button type="button" class="lnk" id="ppAll">전체 선택</button></span>
         <div class="flavors" id="ppList" role="group" aria-label="참여 회원"></div>
@@ -752,11 +745,13 @@ html,body{height:auto}
         <label class="field"><span>참관인 <small>(쉼표로 구분)</small></span><input class="in" id="f_observers" maxlength="200" placeholder="예: 김OO, 이OO"></label>
         <label class="field"><span>인원 (명)</span><input class="in" id="f_headcount" type="number" min="0" max="999" inputmode="numeric" placeholder="예: 6"></label>
       </div>
-      <div class="row3">
-        <label class="field"><span>장소 담당</span><input class="in" id="f_r_place"></label>
-        <label class="field"><span>진행 담당</span><input class="in" id="f_r_host"></label>
-        <label class="field"><span>기록 담당</span><input class="in" id="f_r_rec"></label>
-      </div>
+    </div>
+    <div class="block">
+      <h3>활동 비용</h3>
+      <p class="hint">참여 회원 중 누가 얼마를 썼는지 적어요. 회원을 고르면 그 회원의 월 예산에서, ‘팀 공동’은 회원 수로 나눠 모두의 예산에서 빠져요.</p>
+      <div class="clines" id="costLines"></div>
+      <div class="cfoot"><button class="btn sm" type="button" id="addCost">+ 항목 추가</button><span id="costTotal" class="ctotal"></span></div>
+      <p class="hint" id="memberHint" hidden style="margin-top:10px">위에서 참여 회원을 고르면 이름이 나와요.</p>
     </div>
   </div>
   <div class="m-foot" style="flex-wrap:wrap">
@@ -920,8 +915,7 @@ var curPhoto=0;
 function openView(id){state.openId=id;curPhoto=0;renderView();var v=$('#view');v.classList.add('open');v.setAttribute('aria-hidden','false');$('.page').hidden=true;window.scrollTo(0,0)}
 function closeView(){var id=state.openId;state.openId=null;var v=$('#view');v.classList.remove('open');v.setAttribute('aria-hidden','true');$('.page').hidden=false;var row=id&&$('.row-a[data-id="'+id+'"]');if(row)row.scrollIntoView({block:'center'});else window.scrollTo(0,0)}
 function infoRows(r){
-  return [['날짜',fmtDate(r.date)],['장소',r.place],['참여자',r.participants],['참관인',r.observers],['인원',r.headcount?r.headcount+'명':''],['활동 비용',costsVisible()&&r.costs.length?costTotal(r).toLocaleString('ko-KR')+'원':''],['비용 내역',costsVisible()?r.costs.map(costText).join(', '):''],
-    ['장소 담당',r.roles.place],['진행 담당',r.roles.host],['기록 담당',r.roles.recorder]].filter(function(x){return has(x[1])});
+  return [['날짜',fmtDate(r.date)],['장소',r.place],['참여자',r.participants],['참관인',r.observers],['인원',r.headcount?r.headcount+'명':''],['활동 비용',costsVisible()&&r.costs.length?costTotal(r).toLocaleString('ko-KR')+'원':''],['비용 내역',costsVisible()?r.costs.map(costText).join(', '):'']].filter(function(x){return has(x[1])});
 }
 function renderView(){
   var r=byId(state.openId);if(!r){closeView();return}
@@ -1000,7 +994,7 @@ function printReport(id){
     (ph.length?'<h2 class="pr-h">활동 사진</h2><div class="pr-photos'+(ph.length===1?' one':'')+'">'+ph.map(function(p){return '<img src="'+p+'" alt="">'}).join('')+'</div>':'')+
     '<h2 class="pr-h">회원 소감 ('+r.comments.length+')</h2>'+
     (r.comments.length?'<ul class="pr-cm">'+r.comments.map(function(c){return '<li><b>'+esc(c.name)+'</b><span>'+fmtStamp(c.created_at)+'</span>'+(c.bean?'<em style="font-style:normal;color:#555;margin-left:8pt">원두 '+esc(c.bean)+'</em>':'')+'<p>'+esc(c.text)+'</p></li>'}).join('')+'</ul>':'<p style="color:#666">등록된 소감이 없어요.</p>')+
-    '<div class="pr-sign"><div><b>작성</b>'+esc(r.roles.recorder||'')+'</div><div><b>진행</b>'+esc(r.roles.host||'')+'</div><div><b>확인</b></div></div>'+
+    '<div class="pr-sign"><div><b>작성</b>'+esc(r.author_name||'')+'</div><div><b>확인</b></div></div>'+
     '<div class="pr-foot"><span>Coffee, Discovery &amp; Enjoyment</span><span>출력일 '+fmtStamp(new Date().toISOString())+'</span></div>';
   var imgs=$$('#printArea img'),left=imgs.length;
   function go(){var old=document.title;document.title='원두쓰리포_활동보고서_'+(r.date||'')+'_'+r.title;window.print();setTimeout(function(){document.title=old},500)}
@@ -1037,7 +1031,6 @@ function openEditor(id){
   $('#f_date').value=draft.date;$('#f_title').value=draft.title;$('#f_overview').value=draft.overview;$('#f_content').value=draft.content;
   PSEL=splitNames(draft.participants);$('#f_observers').value=draft.observers||'';
   hcTouched=draft.headcount!=null&&draft.headcount!==ppCount();renderPeople();
-  $('#f_r_place').value=draft.roles.place;$('#f_r_host').value=draft.roles.host;$('#f_r_rec').value=draft.roles.recorder;
   $('#f_headcount').value=draft.headcount==null?'':draft.headcount;
   if(!src)editPin=null;
   renderCosts();loadMembers().then(function(){if(!draft)return;renderCosts();renderPeople()});
@@ -1045,7 +1038,7 @@ function openEditor(id){
 
   fillPlaceSelect(draft.place);renderPhotos();
   openModal($('#editModal'));$('#editBody').scrollTop=0;
-  setTimeout(function(){if(!src)$('#f_title').focus()},60);
+  setTimeout(function(){if(!src)$('#s_place').focus()},60);
 }
 function closeEditor(){closeModal($('#editModal'));draft=null}
 $$('#editModal [data-close]').forEach(function(b){b.addEventListener('click',closeEditor)});
@@ -1066,10 +1059,10 @@ function renderPeople(){
   $('#ppAll').textContent=allOn?'전체 해제':'전체 선택';$('#ppAll').hidden=!MEMBERS.length;
 }
 function autoCount(){if(hcTouched)return;var n=ppCount();$('#f_headcount').value=n?n:''}
-$('#ppList').addEventListener('click',function(e){var b=e.target.closest('[data-pp]');if(!b)return;var n=b.getAttribute('data-pp'),i=PSEL.indexOf(n);if(i>-1)PSEL.splice(i,1);else PSEL.push(n);renderPeople();autoCount()});
+$('#ppList').addEventListener('click',function(e){var b=e.target.closest('[data-pp]');if(!b)return;var n=b.getAttribute('data-pp'),i=PSEL.indexOf(n);if(i>-1)PSEL.splice(i,1);else PSEL.push(n);renderPeople();autoCount();renderCosts()});
 $('#ppAll').addEventListener('click',function(){var allOn=MEMBERS.every(function(m){return PSEL.indexOf(m.name)>-1});
   if(allOn)PSEL=PSEL.filter(function(n){return !MEMBERS.some(function(m){return m.name===n})});else MEMBERS.forEach(function(m){if(PSEL.indexOf(m.name)<0)PSEL.push(m.name)});
-  renderPeople();autoCount()});
+  renderPeople();autoCount();renderCosts()});
 $('#f_observers').addEventListener('input',autoCount);
 $('#f_headcount').addEventListener('input',function(){hcTouched=this.value.trim()!==''});
 
@@ -1109,7 +1102,6 @@ function saveDone(title,cost,pin){
   var data=normalize(Object.assign({},draft,{
     date:$('#f_date').value, title:title, overview:$('#f_overview').value.trim(), content:$('#f_content').value.trim(),
     place:placeVal, spot_id:spot?spot.id:'', participants:ppOrdered().join(', '), observers:splitNames($('#f_observers').value).join(', '),
-    roles:{place:$('#f_r_place').value.trim(),host:$('#f_r_host').value.trim(),recorder:$('#f_r_rec').value.trim()},
     costs:draft.costs.map(function(c){var m=MEMBERS.filter(function(x){return x.id===c.member})[0];return {id:c.id,member:c.member,name:c.member===TEAM?'팀 공동':(m?m.name:c.name),amount:+c.amount||0,memo:c.memo||''}}).filter(function(c){return c.amount>0}),
     headcount:$('#f_headcount').value.trim()===''?null:+$('#f_headcount').value, owner:'',
     updated_at:new Date().toISOString()
@@ -1161,9 +1153,10 @@ function requireOwner(tbl,id,what,cb){
 }
 
 /* ---------- 활동 비용 항목 ---------- */
+function picked(){return MEMBERS.filter(function(m){return PSEL.indexOf(m.name)>-1})}
 function payerOptions(sel){
-  var opts='<option value="'+TEAM+'"'+(sel===TEAM?' selected':'')+'>팀 공동</option>'+MEMBERS.map(function(m){return '<option value="'+esc(m.id)+'"'+(sel===m.id?' selected':'')+'>'+esc(m.name)+'</option>'}).join('');
-  if(sel&&sel!==TEAM&&!MEMBERS.some(function(m){return m.id===sel})){var c=draft.costs.filter(function(x){return x.member===sel})[0];opts+='<option value="'+esc(sel)+'" selected>'+esc(c&&c.name||'(지운 회원)')+'</option>'}
+  var opts='<option value="'+TEAM+'"'+(sel===TEAM?' selected':'')+'>팀 공동</option>'+picked().map(function(m){return '<option value="'+esc(m.id)+'"'+(sel===m.id?' selected':'')+'>'+esc(m.name)+'</option>'}).join('');
+  if(sel&&sel!==TEAM&&!picked().some(function(m){return m.id===sel})){var c=draft.costs.filter(function(x){return x.member===sel})[0];opts+='<option value="'+esc(sel)+'" selected>'+esc(c&&c.name||'(지운 회원)')+'</option>'}
   return opts;
 }
 function renderCosts(){
@@ -1175,7 +1168,7 @@ function renderCosts(){
       '<input class="in cm" data-k="memo" maxlength="40" placeholder="내역 (예: 핸드드립)" value="'+esc(c.memo||'')+'" aria-label="내역">'+
       '<button type="button" class="xbtn" data-crm aria-label="항목 삭제"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
   }).join('');
-  $('#memberHint').hidden=MEMBERS.length>0;
+  $('#memberHint').hidden=picked().length>0;
   updateCostTotal();
 }
 function updateCostTotal(){var s=draft.costs.reduce(function(a,c){return a+(+c.amount||0)},0);$('#costTotal').textContent=s?'합계 '+s.toLocaleString('ko-KR')+'원':''}
@@ -1187,7 +1180,7 @@ function costInput(e){
 $('#costLines').addEventListener('input',costInput);
 $('#costLines').addEventListener('change',costInput);
 $('#costLines').addEventListener('click',function(e){var b=e.target.closest('[data-crm]');if(!b)return;draft.costs.splice(+b.closest('[data-i]').getAttribute('data-i'),1);renderCosts()});
-$('#addCost').addEventListener('click',function(){var last=draft.costs[draft.costs.length-1];draft.costs.push({id:uid('k_'),member:MEMBERS[0]?MEMBERS[0].id:TEAM,name:MEMBERS[0]?MEMBERS[0].name:'팀 공동',amount:'',memo:''});renderCosts();var ins=$$('#costLines [data-k="amount"]');ins[ins.length-1].focus()});
+$('#addCost').addEventListener('click',function(){var last=draft.costs[draft.costs.length-1];var pk=picked();draft.costs.push({id:uid('k_'),member:pk[0]?pk[0].id:TEAM,name:pk[0]?pk[0].name:'팀 공동',amount:'',memo:''});renderCosts();var ins=$$('#costLines [data-k="amount"]');ins[ins.length-1].focus()});
 function loadMembers(){return DB.rpc('get_members',{}).then(function(m){MEMBERS=Array.isArray(m)?m.filter(function(x){return x&&x.id&&x.name}):[]}).catch(function(){MEMBERS=[]})}
 
 /* ---------- confirm ---------- */
