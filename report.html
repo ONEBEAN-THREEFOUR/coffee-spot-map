@@ -509,6 +509,7 @@ html,body{height:auto}
 .crow{display:grid;grid-template-columns:150px 120px minmax(0,1fr) 40px;gap:10px;align-items:end}
 .crow select{width:100%;height:46px;border:0;border-bottom:1px solid var(--ink);background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231B1916' stroke-width='1.6'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 2px center/13px;font-size:15px;appearance:none;-webkit-appearance:none;border-radius:0;padding:0 2px}
 .crow .xbtn{width:40px;height:40px;border-color:var(--rule)}
+.crow .cmw{display:flex;flex-direction:column;gap:6px;min-width:0}
 .cfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px}
 .ctotal{font-family:var(--en);font-size:15px;font-weight:500}
 @media (max-width:860px){.crow{grid-template-columns:minmax(0,1fr) 110px 40px;padding-bottom:12px;border-bottom:1px dashed var(--rule)}.crow .cm{grid-column:1/3}}
@@ -882,8 +883,9 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 function byId(id){return store.reports.filter(function(r){return r.id===id})[0]}
 var CAFES=null;
 function spots(){if(CAFES)return CAFES;var s=lsGet(SPOT_KEY);return s&&Array.isArray(s.cafes)?s.cafes.filter(function(c){return c&&has(c.name)&&!c.is_sample}):[]}
-function loadCafes(){return DB.get('cafes?select=id,data,created_at&order=created_at.asc').then(function(rows){CAFES=rows.map(function(r){var d=r.data||{};return {id:r.id,name:String(d.name||'').trim(),visit_date:d.visit_date||''}}).filter(function(c){return has(c.name)})}).catch(function(){})}
+function loadCafes(){return DB.get('cafes?select=id,data,created_at&order=created_at.asc').then(function(rows){CAFES=rows.map(function(r){var d=r.data||{};return {id:r.id,name:String(d.name||'').trim(),visit_date:d.visit_date||'',menus:(Array.isArray(d.menus)?d.menus:[]).filter(function(m){return m&&has(m.name)}).map(function(m){return {name:String(m.name).trim(),price:has(m.price)&&isFinite(+m.price)?+m.price:null}})}}).filter(function(c){return has(c.name)})}).catch(function(){})}
 function spotByName(n){return spots().filter(function(c){return c.name===n})[0]}
+function placeMenus(){var c=spotByName(curPlace());return c&&Array.isArray(c.menus)?c.menus:[]}
 
 /* ---------- list ---------- */
 function sorted(){return store.reports.slice().sort(function(a,b){return (b.date||b.created_at.slice(0,10)).localeCompare(a.date||a.created_at.slice(0,10))||b.created_at.localeCompare(a.created_at)})}
@@ -912,7 +914,7 @@ $('#timeline').addEventListener('click',function(e){var b=e.target.closest('.row
 
 /* ---------- detail view ---------- */
 var curPhoto=0;
-function openView(id){state.openId=id;curPhoto=0;renderView();var v=$('#view');v.classList.add('open');v.setAttribute('aria-hidden','false');$('.page').hidden=true;window.scrollTo(0,0)}
+function openView(id){if(isAdmin())loadMailTo();state.openId=id;curPhoto=0;renderView();var v=$('#view');v.classList.add('open');v.setAttribute('aria-hidden','false');$('.page').hidden=true;window.scrollTo(0,0)}
 function closeView(){var id=state.openId;state.openId=null;var v=$('#view');v.classList.remove('open');v.setAttribute('aria-hidden','true');$('.page').hidden=false;var row=id&&$('.row-a[data-id="'+id+'"]');if(row)row.scrollIntoView({block:'center'});else window.scrollTo(0,0)}
 function infoRows(r){
   return [['날짜',fmtDate(r.date)],['장소',r.place],['참여자',r.participants],['참관인',r.observers],['인원',r.headcount?r.headcount+'명':''],['활동 비용',costsVisible()&&r.costs.length?costTotal(r).toLocaleString('ko-KR')+'원':''],['비용 내역',costsVisible()?r.costs.map(costText).join(', '):'']].filter(function(x){return has(x[1])});
@@ -923,7 +925,7 @@ function renderView(){
   var rows=infoRows(r);
   $('#view').innerHTML=
     '<div class="v-bar"><button type="button" class="back" data-v="close">'+IC.back+'목록으로</button>'+
-      '<div class="v-acts"><button type="button" class="lnk" data-v="print">보고서 출력</button>'+(canEdit(r)?'<button type="button" class="lnk" data-v="edit">수정</button><button type="button" class="lnk del" data-v="del">삭제</button>':'')+'</div></div>'+
+      '<div class="v-acts">'+(isMember()?'<button type="button" class="lnk" data-v="print">보고서 출력</button>':'')+(isAdmin()?'<button type="button" class="lnk" data-v="mail">메일 보내기</button>':'')+(canEdit(r)?'<button type="button" class="lnk" data-v="edit">수정</button><button type="button" class="lnk del" data-v="del">삭제</button>':'')+'</div></div>'+
     '<div class="v-in">'+
       '<div class="label">'+esc([fmtDate(r.date),r.place].filter(has).join('  /  '))+'</div>'+
       '<h1 class="v-title" style="font-size:clamp(28px,3.4vw,40px);margin-top:12px">'+esc(r.title)+'</h1>'+(r.author_name?'<p style="margin:8px 0 0;font-size:13.5px;color:var(--grey)">기록 '+esc(r.author_name)+'</p>':'')+
@@ -939,14 +941,14 @@ function renderView(){
         '<label class="field" style="margin:0"><span>소감</span><textarea class="ta" id="cmText" maxlength="300" placeholder="오늘 마신 커피, 공간, 기억에 남는 순간을 짧게"></textarea></label>'+
         '<div class="r"><span class="cnt" id="cmCnt">0 / 300</span><button type="button" class="btn sm pri" id="cmAdd">소감 남기기</button></div></div>':'<div class="cm-form"><button type="button" class="btn sm pri" data-auth-in>로그인하고 소감 남기기</button></div>')+
       '</section>'+
-      '<div class="v-foot"><button type="button" class="btn sm" data-v="close">목록으로</button><button type="button" class="btn sm" data-v="print">보고서 출력</button>'+(canEdit(r)?'<button type="button" class="btn sm" data-v="edit">수정</button><button type="button" class="btn sm" data-v="del" style="color:var(--cherry)">삭제</button>':'')+'</div>'+
+      '<div class="v-foot"><button type="button" class="btn sm" data-v="close">목록으로</button>'+(isMember()?'<button type="button" class="btn sm" data-v="print">보고서 출력</button>':'')+(isAdmin()?'<button type="button" class="btn sm" data-v="mail">메일 보내기</button>':'')+(canEdit(r)?'<button type="button" class="btn sm" data-v="edit">수정</button><button type="button" class="btn sm" data-v="del" style="color:var(--cherry)">삭제</button>':'')+'</div>'+
     '</div>';
 }
 $('#view').addEventListener('click',function(e){
   var b=e.target.closest('[data-v]');
   if(b){var a=b.getAttribute('data-v');
     var rr=byId(state.openId);
-    if(a==='close')closeView();else if(a==='edit'){if(!ONLINE){toast('서버에 연결된 뒤에 수정할 수 있어요');return}requireOwner('reports',state.openId,'이 보고서',function(p){editPin=p;loadCosts().then(function(){openEditor(state.openId)})})}else if(a==='del'){if(!ONLINE){toast('서버에 연결된 뒤에 삭제할 수 있어요');return}requireOwner('reports',state.openId,'이 보고서',function(p){askDelete(state.openId,p)})}else if(a==='print')printReport(state.openId);
+    if(a==='close')closeView();else if(a==='edit'){if(!ONLINE){toast('서버에 연결된 뒤에 수정할 수 있어요');return}requireOwner('reports',state.openId,'이 보고서',function(p){editPin=p;loadCosts().then(function(){openEditor(state.openId)})})}else if(a==='del'){if(!ONLINE){toast('서버에 연결된 뒤에 삭제할 수 있어요');return}requireOwner('reports',state.openId,'이 보고서',function(p){askDelete(state.openId,p)})}else if(a==='print'){if(!isMember()){OBTF_AUTH.open('login');return}printReport(state.openId)}else if(a==='mail')mailReport(state.openId);
     return}
   if(e.target.closest('[data-auth-in]')){OBTF_AUTH.open('login');return}
   var p=e.target.closest('[data-ph]');if(p){curPhoto=+p.getAttribute('data-ph');renderView();return}
@@ -1034,7 +1036,7 @@ function openEditor(id){
   $('#f_headcount').value=draft.headcount==null?'':draft.headcount;
   if(!src)editPin=null;
   renderCosts();loadMembers().then(function(){if(!draft)return;renderCosts();renderPeople()});
-  loadCafes().then(function(){if(draft)fillPlaceSelect(curPlace())});
+  loadCafes().then(function(){if(draft){fillPlaceSelect(curPlace());renderCosts()}});
 
   fillPlaceSelect(draft.place);renderPhotos();
   openModal($('#editModal'));$('#editBody').scrollTop=0;
@@ -1043,7 +1045,7 @@ function openEditor(id){
 function closeEditor(){closeModal($('#editModal'));draft=null}
 $$('#editModal [data-close]').forEach(function(b){b.addEventListener('click',closeEditor)});
 $('#backdrop').addEventListener('click',function(){if($('#confirmModal').classList.contains('show'))closeConfirm();else if($('#editModal').classList.contains('show'))closeEditor()});
-$('#s_place').addEventListener('change',function(){if(this.value===CUSTOM){$('#f_place').hidden=false;$('#f_place').value='';$('#f_place').focus()}else{$('#f_place').hidden=true;$('#f_place').value=this.value;var c=spotByName(this.value);if(c&&c.visit_date)$('#f_date').value=c.visit_date}});
+$('#s_place').addEventListener('change',function(){if(this.value===CUSTOM){$('#f_place').hidden=false;$('#f_place').value='';$('#f_place').focus()}else{$('#f_place').hidden=true;$('#f_place').value=this.value;var c=spotByName(this.value);if(c&&c.visit_date)$('#f_date').value=c.visit_date}renderCosts()});
 function curPlace(){return $('#s_place').value===CUSTOM?$('#f_place').value.trim():$('#s_place').value}
 
 /* ---------- 참여 회원 선택 + 참관인 ---------- */
@@ -1142,6 +1144,31 @@ function pinSubmit(){
 $('#pinYes').addEventListener('click',pinSubmit);
 $('#pinInput').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();pinSubmit()}});
 $('#pinNo').addEventListener('click',function(){pinOpts=null;closeModal($('#pinModal'))});
+function isMember(){return !!(window.OBTF_AUTH&&OBTF_AUTH.get())}
+function isAdmin(){var a=window.OBTF_AUTH&&OBTF_AUTH.get();return !!a&&a.role==='admin'}
+/* ---------- 메일 보내기 (관리자) ---------- */
+var MAIL_TO=null;
+function loadMailTo(){var a=window.OBTF_AUTH&&OBTF_AUTH.get();if(!a||a.role!=='admin')return Promise.resolve([]);
+  return DB.rpc('get_budget',{p_token:a.token}).then(function(res){var d=res&&res.data||{};MAIL_TO=Array.isArray(d.mail_to)?d.mail_to.filter(has):[];return MAIL_TO},function(){return MAIL_TO||[]})}
+function mailBody(r){
+  var L=['[원두쓰리포 활동 보고서]','','제목: '+r.title];
+  infoRows(r).forEach(function(x){L.push(x[0]+': '+x[1])});
+  if(has(r.overview))L.push('','■ 개요',r.overview);
+  if(has(r.content))L.push('','■ 내용',r.content.length>1500?r.content.slice(0,1500)+'…':r.content);
+  if(r.comments.length){L.push('','■ 회원 소감 ('+r.comments.length+')');r.comments.forEach(function(c){L.push('- '+c.name+(c.bean?' (원두 '+c.bean+')':'')+': '+c.text)})}
+  if(has(r.author_name))L.push('','작성: '+r.author_name);
+  L.push('','보고서 보기: '+location.origin+location.pathname+'#r-'+r.id);
+  return L.join('\n');
+}
+function mailReport(id){
+  var r=byId(id);if(!r||!isAdmin())return;
+  function send(to){
+    if(!to.length){toast('회원 전용 페이지의 회원 관리에서 받는 사람을 먼저 등록해 주세요');return}
+    var subj='[원두쓰리포] 활동 보고서 '+(r.date?fmtDate(r.date)+' ':'')+r.title;
+    location.href='mailto:'+to.map(encodeURIComponent).join(',')+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(mailBody(r));
+  }
+  if(MAIL_TO)send(MAIL_TO);else loadMailTo().then(send);
+}
 function canEdit(item){var a=window.OBTF_AUTH&&OBTF_AUTH.get();return !!a&&(a.role==='admin'||(!!item&&item.author_id===a.id))}
 function requireOwner(tbl,id,what,cb){
   OBTF_AUTH.require(function(a){
@@ -1159,13 +1186,21 @@ function payerOptions(sel){
   if(sel&&sel!==TEAM&&!picked().some(function(m){return m.id===sel})){var c=draft.costs.filter(function(x){return x.member===sel})[0];opts+='<option value="'+esc(sel)+'" selected>'+esc(c&&c.name||'(지운 회원)')+'</option>'}
   return opts;
 }
+function memoCell(c){
+  var menus=placeMenus(),inp=function(cls){return '<input class="in'+cls+'" data-k="memo" maxlength="40" placeholder="내역 (예: 핸드드립)" value="'+esc(c.memo||'')+'" aria-label="내역">'};
+  if(!menus.length)return inp(' cm');
+  var isMenu=menus.some(function(m){return m.name===c.memo}),custom=c._custom||(has(c.memo)&&!isMenu);
+  return '<span class="cm cmw"><select data-k="menu" aria-label="메뉴"><option value="">메뉴 선택</option>'+
+    menus.map(function(m){return '<option value="'+esc(m.name)+'"'+(!custom&&m.name===c.memo?' selected':'')+'>'+esc(m.name)+(m.price!=null?' ('+m.price.toLocaleString('ko-KR')+'원)':'')+'</option>'}).join('')+
+    '<option value="'+CUSTOM+'"'+(custom?' selected':'')+'>직접 입력…</option></select>'+(custom?inp(''):'')+'</span>';
+}
 function renderCosts(){
   if(!draft)return;
   if(!draft.costs.length)draft.costs=[{id:uid('k_'),member:TEAM,name:'팀 공동',amount:'',memo:''}];
   $('#costLines').innerHTML=draft.costs.map(function(c,i){
     return '<div class="crow" data-i="'+i+'"><select data-k="member" aria-label="누가">'+payerOptions(c.member)+'</select>'+
       '<input class="in" data-k="amount" type="number" min="0" step="100" inputmode="numeric" placeholder="금액(원)" value="'+(c.amount===''||c.amount==null?'':c.amount)+'" aria-label="금액">'+
-      '<input class="in cm" data-k="memo" maxlength="40" placeholder="내역 (예: 핸드드립)" value="'+esc(c.memo||'')+'" aria-label="내역">'+
+      memoCell(c)+
       '<button type="button" class="xbtn" data-crm aria-label="항목 삭제"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
   }).join('');
   $('#memberHint').hidden=picked().length>0;
@@ -1174,6 +1209,10 @@ function renderCosts(){
 function updateCostTotal(){var s=draft.costs.reduce(function(a,c){return a+(+c.amount||0)},0);$('#costTotal').textContent=s?'합계 '+s.toLocaleString('ko-KR')+'원':''}
 function costInput(e){
   var row=e.target.closest('[data-i]');if(!row||!draft)return;var c=draft.costs[+row.getAttribute('data-i')],k=e.target.getAttribute('data-k');if(!k)return;
+  if(k==='menu'){if(e.type!=='change')return;var i=+row.getAttribute('data-i');
+    if(e.target.value===CUSTOM){c._custom=true;c.memo='';renderCosts();var mi=$('#costLines [data-i="'+i+'"] [data-k="memo"]');if(mi)mi.focus();return}
+    c._custom=false;c.memo=e.target.value;var mm=placeMenus().filter(function(x){return x.name===c.memo})[0];
+    if(mm&&mm.price!=null&&(c.amount===''||c.amount==null||!c.amount))c.amount=mm.price;renderCosts();return}
   if(k==='amount')c.amount=e.target.value===''?'':+e.target.value;else if(k==='member'){c.member=e.target.value;var m=MEMBERS.filter(function(x){return x.id===c.member})[0];c.name=c.member===TEAM?'팀 공동':(m?m.name:c.name)}else c.memo=e.target.value;
   updateCostTotal();
 }
@@ -1215,7 +1254,7 @@ $('#migrate').addEventListener('click',function(){
 function closeNav(){document.body.classList.remove('nav-open');$('#burger').setAttribute('aria-expanded','false')}
 $('#burger').addEventListener('click',function(){var o=document.body.classList.toggle('nav-open');this.setAttribute('aria-expanded',o)});
 $$('[data-new]').forEach(function(b){b.addEventListener('click',function(){closeNav();OBTF_AUTH.require(function(){openEditor(null)})})});
-document.addEventListener('obtf-auth',function(){loadCosts().then(function(){renderAll()})});
+document.addEventListener('obtf-auth',function(){MAIL_TO=null;loadCosts().then(function(){renderAll()})});
 $$('[data-soon]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();closeNav();toast('준비 중인 페이지예요.')})});
 document.addEventListener('keydown',function(e){
   if(e.key!=='Escape')return;
@@ -1227,7 +1266,7 @@ document.addEventListener('keydown',function(e){
 });
 
 renderAll();
-loadRemote().then(function(){return loadCosts()});
+loadRemote().then(function(){var m=/^#r-(.+)$/.exec(location.hash);if(m&&byId(decodeURIComponent(m[1])))openView(decodeURIComponent(m[1]));return loadCosts()});
 loadCafes();
 })();
 </script>

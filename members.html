@@ -476,6 +476,7 @@ html,body{height:auto}
 .mb{grid-column:1;height:10px;background:var(--rule);position:relative;margin-top:10px;max-width:420px}
 .mb b{position:absolute;inset:0 auto 0 0;background:var(--ink);transition:width .5s var(--ease)}
 .mb b.over{background:var(--cherry);width:100%!important}
+.mem .mb{display:block;max-width:none;height:4px;margin-top:10px}
 .mv{font-family:var(--en);font-variant-numeric:tabular-nums;text-align:right;font-size:15px}
 .mv small{display:block;font-family:var(--ko);font-size:12px;color:var(--grey)}
 .mv.rem{font-size:20px;font-weight:500}
@@ -738,6 +739,9 @@ html,body{height:auto}
       <label class="field"><span>처음 비밀번호 <small>(4자 이상)</small></span><input class="in" type="password" id="amPw" autocomplete="new-password"></label>
     </div>
     <button class="btn sm pri" type="button" id="amAdd">회원 추가</button>
+    <div class="sec-h"><h2>Report <em>Mail</em></h2><span class="label">보고서 받는 사람</span></div>
+    <label class="field" style="margin-top:16px"><span>메일 주소 <small>(쉼표나 줄바꿈으로 구분)</small></span><textarea class="ta" id="mailTo" rows="3" placeholder="예: boss@company.com" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea></label>
+    <button class="btn sm pri" type="button" id="mailSave">받는 사람 저장</button>
   </section>
 </main>
 
@@ -891,7 +895,8 @@ document.addEventListener('visibilitychange',function(){
 /* ===== 관리자 탭 ===== */
 var tabNow='budget',ACCOUNTS=[];
 function setTab(t){tabNow=t;$$('#mtabs [data-mt]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-mt')===t)});$('#budgetPanel').hidden=t!=='budget';$('#memberPanel').hidden=t!=='members';
-  $('#addExp').hidden=MODE!=='admin'||t!=='budget';$('#manage').hidden=MODE!=='admin'||t!=='budget'}
+  $('#addExp').hidden=MODE!=='admin'||t!=='budget';$('#manage').hidden=MODE!=='admin'||t!=='budget';
+  if(t==='members')$('#mailTo').value=(store.mail_to||[]).join('\n')}
 $('#mtabs').addEventListener('click',function(e){var b=e.target.closest('[data-mt]');if(b)setTab(b.getAttribute('data-mt'))});
 function loadAccounts(){
   if(MODE!=='admin'){ACCOUNTS=[];return Promise.resolve()}
@@ -931,6 +936,13 @@ function normalizeStore(s){
   return s;
 }
 var store=normalizeStore(null);
+function parseMails(v){return String(v||'').split(/[\s,;，]+/).map(function(x){return x.trim()}).filter(has)}
+$('#mailSave').addEventListener('click',function(){
+  var list=parseMails($('#mailTo').value),bad=list.filter(function(x){return !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)});
+  if(bad.length){toast('메일 주소를 확인해 주세요: '+bad[0]);$('#mailTo').focus();return}
+  var seen={};store.mail_to=list.filter(function(x){var k=x.toLowerCase();if(seen[k])return false;seen[k]=1;return true});
+  if(!persist())return;$('#mailTo').value=store.mail_to.join('\n');toast('받는 사람을 저장했어요');
+});
 /* 관리자가 바꾸면 바로 서버에 저장 (화면은 먼저 바뀌고, 실패하면 알림) */
 function persist(){
   if(MODE!=='admin')return false;
@@ -996,8 +1008,8 @@ function renderAll(){
   }else{
     $('#mem').innerHTML=members.map(function(mb){
       var sp=spentBy[mb.id]||0,rem=store.budget-sp,p=store.budget?Math.max(0,Math.min(100,rem/store.budget*100)):0;
-      return '<li><button type="button" data-m="'+mb.id+'" aria-pressed="'+(focusMember===mb.id)+'"><span><span class="mn">'+esc(mb.name)+'</span></span>'+
-        '<span class="mv">'+num(sp)+'</span><span class="mv rem'+(rem<0?' neg':'')+'">'+num(rem)+(rem<0?'<small>초과</small>':'')+'</span></button></li>';
+      return '<li><button type="button" data-m="'+mb.id+'" aria-pressed="'+(focusMember===mb.id)+'"><span><span class="mn">'+esc(mb.name)+'</span><span class="mb" aria-hidden="true"><b'+(rem<0?' class="over"':'')+' style="width:'+p+'%"></b></span></span>'+
+        '<span class="mv">'+num(sp)+'</span><span class="mv rem'+(rem<0?' neg':'')+'">'+num(rem)+'<small>'+(rem<0?'초과':'남은 '+Math.round(p)+'%')+'</small></span></button></li>';
     }).join('');
   }
   var shown=focusMember?list.filter(function(x){return x.member===focusMember||x.member===TEAM}):list;

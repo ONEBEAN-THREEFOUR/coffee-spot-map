@@ -854,6 +854,11 @@ function ratingHtml(v,sz){
   var st='';for(var i=0;i<5;i++)st+=IC.star;
   return '<span class="rating" style="--sz:'+(sz||12)+'px;--fs:'+Math.round((sz||12)*1.1)+'px" aria-label="종합 만족도 '+fmtScore(v)+'점"><span class="rs"><span class="off">'+st+'</span><span class="on" style="width:'+(clamp(v,0,5)/5*100)+'%">'+st+'</span></span><b>'+fmtScore(v)+'</b></span>';
 }
+function cardStars(v){
+  if(v!=null&&isFinite(v))return ratingHtml(v,13);
+  var st='';for(var i=0;i<5;i++)st+=IC.star;
+  return '<span class="rating" style="--sz:13px;--fs:14px" aria-label="평가 없음"><span class="rs"><span class="off">'+st+'</span></span></span>';
+}
 function ph(c){return '<div class="ph">'+esc(initial(c.name))+'</div>'}
 
 /* ===== 공유 저장소 (Supabase) ===== */
@@ -1034,8 +1039,8 @@ function renderCards(){
     var fl=flavorLine(c);
     return '<button type="button" class="card'+(c.id===state.selectedId?' cur':'')+'" data-id="'+c.id+'">'+
       '<span class="cimg">'+(c.photo?'<img src="'+c.photo+'" alt="" loading="lazy">':ph(c))+'</span>'+
-      '<span class="cb"><span class="no">'+no(c)+'</span><span class="nm">'+esc(c.name)+'</span><span class="mt">'+esc([c.type==='roastery'?'로스터리':'카페',c.walk_minutes!=null?'걸어서 '+c.walk_minutes+'분':''].filter(has).join(', '))+'</span>'+
-      '<span class="ft">'+ratingHtml(c.taste.overall,11)+(fl?'<span class="fl">'+esc(fl)+'</span>':'')+'</span></span></button>';
+      '<span class="cb"><span class="nm">'+esc(c.name)+'</span><span class="mt">'+esc([c.type==='roastery'?'로스터리':'카페',c.walk_minutes!=null?'걸어서 '+c.walk_minutes+'분':''].filter(has).join(', '))+'</span>'+
+      '<span class="ft">'+cardStars(c.taste.overall)+(fl?'<span class="fl">'+esc(fl)+'</span>':'')+'</span></span></button>';
   }).join('');
 }
 
