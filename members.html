@@ -411,6 +411,13 @@ button{cursor:pointer}
 @keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
+/* 로그인 버튼 */
+.hdr-r{display:flex;align-items:center;gap:10px}
+.auth-btn{min-height:36px;padding:0 14px;border:1px solid var(--ink);background:var(--paper);font-size:13px;font-weight:500;white-space:nowrap}
+.auth-btn:hover{background:var(--map)}
+.auth-btn.on{background:var(--ink);color:var(--paper)}
+.auth-modal .tabs{margin:14px 30px 0;gap:22px}
+@media (max-width:860px){.auth-modal .tabs{margin:14px 20px 0}.auth-btn{min-height:34px;padding:0 11px}}
 /* 한글 줄바꿈: 단어 단위로 */
 body{word-break:keep-all;overflow-wrap:break-word}
 h1,h2,h3{text-wrap:balance}
@@ -550,10 +557,91 @@ html,body{height:auto}
 <header class="hdr">
   <a class="logo" href="index.html" aria-label="ONE BEAN, THREE FOUR 홈">ONE BEAN, THREE FOUR</a>
   <nav class="nav" aria-label="주 메뉴"><a href="index.html">Home</a><a href="world.html">World Bean Map</a><a href="map.html">Coffee Spot Map</a><a href="report.html">Activity Report</a><a href="members.html" aria-current="page">Members</a></nav>
-  <span aria-hidden="true" style="width:44px"></span>
-  <button class="burger" type="button" id="burger" aria-label="메뉴 열기" aria-expanded="false"><i></i></button>
+  <div class="hdr-r"><button class="auth-btn" type="button" id="authBtn" data-auth>로그인</button>
+  <button class="burger" type="button" id="burger" aria-label="메뉴 열기" aria-expanded="false"><i></i></button></div>
 </header>
-<nav class="mnav" aria-label="모바일 메뉴"><a href="index.html">Home <small>HOME</small></a><a href="world.html">World Bean Map <small>WORLD</small></a><a href="map.html">Coffee Spot Map <small>MAP</small></a><a href="report.html">Activity Report <small>REPORT</small></a><a href="members.html" aria-current="page">Members <small>NOW</small></a></nav>
+<nav class="mnav" aria-label="모바일 메뉴"><a href="index.html">Home <small>HOME</small></a><a href="world.html">World Bean Map <small>WORLD</small></a><a href="map.html">Coffee Spot Map <small>MAP</small></a><a href="report.html">Activity Report <small>REPORT</small></a><a href="members.html" aria-current="page">Members <small>NOW</small></a><button class="btn" type="button" data-auth="apply" style="width:100%;margin-top:18px">가입 신청</button></nav>
+<div class="backdrop" id="authBackdrop"></div>
+<div class="modal confirm auth-modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="m-head">
+    <div><h2 id="authTitle">Members <em>Login</em></h2><p id="authSub">한 번 로그인하면 이 기기의 모든 페이지에서 다시 묻지 않아요.</p></div>
+    <button class="xbtn" type="button" id="authX" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="tabs auth-tabs" id="authTabs" role="group" aria-label="로그인 또는 가입 신청">
+    <button type="button" class="tab" data-at="login" aria-pressed="true">로그인</button>
+    <button type="button" class="tab" data-at="apply" aria-pressed="false">가입 신청</button>
+  </div>
+  <div class="m-body">
+    <div data-ap="login">
+      <label class="field"><span>회원 또는 총무 비밀번호</span><input class="in" type="password" id="authPw" autocomplete="current-password"></label>
+    </div>
+    <div data-ap="apply" hidden>
+      <label class="field"><span>이름 <em>*</em></span><input class="in" id="apName" maxlength="20" autocomplete="name"></label>
+      <label class="field"><span>한마디 <small>(선택)</small></span><input class="in" id="apNote" maxlength="100" placeholder="예: 마케팅팀, 핸드드립 좋아해요"></label>
+      <p class="hint" style="margin:0">총무가 승인하면 회원 명단에 추가돼요. 회원 비밀번호는 총무에게 받아 주세요.</p>
+    </div>
+    <div data-ap="me" hidden><p id="authMe" style="margin:0;font-size:15px;line-height:1.7"></p></div>
+    <div id="authErr" role="alert" style="min-height:20px;margin-top:10px;font-size:13.5px;color:var(--cherry)"></div>
+  </div>
+  <div class="m-foot">
+    <button class="btn sm" type="button" id="authCancel">닫기</button>
+    <button class="btn sm pri" type="button" id="authGo">로그인</button>
+  </div>
+</div>
+<script>
+/* ===== 로그인 (모든 페이지 공통): 한 번 로그인하면 이 기기에서 14일 동안 기억해요 ===== */
+(function(){
+  'use strict';
+  var URL_='https://drjqvyceaipknlhvwmcc.supabase.co',KEY='sb_publishable_wU3aLPyXiDhit5HzKz8EWA_Fn_lpAiH',AK='obtf.auth',DAYS=14;
+  function q(s){return document.querySelector(s)}
+  function rpc(fn,args){return fetch(URL_+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})}).then(function(r){return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok)throw new Error((j&&j.message)||('HTTP '+r.status));return j})})}
+  function get(){try{var a=JSON.parse(localStorage.getItem(AK)||'null');if(a&&a.pin&&a.exp>Date.now())return a;localStorage.removeItem(AK)}catch(e){}return null}
+  function set(pin,role){try{localStorage.setItem(AK,JSON.stringify({pin:pin,role:role,exp:Date.now()+DAYS*864e5}))}catch(e){}paint();fire()}
+  function clear(){try{localStorage.removeItem(AK);sessionStorage.removeItem('obtf.members.unlocked');sessionStorage.removeItem('obtf.cost.pin')}catch(e){}paint();fire()}
+  function fire(){try{document.dispatchEvent(new CustomEvent('obtf-auth',{detail:get()}))}catch(e){}}
+  function remember(pin){return rpc('get_budget',{p_pin:pin}).then(function(r){set(pin,r&&r.role==='admin'?'admin':'member');return r})}
+  function paint(){var a=get(),b=q('#authBtn');if(!b)return;b.textContent=a?(a.role==='admin'?'총무':'회원'):'로그인';b.classList.toggle('on',!!a);b.setAttribute('aria-label',a?'로그인 정보':'로그인')}
+  var tab='login';
+  function show(which){tab=which;
+    ['login','apply','me'].forEach(function(k){q('[data-ap="'+k+'"]').hidden=k!==which});
+    q('#authTabs').hidden=which==='me';
+    Array.prototype.forEach.call(document.querySelectorAll('#authTabs [data-at]'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-at')===which)});
+    q('#authGo').textContent=which==='login'?'로그인':(which==='apply'?'신청하기':'로그아웃');
+    q('#authErr').textContent='';
+  }
+  function open(which){
+    var a=get();
+    if(a){q('#authMe').innerHTML=(a.role==='admin'?'<b>총무</b>로':'<b>회원</b>으로')+' 로그인돼 있어요.<br><span style="color:var(--grey);font-size:13.5px">이 기기에서 '+new Date(a.exp).toLocaleDateString('ko-KR')+'까지 유지돼요.</span>';show('me')}
+    else{show(which||'login');q('#authPw').value='';q('#apName').value='';q('#apNote').value=''}
+    q('#authBackdrop').classList.add('show');q('#authModal').classList.add('show');
+    setTimeout(function(){var f=tab==='login'?q('#authPw'):(tab==='apply'?q('#apName'):null);if(f)f.focus()},60);
+  }
+  function close(){q('#authModal').classList.remove('show');if(!document.querySelector('.modal.show'))q('#authBackdrop').classList.remove('show')}
+  function go(){
+    var err=q('#authErr'),btn=q('#authGo');
+    if(tab==='me'){clear();close();return}
+    if(tab==='login'){
+      var v=q('#authPw').value;if(!v){q('#authPw').focus();return}
+      btn.disabled=true;err.textContent='확인하는 중…';
+      remember(v).then(function(){btn.disabled=false;close()},function(e){btn.disabled=false;err.textContent=/비밀번호/.test(String(e&&e.message))?'비밀번호가 맞지 않아요.':'서버에 연결하지 못했어요.';q('#authPw').select()});
+      return;
+    }
+    var n=q('#apName').value.trim();if(!n){q('#apName').focus();err.textContent='이름을 적어 주세요.';return}
+    btn.disabled=true;err.textContent='보내는 중…';
+    rpc('apply_member',{p_name:n,p_note:q('#apNote').value.trim()}).then(function(){btn.disabled=false;err.textContent='';close();var t=document.getElementById('toast');if(t){t.textContent='가입 신청을 보냈어요. 총무가 승인하면 명단에 추가돼요';t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2800)}},
+      function(e){btn.disabled=false;var m=String(e&&e.message);err.textContent=/이름|많아요/.test(m)?m:(/function|schema/i.test(m)?'아직 가입 신청을 받을 수 없어요. 총무에게 알려 주세요.':'서버에 연결하지 못했어요.')});
+  }
+  q('#authGo').addEventListener('click',go);
+  q('#authCancel').addEventListener('click',close);q('#authX').addEventListener('click',close);q('#authBackdrop').addEventListener('click',close);
+  q('#authTabs').addEventListener('click',function(e){var b=e.target.closest('[data-at]');if(b)show(b.getAttribute('data-at'))});
+  ['#authPw','#apName','#apNote'].forEach(function(s){q(s).addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();go()}})});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&q('#authModal').classList.contains('show'))close()});
+  Array.prototype.forEach.call(document.querySelectorAll('[data-auth]'),function(b){b.addEventListener('click',function(){document.body.classList.remove('nav-open');open(b.getAttribute('data-auth')||'login')})});
+  window.OBTF_AUTH={get:get,set:set,clear:clear,open:open,remember:remember};
+  paint();
+})();
+</script>
+
 
 <section class="gate" id="gate">
   <div class="gate-in">
@@ -590,7 +678,7 @@ html,body{height:auto}
       <span class="mon-label" id="monLabel"></span>
       <button type="button" id="nextM" aria-label="다음 달"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
-    <span style="display:flex;gap:16px;flex-wrap:wrap"><button type="button" class="lnk" id="monthPrint">월별 보고서 출력</button><button type="button" class="lnk" id="csv">CSV로 내보내기</button></span>
+    <span style="display:flex;gap:16px;flex-wrap:wrap"><button type="button" class="lnk" id="thisMonth" hidden>이번 달로</button><button type="button" class="lnk" id="monthPrint">월별 보고서 출력</button><button type="button" class="lnk" id="csv">CSV로 내보내기</button></span>
   </div>
 
   <section class="sum" id="sum"></section>
@@ -606,6 +694,10 @@ html,body{height:auto}
   <div class="sec-h"><h2>Spending</h2><span class="filter-note" id="filterNote"></span></div>
   <ul class="exp" id="exp"></ul>
 
+  <div id="appsWrap" hidden>
+    <div class="sec-h"><h2>New <em>Members</em></h2><span class="label">가입 신청</span></div>
+    <ul class="exp" id="apps"></ul>
+  </div>
   <p class="note-sec" id="noteSec"></p>
 </main>
 
@@ -750,14 +842,16 @@ function checkSetup(){
   return DB.rpc('check_pin',{p_pin:'____'}).then(function(){},function(e){if(/function|schema cache|404/i.test(String(e&&e.message)))SETUP_MISSING.pins=1});
 }
 function setupNote(){
-  var miss=[];if(SETUP_MISSING.pins)miss.push('업데이트 2');if(SETUP_MISSING.costs)miss.push('업데이트 3');
+  var miss=[];if(SETUP_MISSING.pins)miss.push('업데이트 2');if(SETUP_MISSING.costs)miss.push('업데이트 3');if(SETUP_MISSING.apps)miss.push('업데이트 4');
   return miss.length?'<br><b style="color:var(--cherry)">서버 설정 '+miss.join(', ')+'이(가) 아직 적용되지 않았어요.</b> Supabase SQL Editor에서 실행해 주세요.':'';
 }
 function loadReports(){
   return Promise.all([DB.get('reports?select=id,data,created_at'),DB.rpc('get_costs',{p_pin:PIN}).catch(function(e){if(/function|schema cache|404/i.test(String(e&&e.message)))SETUP_MISSING.costs=1;return {}})]).then(function(res){var cm=res[1]||{};REPORTS=res[0].map(function(r){var d=r.data||{};d.id=r.id;d.created_at=d.created_at||r.created_at;if(cm[r.id])d.costs=cm[r.id];return d})}).catch(function(){REPORTS=[]});
 }
 function enter(res,pin){
+  cur=ym(today());
   PIN=pin;MODE=res.role==='admin'?'admin':'viewer';
+  if(window.OBTF_AUTH){var a_=OBTF_AUTH.get();if(!a_||a_.pin!==pin)OBTF_AUTH.set(pin,MODE==='admin'?'admin':'member')}
   var data=res.data;
   if(!data&&MODE==='admin'){
     var local=lsGet(STORE_KEY);
@@ -765,7 +859,7 @@ function enter(res,pin){
   }
   store=normalizeStore(data);
   $('#pubInfo').textContent=res.updated_at?'마지막 저장 '+stampFull(res.updated_at):'';
-  Promise.all([loadReports(),checkSetup()]).then(showApp);
+  Promise.all([loadReports(),checkSetup()]).then(function(){return loadApps()}).then(showApp);
 }
 function showApp(){
   $('#gate').hidden=true;$('#app').hidden=false;
@@ -780,10 +874,10 @@ function gateError(m){$('#pwErr').textContent=m;var g=$('#gate');g.classList.rem
 $('#gateForm').addEventListener('submit',function(e){
   e.preventDefault();var v=$('#pw').value;if(!v){$('#pw').focus();return}
   $('#pwErr').textContent='확인하는 중…';
-  DB.rpc('get_budget',{p_pin:v}).then(function(res){ss(SESSION_KEY,v);$('#pw').value='';$('#pwErr').textContent='';enter(res,v)},
+  DB.rpc('get_budget',{p_pin:v}).then(function(res){$('#pw').value='';$('#pwErr').textContent='';enter(res,v)},
     function(err){gateError(/비밀번호/.test(String(err&&err.message))?'비밀번호가 맞지 않아요.':'서버에 연결하지 못했어요. 잠시 뒤 다시 해 주세요.')});
 });
-$('#lock').addEventListener('click',function(){ss(SESSION_KEY,null);MODE=null;PIN=null;$('#app').hidden=true;$('#gate').hidden=false;window.scrollTo(0,0);setTimeout(function(){$('#pw').focus()},50)});
+$('#lock').addEventListener('click',function(){if(window.OBTF_AUTH)OBTF_AUTH.clear();MODE=null;PIN=null;$('#app').hidden=true;$('#gate').hidden=false;window.scrollTo(0,0);setTimeout(function(){$('#pw').focus()},50)});
 document.addEventListener('visibilitychange',function(){
   if(document.visibilityState!=='visible'||!PIN||$$('.modal.show').length)return;
   DB.rpc('get_budget',{p_pin:PIN}).then(function(res){store=normalizeStore(res.data);$('#pubInfo').textContent=res.updated_at?'마지막 저장 '+stampFull(res.updated_at):'';loadReports().then(renderAll)}).catch(function(){});
@@ -842,7 +936,7 @@ function allExp(){return store.expenses.filter(function(x){return x.source!=='re
 function monthExp(m){return allExp().filter(function(x){return ym(x.date)===m}).sort(function(a,b){return b.date.localeCompare(a.date)||String(b.created_at).localeCompare(String(a.created_at))})}
 function renderAll(){
   $('#budgetLabel').textContent=won(store.budget);
-  $('#monLabel').textContent=cur.replace('-','.');
+  $('#monLabel').textContent=cur.replace('-','.');$('#thisMonth').hidden=cur===ym(today());
   
   var list=monthExp(cur),members=store.members;
   var spentBy=spentMap(list);
@@ -1047,7 +1141,7 @@ $('#setSave').addEventListener('click',function(){
   if(n.length<4){$('#pwNew').focus();toast('새 비밀번호는 4자 이상으로 정해 주세요');return}
   if(n!==n2){$('#pwNew2').focus();toast('새 비밀번호가 서로 달라요');return}
   DB.rpc('set_password',{p_key:'admin',p_new:n,p_admin_pin:o}).then(function(){
-    PIN=n;ss(SESSION_KEY,n);saveSettings('설정과 새 총무 비밀번호를 저장했어요');
+    PIN=n;if(window.OBTF_AUTH)OBTF_AUTH.set(n,'admin');saveSettings('설정과 새 총무 비밀번호를 저장했어요');
   },function(e){$('#pwOld').focus();$('#pwOld').select();toast(/비밀번호/.test(String(e&&e.message))?'지금 총무 비밀번호가 맞지 않아요':'서버에 연결하지 못했어요')});
 });
 
@@ -1067,13 +1161,36 @@ function confirmDialog(t,x,cb){$('#confirmTitle').textContent=t;$('#confirmText'
 $('#confirmNo').addEventListener('click',function(){confirmCb=null;closeModal($('#confirmModal'))});
 $('#confirmYes').addEventListener('click',function(){var cb=confirmCb;confirmCb=null;closeModal($('#confirmModal'));if(cb)cb()});
 
+/* 위쪽 로그인 버튼으로 로그인·로그아웃하면 이 페이지도 따라 바뀌어요 */
+document.addEventListener('obtf-auth',function(e){
+  var a=e.detail;
+  if(a&&a.pin!==PIN){DB.rpc('get_budget',{p_pin:a.pin}).then(function(res){enter(res,a.pin)},function(){})}
+  else if(!a&&MODE){MODE=null;PIN=null;$('#app').hidden=true;$('#gate').hidden=false;window.scrollTo(0,0)}
+});
+/* 가입 신청 (총무만) */
+function loadApps(){
+  if(MODE!=='admin'){$('#appsWrap').hidden=true;return Promise.resolve()}
+  return DB.rpc('list_applications',{p_pin:PIN}).then(function(list){
+    list=list||[];$('#appsWrap').hidden=!list.length;
+    $('#apps').innerHTML=list.map(function(a){return '<li><span class="ed">'+esc(String(a.created_at||'').slice(5,10).replace('-','.'))+'</span><span class="ei">'+esc(a.name)+(a.note?'<small>'+esc(a.note)+'</small>':'')+'</span><span></span><span class="eacts"><button type="button" data-ap-ok="'+esc(a.id)+'" style="color:var(--ink);font-weight:600">승인</button><button type="button" data-ap-no="'+esc(a.id)+'">거절</button></span></li>'}).join('');
+  },function(e){$('#appsWrap').hidden=true;if(/function|schema cache|404/i.test(String(e&&e.message)))SETUP_MISSING.apps=1});
+}
+$('#apps').addEventListener('click',function(e){
+  var ok=e.target.closest('[data-ap-ok]'),no=e.target.closest('[data-ap-no]');if(!ok&&!no)return;
+  var id=(ok||no).getAttribute(ok?'data-ap-ok':'data-ap-no');
+  DB.rpc('decide_application',{p_id:id,p_approve:!!ok,p_pin:PIN}).then(function(){
+    return DB.rpc('get_budget',{p_pin:PIN}).then(function(res){store=normalizeStore(res.data);renderAll();return loadApps()});
+  }).then(function(){toast(ok?'승인했어요. 회원 명단에 추가됐어요':'신청을 거절했어요')},function(err){toast(dbErr(err))});
+});
+$('#thisMonth').addEventListener('click',function(){cur=ym(today());focusMember=null;renderAll()});
+
 /* header */
 function closeNav(){document.body.classList.remove('nav-open');$('#burger').setAttribute('aria-expanded','false')}
 $('#burger').addEventListener('click',function(){var o=document.body.classList.toggle('nav-open');this.setAttribute('aria-expanded',o)});
 
 (function(){
-  var p=ss(SESSION_KEY);
-  if(p){DB.rpc('get_budget',{p_pin:p}).then(function(res){enter(res,p)},function(){ss(SESSION_KEY,null);$('#pw').focus()});return}
+  var a=window.OBTF_AUTH&&OBTF_AUTH.get(),p=a?a.pin:ss(SESSION_KEY);
+  if(p){DB.rpc('get_budget',{p_pin:p}).then(function(res){enter(res,p)},function(){if(window.OBTF_AUTH)OBTF_AUTH.clear();$('#pw').focus()});return}
   setTimeout(function(){$('#pw').focus()},100);
 })();
 })();
