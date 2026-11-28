@@ -20,7 +20,7 @@
   --serif:"DM Serif Display",Georgia,"Times New Roman",serif;
   --en:"DM Sans","Pretendard",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
   --ko:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
-  --hdr:64px; --aside:540px;
+  --hdr:64px; --aside:400px;
   --ease:cubic-bezier(.2,.7,.2,1);
   color-scheme:light;
 }
@@ -65,10 +65,13 @@ button{cursor:pointer}
 /* ---------- App layout ---------- */
 .app{display:flex;height:calc(100dvh - var(--hdr) - env(safe-area-inset-top,0px));min-height:560px}
 .aside{width:var(--aside);flex:none;display:flex;flex-direction:column;border-right:1px solid var(--ink);min-height:0;background:var(--paper)}
-.aside-top{flex:none;padding:30px 36px 0}
-.aside-top h1{margin:0;font-family:var(--serif);font-weight:400;font-size:48px;line-height:1;letter-spacing:0}
+.aside-top{flex:none;padding:26px 28px 0}
+.aside-top h1{margin:0;font-family:var(--serif);font-weight:400;font-size:40px;line-height:1;letter-spacing:0}
 .aside-top h1 em{font-style:italic}
 .aside-top .sub{margin:10px 0 0;font-size:14px;color:var(--grey)}
+.srch-row{display:flex;align-items:flex-end;gap:12px;margin-top:22px}
+.srch-row .search{flex:1;min-width:0;margin-top:0}
+.add-btn{flex:none;min-height:40px}
 .search{display:flex;align-items:center;gap:10px;margin-top:22px;border-bottom:1px solid var(--ink);height:46px}
 .search svg{width:16px;height:16px;flex:none}
 .search input{flex:1;min-width:0;border:0;background:transparent;font-size:15px;outline:none;padding:0}
@@ -82,16 +85,16 @@ button{cursor:pointer}
 .sort{margin-left:auto;flex:none;border:0;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231B1916' stroke-width='1.6'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 0 center/12px;padding:10px 18px 10px 0;font-size:13px;color:var(--ink-2);appearance:none;-webkit-appearance:none}
 
 .pane{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
-.list{padding:0 36px 40px}
+.list{padding:0 28px 40px}
 .list.has-detail{padding:0}
 .list.swap{animation:fade .35s var(--ease)}
 @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-.item{display:grid;grid-template-columns:48px minmax(0,1fr) 72px;gap:6px 10px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--rule);background:none;padding:18px 0;transition:background .2s}
+.item{display:grid;grid-template-columns:40px minmax(0,1fr) 60px;gap:6px 10px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--rule);background:none;padding:18px 0;transition:background .2s}
 .item .no{font-family:var(--en);font-size:20px;line-height:1;align-self:start;padding-top:4px}
-.item .nm{display:block;font-size:20px;font-weight:600;letter-spacing:-.01em;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .nm{display:block;font-size:18px;font-weight:600;letter-spacing:-.01em;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .item .mt{display:block;font-size:13px;color:var(--grey);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .item .fl{display:block;font-family:var(--serif);font-style:italic;font-size:15px;color:var(--ink-2);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.item .th{width:72px;height:72px;overflow:hidden;background:var(--ph)}
+.item .th{width:60px;height:60px;overflow:hidden;background:var(--ph)}
 .item .th img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}
 .item:hover .th img{transform:scale(1.06)}
 .item:hover .nm{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
@@ -104,7 +107,7 @@ button{cursor:pointer}
 .empty{padding:56px 0;color:var(--grey)}
 .empty b{display:block;font-family:var(--serif);font-weight:400;font-size:28px;color:var(--ink);margin-bottom:6px}
 .empty b em{font-style:italic}
-.pane-foot{padding:24px 36px 40px;font-size:12.5px;color:var(--grey);display:flex;flex-wrap:wrap;gap:8px 18px}
+.pane-foot{padding:24px 28px 40px;font-size:12.5px;color:var(--grey);display:flex;flex-wrap:wrap;gap:8px 18px}
 .pane-foot button{border:0;background:none;padding:0;font-size:12.5px;color:var(--grey);text-decoration:underline;text-underline-offset:3px}
 
 /* Placeholder photo */
@@ -114,16 +117,16 @@ button{cursor:pointer}
 /* ---------- Detail ---------- */
 .detail{animation:slide .4s var(--ease)}
 @keyframes slide{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
-.d-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 36px;height:52px;background:rgba(251,250,247,.96);border-bottom:1px solid var(--rule)}
+.d-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 36px;height:52px;padding:0 28px;background:rgba(251,250,247,.96);border-bottom:1px solid var(--rule)}
 .back{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:0;min-height:44px;font-family:var(--en);font-size:13px;font-weight:500}
 .back svg{width:15px;height:15px}
-.d-photos{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;padding:20px 36px 0}
+.d-photos{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;padding:18px 28px 0}
 .d-photos .a{aspect-ratio:4/3;overflow:hidden;background:var(--ph)}
 .d-photos .b{aspect-ratio:3/4;overflow:hidden;background:#D8D0C3;align-self:end}
 .d-photos img{width:100%;height:100%;object-fit:cover}
 .d-photos.one{grid-template-columns:1fr}
 .d-photos .ph{font-size:64px}
-.d-body{padding:22px 36px 48px}
+.d-body{padding:20px 28px 44px}
 .d-head{display:grid;grid-template-columns:48px 1fr;gap:4px}
 .d-head .no{font-family:var(--en);font-size:28px;line-height:1;color:var(--cherry)}
 .d-name{margin:0;font-size:28px;font-weight:600;letter-spacing:-.01em;line-height:1.25}
@@ -315,7 +318,7 @@ button{cursor:pointer}
 
 /* ---------- Tablet ---------- */
 @media (max-width:1180px){
-  :root{--aside:440px}
+  :root{--aside:360px}
   .nav{gap:20px}
   .aside-top,.list,.d-photos,.d-body,.pane-foot{padding-left:28px;padding-right:28px}
   .d-bar{padding:0 28px}
@@ -345,7 +348,9 @@ button{cursor:pointer}
   .mlist-toggle{display:flex;border:1px solid var(--ink);flex:none}
   .mlist-toggle button{height:34px;padding:0 13px;border:0;background:var(--paper);font-size:13px;font-weight:500}
   .mlist-toggle button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
-  .search{margin-top:14px;height:44px}
+  .search{height:44px}
+  .srch-row{margin-top:12px}
+  .add-btn{padding:0 12px;font-size:12.5px}
   .tabs{gap:18px}
   .pane{overflow:visible}
   .list{padding:0 20px 24px}
@@ -362,14 +367,14 @@ button{cursor:pointer}
   .setco{top:14px;left:14px;right:14px}
   .cards{display:flex;position:absolute;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:6;gap:10px;padding:0 20px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .cards::-webkit-scrollbar{display:none}
-  .card{flex:none;width:calc(100vw - 64px);max-width:360px;scroll-snap-align:center;display:grid;grid-template-columns:100px minmax(0,1fr);background:var(--paper);border:1px solid var(--ink);text-align:left;padding:0}
-  .card .cimg{height:124px;background:var(--ph);overflow:hidden}
+  .card{flex:none;width:calc(100vw - 100px);max-width:300px;scroll-snap-align:center;display:grid;grid-template-columns:80px minmax(0,1fr);background:var(--paper);border:1px solid var(--ink);text-align:left;padding:0}
+  .card .cimg{height:96px;background:var(--ph);overflow:hidden}
   .card .cimg img{width:100%;height:100%;object-fit:cover}
   .card .cimg .ph{font-size:30px}
-  .card .cb{padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+  .card .cb{padding:9px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
   .card .no{font-family:var(--en);font-size:14px}
   .card.cur .no{color:var(--cherry)}
-  .card .nm{font-size:18px;font-weight:600;letter-spacing:-.01em;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .card .nm{font-size:16px;font-weight:600;letter-spacing:-.01em;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .card .mt{font-size:12.5px;color:var(--grey);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .card .ft{margin-top:auto;display:flex;align-items:center;gap:8px;min-width:0}
   .card .ft .fl{font-family:var(--serif);font-style:italic;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-2)}
@@ -442,9 +447,10 @@ html,body{height:auto}
 .sec-h h2 em{font-style:italic}
 
 /* detail overlay */
-.view{position:fixed;inset:0;z-index:60;background:var(--paper);overflow:auto;overscroll-behavior:contain;visibility:hidden;opacity:0;transform:translateY(16px);transition:opacity .3s,transform .4s var(--ease),visibility .3s;padding-top:env(safe-area-inset-top,0px)}
-.view.open{visibility:visible;opacity:1;transform:none}
-.v-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;height:60px;padding:0 32px;background:rgba(251,250,247,.96);border-bottom:1px solid var(--ink)}
+.view{display:none;background:var(--paper)}
+.view.open{display:block;animation:fade .35s var(--ease)}
+.v-foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:40px;padding-top:20px;border-top:1px solid var(--ink)}
+.v-bar{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;height:60px;padding:0 32px;background:rgba(251,250,247,.96);border-bottom:1px solid var(--ink)}
 .v-acts{display:flex;flex-wrap:wrap;gap:4px 18px}
 .v-in{max-width:880px;margin:0 auto;padding:40px 32px 100px}
 .v-act{margin:12px 0 0;font-family:var(--serif);font-weight:400;font-size:clamp(36px,4.6vw,56px);line-height:1.02}
@@ -540,25 +546,12 @@ html,body{height:auto}
 <body>
 
 <header class="hdr">
-  <a class="logo" href="index.html" aria-label="ONE BEAN, THREE FOUR">ONE BEAN, THREE FOUR</a>
-  <nav class="nav" aria-label="주 메뉴">
-    <a href="#" data-soon>Home</a>
-    <a href="#" data-soon>World Bean Map</a>
-    <a href="index.html">Coffee Spot Map</a>
-    <a href="report.html" aria-current="page">Activity Report</a>
-    <a href="#" data-soon>Archive</a>
-  </nav>
-  <button class="hdr-add" type="button" data-new>보고서 쓰기 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button>
+  <a class="logo" href="index.html" aria-label="ONE BEAN, THREE FOUR 홈">ONE BEAN, THREE FOUR</a>
+  <nav class="nav" aria-label="주 메뉴"><a href="index.html">Home</a><a href="world.html">World Bean Map</a><a href="map.html">Coffee Spot Map</a><a href="report.html" aria-current="page">Activity Report</a><a href="members.html">Members</a></nav>
+  <span aria-hidden="true" style="width:44px"></span>
   <button class="burger" type="button" id="burger" aria-label="메뉴 열기" aria-expanded="false"><i></i></button>
 </header>
-<nav class="mnav" aria-label="모바일 메뉴">
-  <a href="#" data-soon>Home <small>SOON</small></a>
-  <a href="#" data-soon>World Bean Map <small>SOON</small></a>
-  <a href="index.html">Coffee Spot Map <small>MAP</small></a>
-  <a href="report.html" aria-current="page">Activity Report <small>NOW</small></a>
-  <a href="#" data-soon>Archive <small>SOON</small></a>
-  <button class="btn pri" type="button" data-new>보고서 쓰기</button>
-</nav>
+<nav class="mnav" aria-label="모바일 메뉴"><a href="index.html">Home <small>HOME</small></a><a href="world.html">World Bean Map <small>WORLD</small></a><a href="map.html">Coffee Spot Map <small>MAP</small></a><a href="report.html" aria-current="page">Activity Report <small>NOW</small></a><a href="members.html">Members <small>회원 전용</small></a></nav>
 
 <main class="page">
   <section class="intro">
@@ -709,8 +702,8 @@ $('#timeline').addEventListener('click',function(e){var b=e.target.closest('.row
 
 /* ---------- detail view ---------- */
 var curPhoto=0;
-function openView(id){state.openId=id;curPhoto=0;renderView();var v=$('#view');v.classList.add('open');v.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';v.scrollTop=0}
-function closeView(){state.openId=null;var v=$('#view');v.classList.remove('open');v.setAttribute('aria-hidden','true');document.body.style.overflow=''}
+function openView(id){state.openId=id;curPhoto=0;renderView();var v=$('#view');v.classList.add('open');v.setAttribute('aria-hidden','false');$('.page').hidden=true;window.scrollTo(0,0)}
+function closeView(){var id=state.openId;state.openId=null;var v=$('#view');v.classList.remove('open');v.setAttribute('aria-hidden','true');$('.page').hidden=false;var row=id&&$('.row-a[data-id="'+id+'"]');if(row)row.scrollIntoView({block:'center'});else window.scrollTo(0,0)}
 function infoRows(r){
   return [['날짜',fmtDate(r.date)],['장소',r.place],['참여자',r.participants],
     ['장소 담당',r.roles.place],['진행 담당',r.roles.host],['기록 담당',r.roles.recorder]].filter(function(x){return has(x[1])});
@@ -737,6 +730,7 @@ function renderView(){
         '<label class="field" style="margin:0"><span>소감</span><textarea class="ta" id="cmText" maxlength="300" placeholder="오늘 마신 커피, 공간, 기억에 남는 순간을 짧게"></textarea></label>'+
         '<div class="r"><span class="cnt" id="cmCnt">0 / 300</span><button type="button" class="btn sm pri" id="cmAdd">소감 남기기</button></div></div>'+
       '</section>'+
+      '<div class="v-foot"><button type="button" class="btn sm" data-v="close">목록으로</button><button type="button" class="btn sm" data-v="print">보고서 출력</button><button type="button" class="btn sm" data-v="edit">수정</button><button type="button" class="btn sm" data-v="del" style="color:var(--cherry)">삭제</button></div>'+
     '</div>';
 }
 $('#view').addEventListener('click',function(e){
@@ -801,7 +795,7 @@ function pairRows(rows){
 var draft=null,editingId=null,lastFocus=null;
 var CUSTOM='__custom__';
 function openModal(el){lastFocus=document.activeElement;document.body.classList.add('modal-open');$('#backdrop').classList.add('show');el.classList.add('show');document.body.style.overflow='hidden'}
-function closeModal(el){el.classList.remove('show');if(!$$('.modal.show').length){$('#backdrop').classList.remove('show');document.body.classList.remove('modal-open');document.body.style.overflow=state.openId?'hidden':''}if(lastFocus&&lastFocus.focus){try{lastFocus.focus()}catch(e){}}}
+function closeModal(el){el.classList.remove('show');if(!$$('.modal.show').length){$('#backdrop').classList.remove('show');document.body.classList.remove('modal-open');document.body.style.overflow=''}if(lastFocus&&lastFocus.focus){try{lastFocus.focus()}catch(e){}}}
 function fillPlaceSelect(val){
   var list=spots().map(function(c){return c.name});
   var opts='<option value="">선택 안 함</option>'+list.map(function(n){return '<option value="'+esc(n)+'">'+esc(n)+'</option>'}).join('')+'<option value="'+CUSTOM+'">직접 입력…</option>';
