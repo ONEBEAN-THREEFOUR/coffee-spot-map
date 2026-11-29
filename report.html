@@ -844,6 +844,7 @@ select.combo.ta-on{display:none!important}
       <label class="field"><span>월 <small>(비우면 날짜 미정)</small></span><input class="in" id="p_ym" type="month"></label>
       <label class="field"><span>구분</span><select id="p_cat"><option value="">선택 안 함</option><option>외부활동</option><option>내부활동</option></select></label>
     </div>
+    <label class="field"><span>추천 시기</span><select id="p_season"></select></label>
     <label class="field"><span>제목 <em>*</em></span><input class="in" id="p_title" maxlength="80" placeholder="예: 원두의 고향을 찾아서"></label>
     <label class="field"><span>담당자</span><input class="in" id="p_owner" maxlength="60" list="p_ownerList" placeholder="예: 김OO, 이OO"><datalist id="p_ownerList"></datalist></label>
     <label class="field"><span>개요</span><textarea class="ta" id="p_over" style="min-height:80px"></textarea></label>
@@ -853,6 +854,7 @@ select.combo.ta-on{display:none!important}
   <div class="m-foot" style="flex-wrap:wrap">
     <button class="btn sm" type="button" data-pclose>취소</button>
     <button class="btn sm" type="button" id="p_del" style="color:var(--cherry)" hidden>삭제</button>
+    <button class="btn sm" type="button" id="p_reset" hidden>회차 초기화</button>
     <button class="btn sm pri" type="button" id="p_save">저장하기</button>
   </div>
 </div>
@@ -1483,6 +1485,11 @@ var PV='todo';
 function planReports(p){return store.reports.filter(function(r){return r.plan_id===p.id}).sort(function(a,b){return String(a.date).localeCompare(String(b.date))})}
 function planDone(p){return planReports(p).length>=(p.runs||1)}
 function planSeries(p){var k=p.series||p.id;return (PLAN||[]).filter(function(x){return (x.series||x.id)===k})}
+var SEASONS=['언제나','봄','여름','가을','겨울','1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+var SEASON_HINT={'우리의 커피 취향 알아보기':'언제나','원두의 고향을 찾아서':'언제나','볶음의 차이가 만드는 맛':'겨울','커피와 디저트의 만남':'봄','커피 테이스팅 투어':'봄','나는 어떤 커피를 좋아할까?':'봄','세계의 커피 여행':'여름','동네의 숨은 커피 명소 찾기':'여름','여름에는 어떤 커피가 좋을까?':'여름','같은 원두, 다른 추출':'가을','커피 맛을 바꾸는 작은 차이':'가을','커피와 함께하는 달콤한 하루':'겨울','원두쓰리포 커피 어워즈':'12월',
+  '한 번에 즐기는 커피 3종 세트':'언제나','카페의 대표 메뉴 탐험':'언제나','세계의 이색 커피':'여름','카페 대표 디저트 정복':'봄','요즘 유행하는 커피 맛보기':'언제나','빵과 커피의 완벽한 조합':'가을','올해의 커피 후보를 찾아서':'11월'};
+function seasonOf(p){return p.season||SEASON_HINT[p.title]||''}
+$('#p_season').innerHTML='<option value="">정하지 않음</option>'+SEASONS.map(function(x){return '<option>'+x+'</option>'}).join('');
 function roundTag(p){return planSeries(p).length>1||(p.round||1)>1?'<span class="plan-tag cat">'+(p.round||1)+'회</span>':''}
 function doneYms(p){return planReports(p).map(function(r){return (r.date||r.created_at||'').slice(0,7).replace('-','.')}).filter(has)}
 function planCard(p,admin){
@@ -1490,7 +1497,7 @@ function planCard(p,admin){
   var tag=done?'<span class="plan-tag done">완료 '+esc(yms.slice(-1)[0]||'')+'</span>':p.ym===m1?'<span class="plan-tag now">이번 달</span>':p.ym===m2?'<span class="plan-tag next">다음 달</span>':'';
   var rows=[['담당자',p.owner],['개요',p.overview],['내용',p.content],['준비물',p.prep]].filter(function(x){return has(x[1])});
   var hist=admin&&yms.length?'<p class="plan-hist">완료한 달: '+yms.map(esc).join(', ')+' · '+planReports(p).map(function(r){return esc(r.title)}).join(', ')+'</p>':'';
-  return '<article class="plan-card"><div class="plan-top"><span class="plan-mon">'+(done?'':p.ym?esc(p.ym.replace('-','.')):'날짜 미정')+'</span>'+tag+roundTag(p)+(p.cat?'<span class="plan-tag cat">'+esc(p.cat)+'</span>':'')+
+  return '<article class="plan-card"><div class="plan-top"><span class="plan-mon">'+(done?'':p.ym?esc(p.ym.replace('-','.')):'날짜 미정')+'</span>'+tag+roundTag(p)+(p.cat?'<span class="plan-tag cat">'+esc(p.cat)+'</span>':'')+(seasonOf(p)?'<span class="plan-tag cat">추천 '+esc(seasonOf(p))+'</span>':'')+
     (admin?'<span class="p-acts">'+(done?'<button type="button" class="lnk" data-pagain="'+esc(p.id)+'">한 번 더</button>':'')+'<button type="button" class="lnk" data-pedit="'+esc(p.id)+'">수정</button></span>':'')+'</div>'+
     '<h3 class="plan-title">'+esc(p.title||'(제목 없음)')+'</h3>'+
     (rows.length?'<dl class="info">'+rows.map(function(x){return '<dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd>'}).join('')+'</dl>':'')+hist+'</article>';
@@ -1532,7 +1539,7 @@ function openPlan(id){
   var p=id?(PLAN||[]).filter(function(x){return x.id===id})[0]:null;planEditId=p?p.id:null;
   $('#planTitle').innerHTML=p?'Edit <em>Plan</em>':'New <em>Plan</em>';
   $('#p_ym').value=p?(p.ym||''):planYm(1);$('#p_cat').value=p&&p.cat||'';$('#p_title').value=p&&p.title||'';$('#p_owner').value=p&&p.owner||'';
-  $('#p_over').value=p&&p.overview||'';$('#p_body').value=p&&p.content||'';$('#p_prep').value=p&&p.prep||'';$('#p_del').hidden=!p;
+  $('#p_season').value=p?seasonOf(p):'';$('#p_reset').hidden=!(p&&(planSeries(p).length>1||(p.round||1)>1||(p.runs||1)>1));$('#p_over').value=p&&p.overview||'';$('#p_body').value=p&&p.content||'';$('#p_prep').value=p&&p.prep||'';$('#p_del').hidden=!p;
   loadMembers().then(function(){$('#p_ownerList').innerHTML=MEMBERS.map(function(m){return '<option value="'+esc(m.name)+'">'}).join('')});
   openModal($('#planModal'));
 }
@@ -1552,9 +1559,18 @@ $('#p_save').addEventListener('click',function(){
   if(ymv&&!/^\d{4}-\d{2}$/.test(ymv)){toast('월을 다시 골라 주세요');$('#p_ym').focus();return}
   if(!t){toast('제목을 입력해 주세요');$('#p_title').focus();return}
   var old=planEditId?(PLAN||[]).filter(function(x){return x.id===planEditId})[0]:null;
-  var it={id:planEditId||'pl_'+Date.now().toString(36),runs:old&&old.runs||1,ym:ymv,cat:$('#p_cat').value,title:t,owner:$('#p_owner').value.trim(),overview:$('#p_over').value.trim(),content:$('#p_body').value.trim(),prep:$('#p_prep').value.trim()};
+  var it={id:planEditId||'pl_'+Date.now().toString(36),runs:old&&old.runs||1,series:old&&old.series||'',round:old&&old.round||1,season:$('#p_season').value,ym:ymv,cat:$('#p_cat').value,title:t,owner:$('#p_owner').value.trim(),overview:$('#p_over').value.trim(),content:$('#p_body').value.trim(),prep:$('#p_prep').value.trim()};
   var b=this;b.disabled=true;
   savePlanItems([it]).then(function(){b.disabled=false;closePlan();toast('일정을 저장했어요');loadPlan()},function(e){b.disabled=false;toast(String(e&&e.message||'저장하지 못했어요'))});
+});
+$('#p_reset').addEventListener('click',function(){
+  var id=planEditId;if(!id)return;var p=(PLAN||[]).filter(function(x){return x.id===id})[0];if(!p)return;
+  var drop=planSeries(p).filter(function(x){return x.id!==id&&!planDone(x)});closePlan();
+  confirmDialog('회차를 초기화할까요?',(drop.length?'이 일정을 1회로 되돌리고, 아직 진행하지 않은 다른 회차 '+drop.length+'개를 지워요.':'이 일정을 1회로 되돌려요.')+' 완료된 회차와 보고서는 그대로 남아요.',function(){
+    var it=Object.assign({},p,{round:1,series:'solo_'+p.id,runs:Math.max(1,planDone(p)?planReports(p).length:planReports(p).length+0||1)});
+    if(!planDone(p))it.runs=planReports(p).length+1;
+    savePlanItems([it].concat(drop.map(function(x){return {id:x.id,_delete:true}}))).then(function(){toast('회차를 초기화했어요');loadPlan()},function(e){toast(String(e&&e.message||'저장하지 못했어요'))});
+  },'초기화');
 });
 $('#p_del').addEventListener('click',function(){
   var id=planEditId;if(!id)return;var p=(PLAN||[]).filter(function(x){return x.id===id})[0];closePlan();
