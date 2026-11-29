@@ -838,7 +838,11 @@ function fetchAll(){
     /* 리뷰에 적은 원두도 맛지도 원두처럼 집계 */
     var rvBeans=reps.filter(function(d){return d.kind==='review'&&d.category!=='gear'&&has(d.origin)}).map(function(d){
       return {id:d.id,name:'리뷰 · '+(d.title||''),bean_origin:d.origin,bean_region:d.region||'',bean_type:d.bean_type||'',roast_level:d.roast||'',flavor_notes:Array.isArray(d.flavor_notes)?d.flavor_notes:[]}});
-    return {cafes:res[0].map(function(r){var d=r.data||{};d.id=r.id;return d}).concat(rvBeans),reports:reps.filter(function(d){return d.kind!=='cafe_thread'})};
+    var cafeRows=[];res[0].forEach(function(r){var d=r.data||{};d.id=r.id;
+      /* 카페에 원두를 여러 개 적었으면 원두마다 따로 집계 */
+      if(Array.isArray(d.beans)&&d.beans.length)d.beans.forEach(function(b,i){cafeRows.push(Object.assign({},d,{id:r.id+'_b'+i,bean_origin:b.origin||'',bean_region:b.region||'',bean_type:b.type||'',roast_level:b.roast||''}))});
+      else cafeRows.push(d)});
+    return {cafes:cafeRows.concat(rvBeans),reports:reps.filter(function(d){return d.kind!=='cafe_thread'})};
   }).catch(function(){
     var spot=lsGet(SPOT_KEY),rep=lsGet(REPORT_KEY);
     return {cafes:spot&&Array.isArray(spot.cafes)?spot.cafes:[],reports:rep&&Array.isArray(rep.reports)?rep.reports:[]};
