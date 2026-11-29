@@ -753,8 +753,8 @@ select.combo.ta-on{display:none!important}
       <p class="sub">원두쓰리포 활동 기록과 회원 소감</p>
     </div>
     <div class="intro-r">
-      <span class="progress" id="progress"></span>
-      <button class="btn pri sm" type="button" data-new>보고서 쓰기</button>
+      <span class="progress" id="progress"></span><span class="progress" id="planProg" hidden></span>
+      <button class="btn pri sm" type="button" data-new>보고서 쓰기</button><button class="btn sm pri" type="button" id="planAdd" data-add hidden>일정 추가</button>
     </div>
   </section>
   <div class="ftabs" id="rtabs" role="group" aria-label="보기" style="padding:0">
@@ -764,7 +764,7 @@ select.combo.ta-on{display:none!important}
   <section id="planSec" hidden>
     <div class="plan-bar" id="planBar" hidden>
       <span class="ptabs" role="group" aria-label="일정 보기"><button type="button" data-pv="todo" aria-pressed="true">일정 <small id="pnTodo"></small></button><button type="button" data-pv="done" aria-pressed="false">완료 <small id="pnDone"></small></button></span>
-      <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" type="button" id="planDefault" hidden>기본 일정 불러오기</button><button class="btn sm" type="button" id="planReco" hidden>추천 활동 추가</button><button class="btn sm pri" type="button" id="planAdd" data-add>일정 추가</button></span>
+      <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" type="button" id="planDefault" hidden>기본 일정 불러오기</button><button class="btn sm" type="button" id="planReco" hidden>추천 활동 추가</button></span>
     </div>
     <p class="label" id="planCount" style="margin:6px 0 0"></p>
     <div id="planList"><p class="plan-empty">불러오는 중…</p></div>
@@ -1477,8 +1477,10 @@ function setRT(t){
   $$('#rtabs [data-rt]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-rt')===t)});
   $('#rtabs [data-rt="plan"]').hidden=!mem;$('#rtabs').hidden=!mem;
   $('#planSec').hidden=t!=='plan';$('#timeline').hidden=t==='plan';
-  $('.intro-r [data-new]').hidden=t==='plan';$('#progress').hidden=t==='plan';
+  $('.intro-r [data-new]').hidden=t==='plan';$('#progress').hidden=t==='plan';$('#planProg').hidden=t!=='plan';
+  var pa=$('#planAdd');pa.hidden=t!=='plan';pa.style.visibility=isAdminP()?'':'hidden';
 }
+function planHead(n,done){$('#planProg').innerHTML='<b>'+n+'</b>개의 '+(done?'완료 일정':'일정')}
 $('#rtabs').addEventListener('click',function(e){var b=e.target.closest('[data-rt]');if(b)setRT(b.getAttribute('data-rt'))});
 /* 완료: 이 일정을 연결한 보고서 수가 진행 횟수(runs) 이상이면 완료. ‘한 번 더’는 runs를 늘려 다시 일정으로 */
 var PV='todo';
@@ -1504,15 +1506,16 @@ function planCard(p,admin){
 }
 function renderPlan(){
   var admin=isAdminP(),el=$('#planList');
-  $('#planBar').hidden=!admin;$('#planCount').textContent='';
+  $('#planBar').hidden=!admin;$('#planCount').textContent='';if(admin)planHead(0);else $('#planProg').innerHTML='<b>'+(+planYm(0).slice(-2))+'·'+(+planYm(1).slice(-2))+'</b>월 일정';$('#planAdd').style.visibility=admin?'':'hidden';
   if(PLAN==null){el.innerHTML='<p class="plan-empty">불러오는 중…</p>';return}
   if(PLAN_ERR==='sql'){el.innerHTML='<p class="plan-empty">'+(admin?'Supabase에 일정 SQL을 먼저 적용해 주세요.':'아직 일정을 볼 수 없어요.')+'</p>';$('#planBar').hidden=true;return}
   if(PLAN_ERR==='net'){el.innerHTML='<p class="plan-empty">일정을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>';return}
   var todo=PLAN.filter(function(p){return !planDone(p)}),done=PLAN.filter(planDone);
   todo.sort(function(a,b){return (a.ym?0:1)-(b.ym?0:1)||String(a.ym).localeCompare(String(b.ym))});
   done.sort(function(a,b){return String(doneYms(b).slice(-1)[0]).localeCompare(String(doneYms(a).slice(-1)[0]))});
-  if(!admin){var m1=planYm(0),m2=planYm(1),mine=todo.filter(function(p){return p.ym===m1||p.ym===m2});
+  if(!admin){var m1=planYm(0),m2=planYm(1),mine=todo.filter(function(p){return p.ym===m1||p.ym===m2});$('#planProg').innerHTML='<b>'+(+String(m1).slice(-2))+'·'+(+String(m2).slice(-2))+'</b>월 일정';
     el.innerHTML=mine.length?mine.map(function(p){return planCard(p,false)}).join(''):'<p class="plan-empty">이번 달과 다음 달 일정이 아직 없어요.</p>';return}
+  planHead(PV==='done'?done.length:todo.length,PV==='done');
   $('#pnTodo').textContent=todo.length;$('#pnDone').textContent=done.length;
   $$('#planBar [data-pv]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-pv')===PV)});
   $('#planDefault').hidden=!!PLAN.length;
