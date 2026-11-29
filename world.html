@@ -643,7 +643,7 @@ html,body{height:auto}
   <section class="intro">
     <div>
       <h1>World Bean <em>Map</em></h1>
-      <p>맛지도에 기록한 원두의 산지와 회원 소감에 적은 원두를 세계지도에 모아요. 산지를 누르면 우리가 마신 원두와 향미가 보여요.</p>
+      <p>맛지도와 리뷰에 기록한 원두의 산지, 회원 소감에 적은 원두를 세계지도에 모아요. 산지를 누르면 우리가 마신 원두와 향미가 보여요.</p>
     </div>
     <div class="tally" id="tally"></div>
   </section>
@@ -665,7 +665,7 @@ html,body{height:auto}
     </div>
     <aside class="side"><div class="side-in" id="side"></div></aside>
   </section>
-  <footer class="foot"><b>ONE BEAN, THREE FOUR</b><span>맛지도와 활동 보고서의 기록을 모아 보여 줘요.</span></footer>
+  <footer class="foot"><b>ONE BEAN, THREE FOUR</b><span>맛지도, 활동 보고서, 리뷰의 기록을 모아 보여 줘요.</span></footer>
 </main>
 <div class="toast" id="toast" role="status"></div>
 
@@ -786,7 +786,11 @@ function dbErr(e){var m=String(e&&e.message||'');return /비밀번호|너무|찾
 function fetchAll(){
   return Promise.all([DB.get('cafes?select=id,data'),DB.get('reports?select=id,data'),DB.get('comments?select=report_id,data')]).then(function(res){
     var cm={};res[2].forEach(function(c){(cm[c.report_id]=cm[c.report_id]||[]).push(c.data||{})});
-    return {cafes:res[0].map(function(r){var d=r.data||{};d.id=r.id;return d}),reports:res[1].map(function(r){var d=r.data||{};d.id=r.id;d.comments=cm[r.id]||[];return d})};
+    var reps=res[1].map(function(r){var d=r.data||{};d.id=r.id;d.comments=cm[r.id]||[];return d});
+    /* 리뷰에 적은 원두도 맛지도 원두처럼 집계 */
+    var rvBeans=reps.filter(function(d){return d.kind==='review'&&d.category!=='gear'&&has(d.origin)}).map(function(d){
+      return {id:d.id,name:'리뷰 · '+(d.title||''),bean_origin:d.origin,bean_region:d.region||'',bean_type:d.bean_type||'',roast_level:d.roast||'',flavor_notes:Array.isArray(d.flavor_notes)?d.flavor_notes:[]}});
+    return {cafes:res[0].map(function(r){var d=r.data||{};d.id=r.id;return d}).concat(rvBeans),reports:reps.filter(function(d){return d.kind!=='cafe_thread'})};
   }).catch(function(){
     var spot=lsGet(SPOT_KEY),rep=lsGet(REPORT_KEY);
     return {cafes:spot&&Array.isArray(spot.cafes)?spot.cafes:[],reports:rep&&Array.isArray(rep.reports)?rep.reports:[]};
@@ -837,7 +841,7 @@ function renderSide(){
   if(!sel){
     var recorded_=recorded.filter(function(c){return inCont(c[0])});
     var untried=COUNTRIES.filter(function(c){return !count(c[0])&&inCont(c[0])});
-    el.innerHTML='<h2>Origins</h2><p class="note">'+(recorded_.length?(cont==='all'?'지금까지 ':CONTS.filter(function(c){return c[0]===cont})[0][1]+'에서 ')+recorded_.length+'곳의 산지 원두를 마셨어요. 지도나 목록에서 산지를 골라 보세요.':'아직 기록된 산지가 없어요. 맛지도에 원두 산지를 적거나, 활동 보고서 소감에 원두명을 남기면 여기에 쌓여요.')+'</p>'+
+    el.innerHTML='<h2>Origins</h2><p class="note">'+(recorded_.length?(cont==='all'?'지금까지 ':CONTS.filter(function(c){return c[0]===cont})[0][1]+'에서 ')+recorded_.length+'곳의 산지 원두를 마셨어요. 지도나 목록에서 산지를 골라 보세요.':'아직 기록된 산지가 없어요. 맛지도나 리뷰에 원두 산지를 적거나, 활동 보고서 소감에 원두명을 남기면 여기에 쌓여요.')+'</p>'+
       '<section class="sec"><h3>마셔 본 산지 '+recorded_.length+'</h3>'+
       (recorded_.length?'<ul class="clist">'+recorded_.map(function(c){var regs=Object.keys(REC[c[0]].regions);return '<li><button type="button" data-c="'+esc(c[0])+'"><span class="cn">'+esc(c[0])+'<small>'+esc(c[1].replace('United States of America','Hawaii, USA').replace('Dominican Rep.','Dominican Republic'))+'</small></span><span class="cc">'+count(c[0])+'</span>'+(regs.length?'<span class="cr">'+esc(regs.join(', '))+'</span>':'')+'</button></li>'}).join('')+'</ul>':'<p class="empty-s">첫 원두를 기다리고 있어요.</p>')+
       '</section><section class="sec"><h3>아직 마셔 보지 않은 산지</h3><div class="chips">'+untried.map(function(c){return '<button type="button" class="chip" data-c="'+esc(c[0])+'">'+esc(c[0])+'</button>'}).join('')+'</div></section>'+
@@ -857,7 +861,7 @@ function renderSide(){
       (R.cafes.length||R.notes.length?'<ul class="beans">'+
         R.cafes.map(function(x){var fl=(x.flavor_notes||[]).map(function(f){return flavorEn(f)||f}).join(', ');return '<li><b>'+esc([x.bean_region,x.bean_type].filter(has).join(', ')||x.bean_origin)+'</b><span>'+esc(x.name)+(has(x.roast_level)?', '+esc(x.roast_level)+' 로스팅':'')+'</span>'+(fl?'<em>'+esc(fl)+'</em>':'')+'</li>'}).join('')+
         R.notes.map(function(n){return '<li><b>'+esc(n.bean)+'</b><span>'+esc(n.name)+' 님의 소감, '+esc(n.report)+'</span></li>'}).join('')+'</ul>'
-      :'<p class="empty-s">아직 마셔 보지 않았어요. 이 산지의 원두를 만나면 맛지도나 소감에 적어 주세요.</p>')+
+      :'<p class="empty-s">아직 마셔 보지 않았어요. 이 산지의 원두를 만나면 맛지도, 리뷰, 소감에 적어 주세요.</p>')+
     '</section>'+
     (flv.length?'<section class="sec"><h3>자주 느낀 향미</h3><div class="fbar">'+flv.map(function(f){return '<div><span>'+esc(flavorEn(f)||f)+(flavorEn(f)?'<small>'+esc(f)+'</small>':'')+'</span><i><b style="width:'+(fc[f]/max*100)+'%"></b></i><span>'+fc[f]+'</span></div>'}).join('')+'</div></section>':'')+
     (regsAll.length?'<section class="sec"><h3>주요 세부 산지</h3><div class="chips">'+regsAll.map(function(r){return '<span class="chip'+(R.regions[r]?' on':'')+'">'+esc(r)+'</span>'}).join('')+'</div></section>':'');

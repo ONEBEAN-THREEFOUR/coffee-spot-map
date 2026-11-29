@@ -1023,10 +1023,12 @@ var draft=null,editingId=null,lastFocus=null;
 var CUSTOM='__custom__';
 function openModal(el){lastFocus=document.activeElement;document.body.classList.add('modal-open');$('#backdrop').classList.add('show');el.classList.add('show');document.body.style.overflow='hidden'}
 function closeModal(el){el.classList.remove('show');if(!$$('.modal.show').length){$('#backdrop').classList.remove('show');document.body.classList.remove('modal-open');document.body.style.overflow=''}if(lastFocus&&lastFocus.focus){try{lastFocus.focus()}catch(e){}}}
+var INHOUSE='사내';
 function fillPlaceSelect(val){
   var all=spots(),seen={},list=[];
   all.forEach(function(c){if(!seen[c.name]){seen[c.name]=1;list.push(c.name)}});
-  var opts='<option value="">선택 안 함</option>'+list.map(function(n){var c=spotByName(n);return '<option value="'+esc(n)+'">'+esc(n)+(c&&c.visit_date?' ('+fmtDate(c.visit_date)+')':'')+'</option>'}).join('')+'<option value="'+CUSTOM+'">직접 입력…</option>';
+  var opts='<option value="">선택 안 함</option><option value="'+INHOUSE+'">'+INHOUSE+'</option>'+(list.length?'<optgroup label="맛지도 카페">'+list.map(function(n){var c=spotByName(n);return '<option value="'+esc(n)+'">'+esc(n)+(c&&c.visit_date?' ('+fmtDate(c.visit_date)+')':'')+'</option>'}).join('')+'</optgroup>':'')+'<option value="'+CUSTOM+'">직접 입력…</option>';
+  list=list.concat([INHOUSE]);
   $('#s_place').innerHTML=opts;
   if(!has(val)){$('#s_place').value='';$('#f_place').value='';$('#f_place').hidden=true}
   else if(list.indexOf(val)>-1){$('#s_place').value=val;$('#f_place').value=val;$('#f_place').hidden=true}
