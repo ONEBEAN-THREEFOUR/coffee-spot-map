@@ -614,6 +614,14 @@ select.combo.ta-on{display:none!important}
 .plan-card .info dd{white-space:pre-line}
 .plan-card .p-edit{margin-left:auto}
 .plan-empty{padding:40px 0;color:var(--grey);font-size:15px;line-height:1.7}
+.ptabs{display:flex;gap:18px}
+.ptabs button{height:44px;border:0;border-bottom:2px solid transparent;background:none;padding:0;font-family:var(--ko);font-size:15px;color:var(--grey)}
+.ptabs button[aria-pressed="true"]{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+.ptabs small{font-family:var(--en);font-size:13px;font-weight:400;margin-left:2px}
+.plan-group{margin:30px 0 0;font-size:13px;font-weight:600;color:var(--grey);padding-bottom:8px;border-bottom:1px solid var(--ink)}
+.plan-tag.done{color:#3F6B4A}
+.plan-hist{margin:10px 0 0;font-size:13px;color:var(--grey);line-height:1.6}
+.plan-card .p-acts{margin-left:auto;display:flex;gap:16px}
 </style>
 </head>
 <body>
@@ -754,7 +762,11 @@ select.combo.ta-on{display:none!important}
     <button type="button" data-rt="report" aria-pressed="true">보고서</button>
   </div>
   <section id="planSec" hidden>
-    <div class="plan-bar" id="planBar" hidden><span class="label" id="planCount"></span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" type="button" id="planDefault" hidden>기본 일정 불러오기</button><button class="btn sm pri" type="button" id="planAdd" data-add>일정 추가</button></span></div>
+    <div class="plan-bar" id="planBar" hidden>
+      <span class="ptabs" role="group" aria-label="일정 보기"><button type="button" data-pv="todo" aria-pressed="true">일정 <small id="pnTodo"></small></button><button type="button" data-pv="done" aria-pressed="false">완료 <small id="pnDone"></small></button></span>
+      <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" type="button" id="planDefault" hidden>기본 일정 불러오기</button><button class="btn sm" type="button" id="planReco" hidden>추천 활동 추가</button><button class="btn sm pri" type="button" id="planAdd" data-add>일정 추가</button></span>
+    </div>
+    <p class="label" id="planCount" style="margin:6px 0 0"></p>
     <div id="planList"><p class="plan-empty">불러오는 중…</p></div>
   </section>
   <ol class="tl" id="timeline"></ol>
@@ -780,6 +792,7 @@ select.combo.ta-on{display:none!important}
         </div>
         <label class="field"><span>날짜</span><input class="in" id="f_date" type="date"></label>
       </div>
+      <label class="field" id="planPick" hidden><span>일정에서 불러오기</span><select id="f_plan"></select></label>
       <label class="field"><span>활동 제목 <em>*</em></span><input class="in" id="f_title" maxlength="80" placeholder="예: Nearby Coffee Discovery, 회사 앞 첫 카페 탐방"></label>
     </div>
     <div class="block">
@@ -828,7 +841,7 @@ select.combo.ta-on{display:none!important}
   </div>
   <div class="m-body">
     <div class="row">
-      <label class="field"><span>월 <em>*</em></span><input class="in" id="p_ym" type="month"></label>
+      <label class="field"><span>월 <small>(비우면 날짜 미정)</small></span><input class="in" id="p_ym" type="month"></label>
       <label class="field"><span>구분</span><select id="p_cat"><option value="">선택 안 함</option><option>외부활동</option><option>내부활동</option></select></label>
     </div>
     <label class="field"><span>제목 <em>*</em></span><input class="in" id="p_title" maxlength="80" placeholder="예: 원두의 고향을 찾아서"></label>
@@ -898,7 +911,7 @@ function normalize(r){
   r=r||{};var roles=r.roles||{};
   return {
     id:r.id||uid(), date:r.date||'', title:String(r.title||r.activity||'').trim(), overview:r.overview||'', content:r.content||'',
-    place:r.place||'', spot_id:r.spot_id||'', review_ids:Array.isArray(r.review_ids)?r.review_ids.filter(has):[], participants:r.participants||'', observers:r.observers||'', author_id:r.author_id||'', author_name:r.author_name||'',
+    place:r.place||'', plan_id:r.plan_id||'', spot_id:r.spot_id||'', review_ids:Array.isArray(r.review_ids)?r.review_ids.filter(has):[], participants:r.participants||'', observers:r.observers||'', author_id:r.author_id||'', author_name:r.author_name||'',
     costs:normCosts(r), headcount:has(r.headcount)&&isFinite(+r.headcount)?Math.round(+r.headcount):null,
     cost:null, cost_note:'', owner:'',
     roles:{place:roles.place||'',host:roles.host||'',recorder:roles.recorder||''},
@@ -1000,7 +1013,7 @@ function renderList(anim){
   }
   if(anim){tl.classList.remove('swap');void tl.offsetWidth;tl.classList.add('swap')}
 }
-function renderAll(anim){renderList(anim);if(state.openId)renderView()}
+function renderAll(anim){renderList(anim);if(state.openId)renderView();if(typeof renderPlan==='function'&&PLAN)renderPlan()}
 $('#timeline').addEventListener('click',function(e){var b=e.target.closest('.row-a');if(b)openView(b.getAttribute('data-id'))});
 
 /* ---------- detail view ---------- */
@@ -1134,7 +1147,7 @@ function openEditor(id){
   renderCosts();loadMembers().then(function(){if(!draft)return;renderCosts();renderPeople()});
   loadCafes().then(function(){if(draft){fillPlaceSelect(curPlace());renderCosts()}});
 
-  fillPlaceSelect(draft.place);renderPhotos();renderRvList();draft.receipts=null;renderReceipts();
+  fillPlanPick(draft.plan_id);fillPlaceSelect(draft.place);renderPhotos();renderRvList();draft.receipts=null;renderReceipts();
   if(src&&isMember())loadReceipts(src.id).then(function(){if(draft&&draft.id===src.id&&draft.receipts==null){draft.receipts=(RECEIPTS[src.id]||[]).slice();renderReceipts()}});else draft.receipts=[];renderReceipts();
   openModal($('#editModal'));$('#editBody').scrollTop=0;
   setTimeout(function(){if(!src)$('#s_place').focus()},60);
@@ -1142,7 +1155,7 @@ function openEditor(id){
 function closeEditor(){closeModal($('#editModal'));draft=null}
 $$('#editModal [data-close]').forEach(function(b){b.addEventListener('click',closeEditor)});
 $('#backdrop').addEventListener('click',function(){if($('#confirmModal').classList.contains('show'))closeConfirm();else if($('#planModal').classList.contains('show'))closeModal($('#planModal'));else if($('#editModal').classList.contains('show'))closeEditor()});
-$('#s_place').addEventListener('change',function(){if(this.value===CUSTOM){$('#f_place').hidden=false;$('#f_place').value='';$('#f_place').focus()}else{$('#f_place').hidden=true;$('#f_place').value=this.value;var c=spotByName(this.value);if(c&&c.visit_date)$('#f_date').value=c.visit_date}renderCosts()});
+$('#s_place').addEventListener('change',function(){if(this.value===CUSTOM){$('#f_place').hidden=false;$('#f_place').value='';$('#f_place').focus()}else{$('#f_place').hidden=true;$('#f_place').value=this.value;var c=spotByName(this.value);if(c&&c.visit_date){$('#f_date').value=c.visit_date;planFromDate()}}renderCosts()});
 function curPlace(){return $('#s_place').value===CUSTOM?$('#f_place').value.trim():$('#s_place').value}
 
 /* ---------- 참여 회원 선택 + 참관인 ---------- */
@@ -1233,7 +1246,7 @@ function saveDone(title,cost,pin){
   var placeVal=curPlace();
   var spot=spotByName(placeVal);
   var data=normalize(Object.assign({},draft,{
-    date:$('#f_date').value, title:title, overview:$('#f_overview').value.trim(), content:$('#f_content').value.trim(),
+    date:$('#f_date').value, plan_id:$('#f_plan').value, title:title, overview:$('#f_overview').value.trim(), content:$('#f_content').value.trim(),
     place:placeVal, spot_id:spot?spot.id:'', participants:ppOrdered().join(', '), observers:splitNames($('#f_observers').value).join(', '),
     costs:draft.costs.map(function(c){var m=MEMBERS.filter(function(x){return x.id===c.member})[0];return {id:c.id,member:c.member,name:c.member===TEAM?'팀 공동':(m?m.name:c.name),amount:+c.amount||0,memo:c.memo||''}}).filter(function(c){return c.amount>0}),
     headcount:$('#f_headcount').value.trim()===''?null:+$('#f_headcount').value, owner:'',
@@ -1402,6 +1415,15 @@ document.addEventListener('keydown',function(e){
 });
 
 renderAll();
+var PLAN_RECO=[
+ ['pl_r_flight','한 번에 즐기는 커피 3종 세트','위스키나 와인처럼 여러 종류의 커피를 조금씩 맛볼 수 있는 테이스팅 메뉴를 경험해요.','커피 샘플러 또는 테이스팅 세트가 있는 카페 방문\n서로 다른 원두나 추출 방식의 커피 3종 주문\n한 잔씩 맛보며 향과 바디감 비교\n가장 인상적인 커피 선정','장소: 커피 테이스팅 세트 운영 카페 또는 로스터리 1곳\n커피: 테이스팅 세트 1인 1세트\n사전 확인: 3종 이상 소량 시음 메뉴 운영 여부'],
+ ['pl_r_signature','카페의 대표 메뉴 탐험','카페마다 개성이 담긴 시그니처 커피를 경험하고 새로운 메뉴를 발견해요.','시그니처 음료가 유명한 카페 방문\n대표 메뉴 2~3종 주문\n크림·시럽·우유·스파이스 등 색다른 재료가 들어간 음료 경험\n가장 맛있었던 시그니처 메뉴 선정','장소: 시그니처 음료 전문 카페 1곳\n커피: 대표 시그니처 음료 2~3종\n사전 확인: 시즌 한정 메뉴와 대표 메뉴'],
+ ['pl_r_world','세계의 이색 커피','세계 각국의 커피 문화를 경험할 수 있는 카페에서 평소 접하기 어려운 이색 커피를 즐겨요.','해외 커피 문화나 전통 음료를 선보이는 카페 방문\n베트남 연유커피·이탈리아 에스프레소·튀르키예식 커피 등 이색 메뉴 경험\n메뉴별 제조 방식과 맛 비교\n가장 인상적인 세계의 커피 선정','장소: 세계 커피 메뉴를 판매하는 카페 1곳\n커피: 베트남 연유커피·에스프레소·이색 커피 등 2~3종\n사전 확인: 해당 메뉴의 실제 판매 여부'],
+ ['pl_r_dessert','카페 대표 디저트 정복','카페마다 유명한 대표 디저트를 찾아가 맛보며 디저트 탐방을 즐겨요.','디저트로 유명한 카페나 베이커리 방문\n대표 디저트 3종 주문\n디저트별 식감과 맛 비교\n디저트와 가장 잘 어울리는 커피 함께 즐기기','장소: 디저트 전문 카페 또는 베이커리 카페 1곳\n커피: 아메리카노·카페라떼 등 2종\n디저트: 해당 매장 대표 디저트 3종'],
+ ['pl_r_trend','요즘 유행하는 커피 맛보기','최근 카페에서 주목받는 신메뉴와 트렌디한 커피를 경험해요.','시즌 메뉴와 인기 신메뉴가 있는 카페 방문\n크림커피·아인슈페너·피스타치오 커피 등 트렌드 메뉴 주문\n메뉴별 맛과 재료 조합 경험\n가장 다시 마시고 싶은 메뉴 선정','장소: 시즌 메뉴와 신메뉴가 다양한 카페 1곳\n커피: 트렌드 메뉴 2~3종\n사전 확인: 방문 시점의 시즌 메뉴 판매 여부'],
+ ['pl_r_bakery','빵과 커피의 완벽한 조합','베이커리 카페에서 갓 구운 빵과 커피를 함께 즐기며 빵 종류에 따른 커피 궁합을 경험해요.','크루아상·소금빵·스콘 등 인기 베이커리 메뉴 주문\n아메리카노·라떼와 함께 시식\n담백한 빵과 달콤한 빵에 어울리는 커피 비교\n최고의 빵과 커피 조합 선정','장소: 베이커리 카페 1곳\n커피: 아메리카노·카페라떼 2종\n베이커리: 크루아상·소금빵·스콘 등 3종'],
+ ['pl_r_nominee','올해의 커피 후보를 찾아서','연말 어워즈 후보를 찾기 위해 회원들과 새로운 카페를 방문해요.','회원 추천으로 방문할 카페 1곳 선정\n대표 커피와 디저트 메뉴 경험\n올해의 커피·디저트 후보 선정\n연말 원두쓰리포 어워즈 후보로 등록','장소: 회원 추천 카페 또는 로스터리 1곳\n커피: 대표 커피 2~3종\n디저트: 인기 디저트 1~2종']
+];
 var PLAN_DEFAULT=[
  ['2026-12','외부활동','우리의 커피 취향 알아보기','카페에서 다양한 커피를 즐기며 서로의 취향과 선호 메뉴를 공유하고 동호회 활동을 시작해요.','각자 평소 즐기는 메뉴를 주문해 나눠 마셔 보기\n좋아하는 맛(산미·고소함·단맛)과 메뉴를 한 사람씩 소개\n1년 동안 해 보고 싶은 활동 의견 모으기','장소: 일반 카페 1곳\n커피: 아메리카노, 카페라떼 등 2~3종'],
  ['2027-01','외부활동','원두의 고향을 찾아서','국가별 원두의 향과 풍미를 비교하고 산지에 따른 커피의 특징을 경험해요.','에티오피아·콜롬비아·브라질 원두를 같은 방식으로 주문\n향·산미·바디감을 메모하며 순서대로 시음\n가장 마음에 든 원두 투표','장소: 스페셜티 커피 전문점 또는 로스터리 1곳\n커피: 에티오피아·콜롬비아·브라질 원두 3종'],
@@ -1418,6 +1440,27 @@ var PLAN_DEFAULT=[
  ['2027-12','내부활동','원두쓰리포 커피 어워즈','1년간 경험한 커피 중 최고의 원두, 카페, 디저트 페어링을 선정하며 한 해를 마무리해요.','회원별 어워즈 후보 추천 및 투표\n수상 결과 발표와 공유\n특별한 커피와 디저트로 마무리','사전 준비: 회원별 어워즈 후보 추천 및 투표\n구매 장소: 일반 카페 및 베이커리 1~2곳\n커피: 올해의 후보 커피 3종\n디저트: 인기 디저트 2~3종']
 ];
 
+/* 보고서 쓰기: 날짜의 달에 맞는 일정을 골라 제목·개요·내용을 채워요 */
+function planList(cur){return (PLAN||[]).filter(function(p){return p.id===cur||!planDone(p)}).sort(function(a,b){return (a.ym?0:1)-(b.ym?0:1)||String(a.ym).localeCompare(String(b.ym))})}
+function fillPlanPick(val){
+  var list=planList(val);$('#planPick').hidden=!list.length&&!val;
+  $('#f_plan').innerHTML='<option value="">선택 안 함</option>'+list.map(function(p){return '<option value="'+esc(p.id)+'"'+(p.id===val?' selected':'')+'>'+(p.ym?esc(p.ym.replace('-','.')):'날짜 미정')+' · '+esc(p.title||'')+'</option>'}).join('');
+  if(val&&!list.some(function(p){return p.id===val}))$('#f_plan').insertAdjacentHTML('beforeend','<option value="'+esc(val)+'" selected>연결된 일정</option>');
+}
+function applyPlan(p,force){
+  if(!p)return;
+  [['#f_title','title'],['#f_overview','overview'],['#f_content','content']].forEach(function(x){var el=$(x[0]);if(has(p[x[1]])&&(force||!el.value.trim()))el.value=p[x[1]]});
+}
+function planFromDate(){
+  var d=$('#f_date').value;if(!d||$('#f_plan').value)return;
+  var p=planList().filter(function(x){return x.ym===d.slice(0,7)})[0];if(!p)return;
+  $('#f_plan').value=p.id;applyPlan(p,false);toast(Number(p.ym.slice(5))+'월 일정 ‘'+p.title+'’을 불러왔어요');
+}
+$('#f_date').addEventListener('change',planFromDate);
+$('#f_plan').addEventListener('change',function(){var id=this.value,p=planList(id).filter(function(x){return x.id===id})[0];if(!p)return;
+  var filled=['#f_title','#f_overview','#f_content'].some(function(s){return $(s).value.trim()});
+  if(filled)confirmDialog('일정 내용으로 바꿀까요?','제목·개요·내용을 ‘'+p.title+'’ 일정으로 바꿔요. 지금 적은 내용은 지워져요.',function(){applyPlan(p,true)},'바꾸기');else applyPlan(p,true);
+});
 /* ---------- 연간 일정 (회원 전용): 관리자는 전체, 회원은 이번 달·다음 달 ---------- */
 var PLAN=null,PLAN_ERR='',planEditId=null,RT='report';
 function planYm(off){var d=new Date();d.setDate(1);d.setMonth(d.getMonth()+(off||0));return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)}
@@ -1435,27 +1478,49 @@ function setRT(t){
   $('.intro-r [data-new]').hidden=t==='plan';$('#progress').hidden=t==='plan';
 }
 $('#rtabs').addEventListener('click',function(e){var b=e.target.closest('[data-rt]');if(b)setRT(b.getAttribute('data-rt'))});
+/* 완료: 이 일정을 연결한 보고서 수가 진행 횟수(runs) 이상이면 완료. ‘한 번 더’는 runs를 늘려 다시 일정으로 */
+var PV='todo';
+function planReports(p){return store.reports.filter(function(r){return r.plan_id===p.id}).sort(function(a,b){return String(a.date).localeCompare(String(b.date))})}
+function planDone(p){return planReports(p).length>=(p.runs||1)}
+function doneYms(p){return planReports(p).map(function(r){return (r.date||r.created_at||'').slice(0,7).replace('-','.')}).filter(has)}
 function planCard(p,admin){
-  var m1=planYm(0),m2=planYm(1),tag=p.ym===m1?'<span class="plan-tag now">이번 달</span>':p.ym===m2?'<span class="plan-tag next">다음 달</span>':'';
+  var m1=planYm(0),m2=planYm(1),done=planDone(p),yms=doneYms(p);
+  var tag=done?'<span class="plan-tag done">완료 '+esc(yms.slice(-1)[0]||'')+'</span>':p.ym===m1?'<span class="plan-tag now">이번 달</span>':p.ym===m2?'<span class="plan-tag next">다음 달</span>':'';
   var rows=[['담당자',p.owner],['개요',p.overview],['내용',p.content],['준비물',p.prep]].filter(function(x){return has(x[1])});
-  return '<article class="plan-card"><div class="plan-top"><span class="plan-mon">'+esc(String(p.ym||'').replace('-','.'))+'</span>'+tag+(p.cat?'<span class="plan-tag cat">'+esc(p.cat)+'</span>':'')+
-    (admin?'<button type="button" class="lnk p-edit" data-pedit="'+esc(p.id)+'">수정</button>':'')+'</div>'+
+  var hist=admin&&yms.length?'<p class="plan-hist">완료한 달: '+yms.map(esc).join(', ')+' · '+planReports(p).map(function(r){return esc(r.title)}).join(', ')+'</p>':'';
+  return '<article class="plan-card"><div class="plan-top"><span class="plan-mon">'+(done?'':p.ym?esc(p.ym.replace('-','.')):'날짜 미정')+'</span>'+tag+(p.cat?'<span class="plan-tag cat">'+esc(p.cat)+'</span>':'')+
+    (admin?'<span class="p-acts">'+(done?'<button type="button" class="lnk" data-pagain="'+esc(p.id)+'">한 번 더</button>':'')+'<button type="button" class="lnk" data-pedit="'+esc(p.id)+'">수정</button></span>':'')+'</div>'+
     '<h3 class="plan-title">'+esc(p.title||'(제목 없음)')+'</h3>'+
-    (rows.length?'<dl class="info">'+rows.map(function(x){return '<dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd>'}).join('')+'</dl>':'')+'</article>';
+    (rows.length?'<dl class="info">'+rows.map(function(x){return '<dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd>'}).join('')+'</dl>':'')+hist+'</article>';
 }
 function renderPlan(){
   var admin=isAdminP(),el=$('#planList');
-  $('#planBar').hidden=!admin;
+  $('#planBar').hidden=!admin;$('#planCount').textContent='';
   if(PLAN==null){el.innerHTML='<p class="plan-empty">불러오는 중…</p>';return}
   if(PLAN_ERR==='sql'){el.innerHTML='<p class="plan-empty">'+(admin?'Supabase에 일정 SQL을 먼저 적용해 주세요.':'아직 일정을 볼 수 없어요.')+'</p>';$('#planBar').hidden=true;return}
   if(PLAN_ERR==='net'){el.innerHTML='<p class="plan-empty">일정을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>';return}
-  var list=PLAN.slice().sort(function(a,b){return String(a.ym).localeCompare(String(b.ym))});
-  if(!admin){var m1=planYm(0),m2=planYm(1);list=list.filter(function(p){return p.ym===m1||p.ym===m2})}
-  $('#planCount').textContent=admin?'전체 '+list.length+'개 · 회원에게는 이번 달·다음 달만 보여요':'';
-  $('#planDefault').hidden=!(admin&&!PLAN.length);
-  el.innerHTML=list.length?list.map(function(p){return planCard(p,admin)}).join(''):'<p class="plan-empty">'+(admin?'아직 일정이 없어요. ‘일정 추가’나 ‘기본 일정 불러오기’로 시작해 보세요.':'이번 달과 다음 달 일정이 아직 없어요.')+'</p>';
+  var todo=PLAN.filter(function(p){return !planDone(p)}),done=PLAN.filter(planDone);
+  todo.sort(function(a,b){return (a.ym?0:1)-(b.ym?0:1)||String(a.ym).localeCompare(String(b.ym))});
+  done.sort(function(a,b){return String(doneYms(b).slice(-1)[0]).localeCompare(String(doneYms(a).slice(-1)[0]))});
+  if(!admin){var m1=planYm(0),m2=planYm(1),mine=todo.filter(function(p){return p.ym===m1||p.ym===m2});
+    el.innerHTML=mine.length?mine.map(function(p){return planCard(p,false)}).join(''):'<p class="plan-empty">이번 달과 다음 달 일정이 아직 없어요.</p>';return}
+  $('#pnTodo').textContent=todo.length;$('#pnDone').textContent=done.length;
+  $$('#planBar [data-pv]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-pv')===PV)});
+  $('#planDefault').hidden=!!PLAN.length;
+  $('#planReco').hidden=PLAN_RECO.every(function(x){return PLAN.some(function(p){return p.id===x[0]})});
+  $('#planCount').textContent=PV==='todo'?'회원에게는 이번 달·다음 달 일정만 보여요':'보고서에 연결된 일정이에요. ‘한 번 더’를 누르면 날짜 미정으로 다시 일정에 들어가요.';
+  if(PV==='done'){el.innerHTML=done.length?done.map(function(p){return planCard(p,true)}).join(''):'<p class="plan-empty">아직 완료된 일정이 없어요.</p>';return}
+  if(!todo.length){el.innerHTML='<p class="plan-empty">진행할 일정이 없어요. ‘일정 추가’나 ‘추천 활동 추가’로 시작해 보세요.</p>';return}
+  var dated=todo.filter(function(p){return p.ym}),undated=todo.filter(function(p){return !p.ym});
+  el.innerHTML=dated.map(function(p){return planCard(p,true)}).join('')+(undated.length?'<h4 class="plan-group">날짜 미정 '+undated.length+'</h4>'+undated.map(function(p){return planCard(p,true)}).join(''):'');
 }
+$('#planBar').addEventListener('click',function(e){var b=e.target.closest('[data-pv]');if(b){PV=b.getAttribute('data-pv');renderPlan()}});
 function savePlanItems(items){var a=OBTF_AUTH.get();return DB.rpc('obtf_save_plan',{p_token:a.token,p_items:items})}
+$('#planReco').addEventListener('click',function(){
+  var b=this;b.disabled=true;
+  var items=PLAN_RECO.filter(function(x){return !(PLAN||[]).some(function(p){return p.id===x[0]})}).map(function(x){return {id:x[0],ym:'',cat:'외부활동',title:x[1],overview:x[2],content:x[3],prep:x[4],owner:'',runs:1}});
+  savePlanItems(items).then(function(){b.disabled=false;toast('추천 활동 '+items.length+'개를 날짜 미정으로 넣었어요');PV='todo';loadPlan()},function(e){b.disabled=false;toast(String(e&&e.message||'저장하지 못했어요'))});
+});
 $('#planDefault').addEventListener('click',function(){
   var b=this;b.disabled=true;
   var items=PLAN_DEFAULT.map(function(x,i){return {id:'pl_'+x[0]+'_'+i,ym:x[0],cat:x[1],title:x[2],overview:x[3],content:x[4],prep:x[5],owner:''}});
@@ -1464,7 +1529,7 @@ $('#planDefault').addEventListener('click',function(){
 function openPlan(id){
   var p=id?(PLAN||[]).filter(function(x){return x.id===id})[0]:null;planEditId=p?p.id:null;
   $('#planTitle').innerHTML=p?'Edit <em>Plan</em>':'New <em>Plan</em>';
-  $('#p_ym').value=p?p.ym:planYm(1);$('#p_cat').value=p&&p.cat||'';$('#p_title').value=p&&p.title||'';$('#p_owner').value=p&&p.owner||'';
+  $('#p_ym').value=p?(p.ym||''):planYm(1);$('#p_cat').value=p&&p.cat||'';$('#p_title').value=p&&p.title||'';$('#p_owner').value=p&&p.owner||'';
   $('#p_over').value=p&&p.overview||'';$('#p_body').value=p&&p.content||'';$('#p_prep').value=p&&p.prep||'';$('#p_del').hidden=!p;
   loadMembers().then(function(){$('#p_ownerList').innerHTML=MEMBERS.map(function(m){return '<option value="'+esc(m.name)+'">'}).join('')});
   openModal($('#planModal'));
@@ -1472,12 +1537,18 @@ function openPlan(id){
 function closePlan(){closeModal($('#planModal'));planEditId=null}
 $$('[data-pclose]').forEach(function(b){b.addEventListener('click',closePlan)});
 $('#planAdd').addEventListener('click',function(){openPlan(null)});
-$('#planList').addEventListener('click',function(e){var b=e.target.closest('[data-pedit]');if(b)openPlan(b.getAttribute('data-pedit'))});
+$('#planList').addEventListener('click',function(e){
+  var g=e.target.closest('[data-pagain]');
+  if(g){var p=(PLAN||[]).filter(function(x){return x.id===g.getAttribute('data-pagain')})[0];if(!p)return;
+    var it=Object.assign({},p,{runs:planReports(p).length+1,ym:''});g.disabled=true;
+    savePlanItems([it]).then(function(){toast('‘'+p.title+'’을 다시 일정에 넣었어요. 날짜를 정해 주세요');PV='todo';loadPlan()},function(err){g.disabled=false;toast(String(err&&err.message||'저장하지 못했어요'))});return}
+  var b=e.target.closest('[data-pedit]');if(b)openPlan(b.getAttribute('data-pedit'))});
 $('#p_save').addEventListener('click',function(){
   var ymv=$('#p_ym').value,t=$('#p_title').value.trim();
-  if(!/^\d{4}-\d{2}$/.test(ymv)){toast('월을 골라 주세요');$('#p_ym').focus();return}
+  if(ymv&&!/^\d{4}-\d{2}$/.test(ymv)){toast('월을 다시 골라 주세요');$('#p_ym').focus();return}
   if(!t){toast('제목을 입력해 주세요');$('#p_title').focus();return}
-  var it={id:planEditId||'pl_'+Date.now().toString(36),ym:ymv,cat:$('#p_cat').value,title:t,owner:$('#p_owner').value.trim(),overview:$('#p_over').value.trim(),content:$('#p_body').value.trim(),prep:$('#p_prep').value.trim()};
+  var old=planEditId?(PLAN||[]).filter(function(x){return x.id===planEditId})[0]:null;
+  var it={id:planEditId||'pl_'+Date.now().toString(36),runs:old&&old.runs||1,ym:ymv,cat:$('#p_cat').value,title:t,owner:$('#p_owner').value.trim(),overview:$('#p_over').value.trim(),content:$('#p_body').value.trim(),prep:$('#p_prep').value.trim()};
   var b=this;b.disabled=true;
   savePlanItems([it]).then(function(){b.disabled=false;closePlan();toast('일정을 저장했어요');loadPlan()},function(e){b.disabled=false;toast(String(e&&e.message||'저장하지 못했어요'))});
 });
