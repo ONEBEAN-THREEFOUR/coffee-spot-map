@@ -1022,10 +1022,17 @@ function myId(){var a=window.OBTF_AUTH&&OBTF_AUTH.get();if(!a)return null;var m=
 function isMe(m){return m.id===myId()}
 function memberName(id){if(id===TEAM)return '팀 공동';var m=store.members.filter(function(x){return x.id===id})[0];return m?m.name:'(지운 회원)'}
 /* 회원별 사용액: 팀 공동 지출은 회원 수로 나눠서 각자에게 더해요 */
+/* 팀 공동을 나눌 회원: 활동에 참여한 회원만, 참여자 정보가 없으면 전체 회원 */
+function namesToIds(str){var ns=String(str||'').split(/[,，、\n]+/).map(function(v){return v.trim()}).filter(has);
+  return store.members.filter(function(m){return ns.indexOf(m.name)>-1}).map(function(m){return m.id})}
+function reportById(id){return id?REPORTS.filter(function(y){return y.id===id})[0]:null}
+function splitOf(r){if(!r)return [];if(r.kind==='review')return splitOf(reportById(r.report_id));return namesToIds(r.participants)}
+function sharers(x){var ids=(x.split||[]).filter(function(id){return store.members.some(function(m){return m.id===id})});return ids.length?ids:store.members.map(function(m){return m.id})}
+function shareOf(x,id){if(x.member!==TEAM)return x.member===id?x.amount:0;var s=sharers(x);return s.indexOf(id)>-1?x.amount/s.length:0}
 function spentMap(list){
-  var out={},n=store.members.length;
+  var out={};
   list.forEach(function(x){
-    if(x.member===TEAM){if(n)store.members.forEach(function(m){out[m.id]=(out[m.id]||0)+x.amount/n})}
+    if(x.member===TEAM){var s=sharers(x);s.forEach(function(id){out[id]=(out[id]||0)+x.amount/s.length})}
     else out[x.member]=(out[x.member]||0)+x.amount;
   });
   return out;
@@ -1047,13 +1054,13 @@ function reportExp(){
   REPORTS.forEach(function(x){
     if(!x||!has(reportDate(x)))return;
     reportCosts(x).forEach(function(c,i){
-      out.push({id:'rep_'+x.id+'_'+i,date:reportDate(x),member:c.member||TEAM,pname:c.name||'',amount:Math.round(+c.amount),item:(x.kind==='review'?'리뷰: ':'활동: ')+(x.title||''),place:x.place||x.shop||'',memo:c.memo||'',headcount:headcountOf(x),source:'report',created_at:x.created_at||''});
+      out.push({id:'rep_'+x.id+'_'+i,date:reportDate(x),member:c.member||TEAM,pname:c.name||'',amount:Math.round(+c.amount),item:(x.kind==='review'?'리뷰: ':'활동: ')+(x.title||''),place:x.place||x.shop||'',memo:c.memo||'',headcount:headcountOf(x),split:splitOf(x),source:'report',created_at:x.created_at||''});
     });
   });
   return out;
 }
 function whoName(x){if(x.member===TEAM)return '팀 공동';var m=store.members.filter(function(y){return y.id===x.member})[0];return m?m.name:(x.pname||'(지운 회원)')}
-function allExp(){return store.expenses.filter(function(x){return x.source!=='report'}).map(function(x){if(x.report_id){var r=REPORTS.filter(function(y){return y.id===x.report_id})[0];if(r){x.headcount=headcountOf(r);x.activity=r.title||''}}return x}).concat(reportExp())}
+function allExp(){return store.expenses.filter(function(x){return x.source!=='report'}).map(function(x){if(x.report_id){var r=REPORTS.filter(function(y){return y.id===x.report_id})[0];if(r){x.headcount=headcountOf(r);x.activity=r.title||'';x.split=splitOf(r)}else x.split=[]}else x.split=[];return x}).concat(reportExp())}
 function monthExp(m){return allExp().filter(function(x){return ym(x.date)===m}).sort(function(a,b){return b.date.localeCompare(a.date)||String(b.created_at).localeCompare(String(a.created_at))})}
 function renderAll(){
   $('#budgetLabel').textContent=won(store.budget);
@@ -1083,12 +1090,12 @@ function renderAll(){
   }
   if(selfOnly())focusMember=myId();
   $('#monthPrint').hidden=$('#csv').hidden=selfOnly();
-  var shown=focusMember?list.filter(function(x){return x.member===focusMember||x.member===TEAM}):list;
+  var shown=focusMember?list.filter(function(x){return x.member===focusMember||(x.member===TEAM&&sharers(x).indexOf(focusMember)>-1)}):list;
   $('#filterNote').innerHTML=selfOnly()?'<span class="label">'+cur.replace('-','.')+' 내 사용 내역</span>':focusMember?esc(memberName(focusMember))+' 님 지출과 팀 공동 지출을 보는 중<button type="button" id="clearF">전체 보기</button>':'<span class="label">'+cur.replace('-','.')+' 사용 내역</span>';
   $('#exp').innerHTML=shown.length?shown.map(function(x){
-    var n=store.members.length,share=x.member===TEAM?(n?x.amount/n:x.amount):x.amount;
-    var ei=focusMember?esc(x.item||'지출')+'<small>'+[x.member===TEAM?'팀 공동 ('+num(x.amount)+'원)':'',x.place?'어디서 '+esc(x.place):'',x.memo&&String(x.item||'').indexOf(x.memo)<0?esc(x.memo):''].filter(has).join('<br>')+'</small>'
-      :esc(x.item||'지출')+'<small>'+esc(['누가 '+(x.member===TEAM?'팀 공동 (1인당 '+(store.members.length?num(x.amount/store.members.length)+'원':'-')+')':whoName(x)),x.place?'어디서 '+x.place:'',x.activity&&x.activity!==x.item?'활동 '+x.activity:'',x.memo].filter(has).join(', '))+'</small>';
+    var sh=sharers(x),share=focusMember?shareOf(x,focusMember):x.amount;
+    var ei=focusMember?esc(x.item||'지출')+'<small>'+[x.member===TEAM?'팀 공동 ('+num(x.amount)+'원, '+sh.length+'명)':'',x.place?'어디서 '+esc(x.place):'',x.memo&&String(x.item||'').indexOf(x.memo)<0?esc(x.memo):''].filter(has).join('<br>')+'</small>'
+      :esc(x.item||'지출')+'<small>'+esc(['누가 '+(x.member===TEAM?'팀 공동 ('+sh.length+'명, 1인당 '+num(x.amount/sh.length)+'원)':whoName(x)),x.place?'어디서 '+x.place:'',x.activity&&x.activity!==x.item?'활동 '+x.activity:'',x.memo].filter(has).join(', '))+'</small>';
     return '<li><span class="ed">'+fmtDate(x.date)+'</span><span class="ei">'+ei+'</span><span class="ea">'+num(focusMember?share:x.amount)+'</span>'+
       (x.source==='report'?(MODE==='admin'?'<span class="eacts"><button type="button" data-redit="'+x.id+'">수정</button><button type="button" data-rdel="'+x.id+'">삭제</button></span>':'<span></span>'):MODE==='admin'?'<span class="eacts"><button type="button" data-edit="'+x.id+'">수정</button><button type="button" data-del="'+x.id+'">삭제</button></span>':'<span></span>')+'</li>';
   }).join(''):'<li class="none">이 달의 지출 기록이 없어요.</li>';
@@ -1204,7 +1211,7 @@ function openExp(id){
   if(!store.members.length){toast('회원 관리에서 회원을 먼저 승인하거나 추가해 주세요');setTab('members');return}
   editingExp=id||null;convertFrom=null;var x=id?store.expenses.filter(function(y){return y.id===id})[0]:null;
   $('#expTitle').innerHTML=x?'Edit <em>Spending</em>':'New <em>Spending</em>';
-  $('#e_member').innerHTML=store.members.map(function(m){return '<option value="'+m.id+'">'+esc(m.name)+'</option>'}).join('')+'<option value="'+TEAM+'">팀 공동 ('+store.members.length+'명이 나눠 부담)</option>';
+  $('#e_member').innerHTML=store.members.map(function(m){return '<option value="'+m.id+'">'+esc(m.name)+'</option>'}).join('')+'<option value="'+TEAM+'">팀 공동 (활동 참여 회원끼리)</option>';
   var dDefault=ym(today())===cur?today():cur+'-01';
   $('#e_date').value=x?x.date:dDefault;
   $('#e_member').value=x?x.member:(focusMember||store.members[0].id);
