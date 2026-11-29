@@ -762,20 +762,6 @@ html,body{height:auto}
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn sm pri" type="button" id="rpPrint">결재 보고서 출력</button><button class="btn sm" type="button" id="rpEdit">승인 금액 입력</button></div>
     <div class="sec-h"><h2>Reports</h2><span class="label">활동 보고서 · 영수증</span></div>
     <ul class="exp" id="rpList"><li class="none">불러오는 중…</li></ul>
-  </section>
-  <section id="memberPanel" hidden>
-    <div class="sec-h"><h2>New <em>Members</em></h2><span class="label">승인 대기</span></div>
-    <ul class="exp" id="pendingList"></ul>
-    <div class="sec-h"><h2>Members</h2><span class="label" id="memberCount"></span></div>
-    <ul class="exp" id="memberList"></ul>
-    <div class="sec-h"><h2>Add <em>Member</em></h2><span class="label">직접 추가</span></div>
-    <div class="row" style="margin-top:16px">
-      <label class="field"><span>이름</span><input class="in" id="amName" maxlength="20"></label>
-      <label class="field"><span>처음 비밀번호 <small>(4자 이상)</small></span><input class="in" type="password" id="amPw" autocomplete="new-password"></label>
-    </div>
-    <button class="btn sm pri" type="button" id="amAdd">회원 추가</button>
-    <div class="sec-h"><h2>Posts</h2><span class="label">회원별 작성글</span></div>
-    <ul class="exp" id="postList"><li class="none">불러오는 중…</li></ul>
     <div class="sec-h"><h2>Messenger <em>Alert</em></h2><span class="label">승인 잔여 알림</span></div>
     <label class="field" style="margin-top:16px"><span>웹훅 주소</span><input class="in" id="whUrl" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://hooks.hiworks.com/…"></label>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
@@ -795,6 +781,20 @@ html,body{height:auto}
     <div class="sec-h"><h2>Report <em>Mail</em></h2><span class="label">보고서 받는 사람</span></div>
     <label class="field" style="margin-top:16px"><span>메일 주소 <small>(쉼표나 줄바꿈으로 구분)</small></span><textarea class="ta" id="mailTo" rows="3" placeholder="예: boss@company.com" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea></label>
     <button class="btn sm pri" type="button" id="mailSave">받는 사람 저장</button>
+  </section>
+  <section id="memberPanel" hidden>
+    <div class="sec-h"><h2>New <em>Members</em></h2><span class="label">승인 대기</span></div>
+    <ul class="exp" id="pendingList"></ul>
+    <div class="sec-h"><h2>Members</h2><span class="label" id="memberCount"></span></div>
+    <ul class="exp" id="memberList"></ul>
+    <div class="sec-h"><h2>Add <em>Member</em></h2><span class="label">직접 추가</span></div>
+    <div class="row" style="margin-top:16px">
+      <label class="field"><span>이름</span><input class="in" id="amName" maxlength="20"></label>
+      <label class="field"><span>처음 비밀번호 <small>(4자 이상)</small></span><input class="in" type="password" id="amPw" autocomplete="new-password"></label>
+    </div>
+    <button class="btn sm pri" type="button" id="amAdd">회원 추가</button>
+    <div class="sec-h"><h2>Posts</h2><span class="label">회원별 작성글</span></div>
+    <ul class="exp" id="postList"><li class="none">불러오는 중…</li></ul>
   </section>
 </main>
 
@@ -963,7 +963,8 @@ document.addEventListener('visibilitychange',function(){
 var tabNow='budget',ACCOUNTS=[];
 function setTab(t){tabNow=t;$$('#mtabs [data-mt]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-mt')===t)});$('#budgetPanel').hidden=t!=='budget';$('#memberPanel').hidden=t!=='members';$('#reportPanel').hidden=t!=='reports';if(t==='reports')loadRpReceipts();
   $('#addExp').hidden=MODE!=='admin'||t!=='budget';$('#manage').hidden=MODE!=='admin'||t!=='budget';
-  if(t==='members'){$('#mailTo').value=(store.mail_to||[]).join('\n');fillWebhook();loadPosts()}}
+  if(t==='members')loadPosts();
+  if(t==='reports'){$('#mailTo').value=(store.mail_to||[]).join('\n');fillWebhook()}}
 $('#mtabs').addEventListener('click',function(e){var b=e.target.closest('[data-mt]');if(b)setTab(b.getAttribute('data-mt'))});
 function loadAccounts(){
   if(MODE!=='admin'){ACCOUNTS=[];return Promise.resolve()}
