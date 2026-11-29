@@ -634,7 +634,7 @@ html,body{height:auto}
   function save(a,keep){try{localStorage.removeItem(AK);sessionStorage.removeItem(AK);(keep?localStorage:sessionStorage).setItem(AK,JSON.stringify(a))}catch(e){}paint();fire()}
   function clear(){var a=get();try{localStorage.removeItem(AK);sessionStorage.removeItem(AK)}catch(e){}if(a)rpc('logout',{p_token:a.token}).catch(function(){});paint();fire()}
   function fire(){try{document.dispatchEvent(new CustomEvent('obtf-auth',{detail:get()}))}catch(e){}}
-  function paint(){var a=get(),b=q('#authBtn');if(!b)return;b.textContent=a?a.name:'로그인';b.classList.toggle('on',!!a);b.setAttribute('aria-label',a?'내 계정':'로그인')}
+  function paint(){var a=get(),b=q('#authBtn');Array.prototype.forEach.call(document.querySelectorAll('.mnav [data-auth="apply"]'),function(m){m.textContent=a?'로그아웃':'가입 신청'});if(!b)return;b.textContent=a?a.name:'로그인';b.classList.toggle('on',!!a);b.setAttribute('aria-label',a?'내 계정':'로그인')}
   var tab='login',after=null;
   function show(which){tab=which;
     ['login','apply','me'].forEach(function(k){q('[data-ap="'+k+'"]').hidden=k!==which});
@@ -682,7 +682,7 @@ html,body{height:auto}
   q('#authTabs').addEventListener('click',function(e){var b=e.target.closest('[data-at]');if(b)show(b.getAttribute('data-at'))});
   ['#authPw','#apName','#apPw','#apPw2','#apNote'].forEach(function(s){q(s).addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();go()}})});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&q('#authModal').classList.contains('show'))close()});
-  Array.prototype.forEach.call(document.querySelectorAll('[data-auth]'),function(b){b.addEventListener('click',function(){document.body.classList.remove('nav-open');open(b.getAttribute('data-auth')||'login')})});
+  Array.prototype.forEach.call(document.querySelectorAll('[data-auth]'),function(b){b.addEventListener('click',function(){document.body.classList.remove('nav-open');if(b.closest('.mnav')&&b.getAttribute('data-auth')==='apply'&&get()){clear();toast('로그아웃했어요');return}open(b.getAttribute('data-auth')||'login')})});
   function requireLogin(cb){var a=get();if(a)cb(a);else open('login',cb)}
   window.OBTF_AUTH={get:get,clear:clear,open:open,require:requireLogin};
   paint();
