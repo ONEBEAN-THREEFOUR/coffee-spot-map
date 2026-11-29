@@ -821,14 +821,14 @@ select.combo.ta-on{display:none!important}
     </div>
     <div class="block">
       <h3>구매·비용</h3>
-      <label class="field"><span>활동 연결</span><select id="f_act"></select></label>
+      <div hidden><select id="f_act"></select></div>
       <div class="row">
         <label class="field"><span>구매일</span><input class="in" id="f_date" type="date"></label>
         <label class="field"><span>구매처</span><input class="in" id="f_shop" maxlength="40" placeholder="예: 매장 이름, 온라인몰"></label>
       </div>
-      <p class="hint">누가 얼마를 냈는지 적어요. 회원을 고르면 그 회원의 월 예산에서, ‘팀 공동’은 연결한 활동의 참여 회원끼리 나눠요. 활동을 연결하지 않으면 전체 회원이 나눠요.</p>
-      <div class="clines" id="costLines"></div>
-      <div class="cfoot"><button class="btn sm" type="button" id="addCost">+ 항목 추가</button><span id="costTotal" class="ctotal"></span></div>
+      <label class="field"><span>구매 금액 (원)</span><input class="in" id="f_amount" type="number" min="0" step="100" inputmode="numeric" placeholder="예: 32000"></label>
+      <p class="hint">활동 보고서에서 이 품목을 연결하면 그 활동의 참여 회원끼리 나눠서 예산에서 빠져요.</p>
+      <div hidden><div class="clines" id="costLines"></div><div class="cfoot"><button class="btn sm" type="button" id="addCost">+</button><span id="costTotal" class="ctotal"></span></div></div>
     </div>
     <div class="block">
       <h3>리뷰</h3>
@@ -1018,7 +1018,7 @@ function loadRemote(silent){
     var rv=[],acts=[];
     res[0].forEach(function(r){var d=r.data||{};d.id=r.id;d.created_at=d.created_at||r.created_at;
       if(d.kind==='review'){d.comments=cm[r.id]||[];rv.push(normalize(d))}
-      else if(!d.kind&&has(d.title))acts.push({id:r.id,title:String(d.title),date:d.date||''});
+      else if(!d.kind&&has(d.title))acts.push({id:r.id,title:String(d.title),date:d.date||'',review_ids:Array.isArray(d.review_ids)?d.review_ids:[]});
     });
     store.reviews=rv;ACTS=acts.sort(function(a,b){return String(b.date).localeCompare(String(a.date))});ONLINE=true;attachCosts();
     renderAll();$('#syncState').textContent='';
@@ -1081,9 +1081,10 @@ $('#tabs').addEventListener('click',function(e){var b=e.target.closest('[data-ca
 var curPhoto=0,cmScore=null;
 function openView(id){state.openId=id;curPhoto=0;cmScore=null;renderView();var v=$('#view');v.classList.add('open');v.setAttribute('aria-hidden','false');$('.page').hidden=true;window.scrollTo(0,0);try{history.replaceState(null,'','#r-'+id)}catch(e){}}
 function closeView(){var id=state.openId;state.openId=null;var v=$('#view');v.classList.remove('open');v.setAttribute('aria-hidden','true');$('.page').hidden=false;try{history.replaceState(null,'',location.pathname)}catch(e){}var row=id&&$('.row-a[data-id="'+id+'"]');if(row)row.scrollIntoView({block:'center'});else window.scrollTo(0,0)}
+function linkedAct(r){return ACTS.filter(function(a){return a.review_ids&&a.review_ids.indexOf(r.id)>-1})[0]||actById(r.report_id)}
 function infoRows(r){
-  var act=actById(r.report_id),rows=[['구매일',fmtDate(r.date)],['구매처',r.shop],['연결 활동',act?act.title+(act.date?' ('+fmtDate(act.date)+')':''):'']];
-  if(costsVisible()&&r.costs.length){rows.push(['금액',won(costTotal(r))]);if(unitPrice(r))rows.push(['10g당',won(unitPrice(r))]);rows.push(['비용 내역',r.costs.map(costText).join(', ')])}
+  var act=linkedAct(r),rows=[['구매일',fmtDate(r.date)],['구매처',r.shop],['연결 활동',act?act.title+(act.date?' ('+fmtDate(act.date)+')':''):'']];
+  if(costsVisible()&&r.costs.length){rows.push(['금액',won(costTotal(r))+(linkedAct(r)?'':' (보고서 연결 전, 정산 대기)')]);if(unitPrice(r))rows.push(['10g당',won(unitPrice(r))]);}
   if(r.category==='gear')rows.push(['장비 종류',r.gear_type],['브랜드',r.brand],['모델',r.size]);
   else rows.push(['로스터리',r.brand],['용량',r.grams?r.grams+'g':r.size],['산지',[r.origin,r.region].filter(has).join(' · ')],['원두 종류',r.bean_type],['가공',r.process],['로스팅',r.roast],['맛 노트',r.flavor_notes.join(', ')]);
   return rows.filter(function(x){return has(x[1])});
@@ -1211,7 +1212,7 @@ function openEditor(id){
   comboSet('origin',draft.origin);fillRegions(draft.region);comboSet('btype',draft.bean_type);renderFlavors();$('#flavorCustom').value='';
   $('#f_title').value=draft.title;$('#f_brand').value=draft.category==='bean'?draft.brand:'';$('#f_size').value=draft.category==='gear'?draft.size:'';$('#f_grams').value=draft.grams||'';
   $('#f_process').innerHTML=opts(PROCESS,draft.process,'선택');$('#f_roast').innerHTML=opts(ROASTS,draft.roast,'선택');
-  fillActs(draft.report_id);$('#f_date').value=draft.date||(src?'':new Date().toISOString().slice(0,10));$('#f_shop').value=draft.shop;
+  fillActs(draft.report_id);$('#f_amount').value=costTotal(draft)||'';$('#f_date').value=draft.date||(src?'':new Date().toISOString().slice(0,10));$('#f_shop').value=draft.shop;
   $('#f_content').value=draft.content;
   renderCosts();loadMembers().then(function(){if(draft)renderCosts()});
   renderPhotos();
@@ -1282,8 +1283,8 @@ $('#saveBtn').addEventListener('click',function(){
   var data=normalize(Object.assign({},draft,{
     title:title, gear_type:gear?comboVal('gtype'):'', brand:gear?comboVal('gbrand'):$('#f_brand').value.trim(), size:gear?$('#f_size').value.trim():'', grams:gear?null:(+$('#f_grams').value>0?Math.round(+$('#f_grams').value):null),
     origin:gear?'':comboVal('origin'), region:gear?'':comboVal('region'), bean_type:gear?'':comboVal('btype'), process:gear?'':$('#f_process').value, roast:gear?'':$('#f_roast').value, flavor_notes:gear?[]:draft.flavor_notes.slice(),
-    report_id:$('#f_act').value, date:$('#f_date').value, shop:$('#f_shop').value.trim(), content:$('#f_content').value.trim(),
-    costs:draft.costs.map(function(c){var m=MEMBERS.filter(function(x){return x.id===c.member})[0];return {id:c.id,member:c.member,name:c.member===TEAM?'팀 공동':(m?m.name:c.name),amount:+c.amount||0,memo:title}}).filter(function(c){return c.amount>0}),
+    report_id:draft.report_id||'', date:$('#f_date').value, shop:$('#f_shop').value.trim(), content:$('#f_content').value.trim(),
+    costs:(+$('#f_amount').value>0?[{id:uid('k_'),member:TEAM,name:'팀 공동',amount:Math.round(+$('#f_amount').value),memo:title}]:[]),
     updated_at:new Date().toISOString()
   }));
   data.comments=draft.comments||[];
