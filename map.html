@@ -374,7 +374,9 @@ button{cursor:pointer}
   .search{height:44px}
   .srch-row{margin-top:12px}
   .add-btn{padding:0 12px;font-size:12.5px}
-  .tabs{gap:8px;justify-content:space-between;overflow:visible}
+  .tabs{gap:4px;justify-content:space-between;overflow:visible}
+  .tab{font-size:13px}
+  .tab .num{margin-left:2px}
   .sort-row{display:flex;justify-content:flex-end}
   .sort-row .sort{padding:8px 18px 8px 0}
   .pane{overflow:visible}
@@ -713,7 +715,6 @@ select.combo.ta-on{display:none!important}
         </div>
 
       </div>
-      <button class="btn pri step-next" type="button">다음</button>
     </div>
 
     <div class="panel" data-step="1" hidden>
@@ -759,7 +760,6 @@ select.combo.ta-on{display:none!important}
         <button class="btn sm" type="button" id="addBean" style="margin:2px 0 22px">+ 이 원두 추가</button>
         <label class="field"><span>커피 설명</span><textarea class="ta" id="f_note" placeholder="한 모금의 인상을 한두 줄로"></textarea></label>
       </div>
-      <button class="btn pri step-next" type="button">다음</button>
     </div>
 
     <div class="panel" data-step="2" hidden>
@@ -780,11 +780,8 @@ select.combo.ta-on{display:none!important}
           <label class="sw"><span>재방문 추천<small>지도 핀에 붉은 점이 붙어요</small></span><input type="checkbox" id="f_recommend"></label>
         </div>
       </div>
-      <button class="btn pri step-next" type="button">저장하기</button>
     </div>
       </div>
-    </div>
-  </div>
   <div class="m-foot">
     <button class="btn sm" type="button" id="prevBtn">취소</button>
     <div class="r">
