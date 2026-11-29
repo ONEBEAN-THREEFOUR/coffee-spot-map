@@ -1055,7 +1055,7 @@ function renderList(anim){
   $('#n_all').textContent=all.length;$('#n_bean').textContent=all.filter(function(r){return r.category==='bean'}).length;$('#n_gear').textContent=all.filter(function(r){return r.category==='gear'}).length;
   $$('#tabs [data-cat]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-cat')===state.cat)});
   var spent=costsVisible()?all.filter(function(r){return rDate(r).slice(0,7)===new Date().toISOString().slice(0,7)}).reduce(function(s,r){return s+costTotal(r)},0):0;
-  $('#progress').innerHTML='<b>'+all.length+'</b>개의 리뷰'+(spent?' · 이번 달 구매 <b>'+won(spent)+'</b>':'');
+  $('#progress').innerHTML='<b>'+all.length+'</b>개의 리뷰'+(spent?'<br><span style="white-space:nowrap">이번 달 구매 <b>'+won(spent)+'</b></span>':'');
   var tl=$('#timeline');
   if(!list.length){
     tl.innerHTML='<li class="cm-empty" style="padding:48px 0"><span style="display:block;font-family:var(--serif);font-size:30px;color:var(--ink);margin-bottom:6px">First <em>review</em></span>‘리뷰 쓰기’로 첫 리뷰를 남겨 보세요.</li>';

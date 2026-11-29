@@ -1014,7 +1014,7 @@ function commentsHtml(c){
     (list.length?'<ul class="cm-list">'+list.map(function(x){return '<li><span><span class="cm-name">'+esc(x.name)+'</span>'+(x.created_at?'<span class="cm-date">'+fmtDate(String(x.created_at).slice(0,10))+'</span>':'')+''+(x.score!=null?'<span class="cm-score">'+ratingHtml(x.score,12)+'</span>':'')+'</span>'+(canEdit(x)?'<button type="button" class="cm-del" data-cdel="'+x.id+'">지우기</button>':'<span></span>')+(has(x.text)?'<p class="cm-text">'+esc(x.text)+'</p>':'')+'</li>'}).join('')+'</ul>':'<p class="cm-empty">아직 코멘트가 없어요. 별점과 한마디를 남겨 주세요.</p>')+
     (au?'<div class="cm-form"><p style="margin:0;font-size:14px;font-weight:600">'+esc(au.name)+'</p>'+
       '<div class="sin" id="sin" role="group" aria-label="별점, 같은 별을 한 번 더 누르면 반 개">'+sinHtml()+'</div>'+
-      '<textarea class="ta" id="cmText" maxlength="300" placeholder="맛, 공간, 다시 갈지" aria-label="코멘트" style="min-height:90px"></textarea>'+
+      '<textarea class="ta" id="cmText" maxlength="300" placeholder="맛, 공간, 재방문 의사" aria-label="코멘트" style="min-height:90px"></textarea>'+
       '<div class="r"><button type="button" class="btn sm pri" id="cmAdd">코멘트 남기기</button></div></div>'
       :'<div class="cm-form"><button type="button" class="btn sm pri" data-auth-in>로그인하고 코멘트 남기기</button></div>')+
   '</section>';
