@@ -846,7 +846,7 @@ select.combo.ta-on{display:none!important}
     </div>
     <label class="field"><span>추천 시기</span><select id="p_season"></select></label>
     <label class="field"><span>제목 <em>*</em></span><input class="in" id="p_title" maxlength="80" placeholder="예: 원두의 고향을 찾아서"></label>
-    <label class="field"><span>담당자</span><input class="in" id="p_owner" maxlength="60" list="p_ownerList" placeholder="예: 김OO, 이OO"><datalist id="p_ownerList"></datalist></label>
+    <div class="field"><label for="p_ownerSel"><span>담당자</span></label><select id="p_ownerSel" class="combo" data-target="p_owner"><option value="">회원 선택</option></select><input class="in" id="p_owner" maxlength="60" autocomplete="off" aria-label="담당자"></div>
     <label class="field"><span>개요</span><textarea class="ta" id="p_over" style="min-height:80px"></textarea></label>
     <label class="field"><span>내용 <small>(줄마다 한 가지)</small></span><textarea class="ta" id="p_body" style="min-height:110px"></textarea></label>
     <label class="field"><span>준비물 <small>(줄마다 한 가지)</small></span><textarea class="ta" id="p_prep" style="min-height:110px"></textarea></label>
@@ -1540,7 +1540,7 @@ function openPlan(id){
   $('#planTitle').innerHTML=p?'Edit <em>Plan</em>':'New <em>Plan</em>';
   $('#p_ym').value=p?(p.ym||''):planYm(1);$('#p_cat').value=p&&p.cat||'';$('#p_title').value=p&&p.title||'';$('#p_owner').value=p&&p.owner||'';
   $('#p_season').value=p?seasonOf(p):'';$('#p_reset').hidden=!(p&&(planSeries(p).length>1||(p.round||1)>1||(p.runs||1)>1));$('#p_over').value=p&&p.overview||'';$('#p_body').value=p&&p.content||'';$('#p_prep').value=p&&p.prep||'';$('#p_del').hidden=!p;
-  loadMembers().then(function(){$('#p_ownerList').innerHTML=MEMBERS.map(function(m){return '<option value="'+esc(m.name)+'">'}).join('')});
+  loadMembers().then(function(){var cur=$('#p_owner').value,sel=$('#p_ownerSel');sel.innerHTML='<option value="">회원 선택</option>'+MEMBERS.map(function(m){return '<option value="'+esc(m.name)+'">'+esc(m.name)+'</option>'}).join('');sel.value=MEMBERS.some(function(m){return m.name===cur})?cur:'';$('#p_owner').value=cur});
   openModal($('#planModal'));
 }
 function closePlan(){closeModal($('#planModal'));planEditId=null}

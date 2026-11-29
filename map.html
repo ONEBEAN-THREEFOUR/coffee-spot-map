@@ -288,6 +288,7 @@ button{cursor:pointer}
 .seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--ink)}
 .seg button{height:46px;border:0;background:var(--paper);font-size:14px;font-weight:500;transition:background .2s,color .2s}
 .seg button+button{border-left:1px solid var(--ink)}
+#f_type{grid-template-columns:repeat(3,1fr)}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
 .drop{display:flex;align-items:center;gap:16px;cursor:pointer;padding:12px 0}
 .drop .thumb{width:88px;height:88px;flex:none;background:var(--ph);overflow:hidden;display:flex;align-items:center;justify-content:center;color:#8C8274}
@@ -328,6 +329,7 @@ button{cursor:pointer}
 .sw input:checked::after{transform:translateX(18px)}
 .m-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 30px;border-top:1px solid var(--ink)}
 .m-foot .r{display:flex;gap:8px}
+.step-next{display:flex;width:100%;margin:8px 0 calc(24px + env(safe-area-inset-bottom,0px))}
 .confirm{width:min(420px,calc(100vw - 32px))}
 .confirm .m-body p{margin:0;color:var(--grey)}
 .del-btn{background:var(--cherry)!important;border-color:var(--cherry)!important;color:#fff!important}
@@ -372,7 +374,9 @@ button{cursor:pointer}
   .search{height:44px}
   .srch-row{margin-top:12px}
   .add-btn{padding:0 12px;font-size:12.5px}
-  .tabs{gap:18px}
+  .tabs{gap:8px;justify-content:space-between;overflow:visible}
+  .sort-row{display:flex;justify-content:flex-end}
+  .sort-row .sort{padding:8px 18px 8px 0}
   .pane{overflow:visible}
   .list{padding:0 20px 24px}
   .item{grid-template-columns:40px minmax(0,1fr) 64px}
@@ -624,6 +628,7 @@ select.combo.ta-on{display:none!important}
         <button class="btn sm pri add-btn" type="button" data-add><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" style="width:13px;height:13px"><path d="M12 4v16M4 12h16"/></svg>카페 기록하기</button>
       </div>
       <div class="tabs" id="tabs" role="group" aria-label="필터"></div>
+      <div class="sort-row" id="sortRow"></div>
     </div>
     <div class="pane" id="pane">
       <div class="list" id="list"></div>
@@ -708,6 +713,7 @@ select.combo.ta-on{display:none!important}
         </div>
 
       </div>
+      <button class="btn pri step-next" type="button">다음</button>
     </div>
 
     <div class="panel" data-step="1" hidden>
@@ -738,9 +744,10 @@ select.combo.ta-on{display:none!important}
             <select id="s_bean" class="combo" data-target="f_bean"></select>
             <input class="in" id="f_bean" placeholder="직접 입력" autocomplete="off" hidden aria-label="원두 종류 직접 입력">
           </div>
-          <label class="field"><span>로스팅 정도</span>
-            <select id="f_roast"><option value="">선택 안 함</option><option>라이트</option><option>미디엄 라이트</option><option>미디엄</option><option>미디엄 다크</option><option>다크</option></select>
-          </label>
+          <div class="field"><label for="s_roast"><span>로스팅 정도</span></label>
+            <select id="s_roast" class="combo" data-target="f_roast"></select>
+            <input class="in" id="f_roast" placeholder="직접 입력" autocomplete="off" hidden aria-label="로스팅 정도 직접 입력">
+          </div>
         </div>
         <div class="field"><span>맛 노트 <small>(여러 개)</small></span>
           <div class="flavors" id="flavors"></div>
@@ -752,6 +759,7 @@ select.combo.ta-on{display:none!important}
         <button class="btn sm" type="button" id="addBean" style="margin:2px 0 22px">+ 이 원두 추가</button>
         <label class="field"><span>커피 설명</span><textarea class="ta" id="f_note" placeholder="한 모금의 인상을 한두 줄로"></textarea></label>
       </div>
+      <button class="btn pri step-next" type="button">다음</button>
     </div>
 
     <div class="panel" data-step="2" hidden>
@@ -772,6 +780,7 @@ select.combo.ta-on{display:none!important}
           <label class="sw"><span>재방문 추천<small>지도 핀에 붉은 점이 붙어요</small></span><input type="checkbox" id="f_recommend"></label>
         </div>
       </div>
+      <button class="btn pri step-next" type="button">저장하기</button>
     </div>
       </div>
     </div>
@@ -1085,7 +1094,9 @@ function renderTabs(){
     var n=store.cafes.filter(function(c){return matchFilter(c,f[0])}).length;
     return '<button type="button" class="tab" data-filter="'+f[0]+'" aria-pressed="'+(state.filter===f[0])+'">'+f[1]+'<span class="num">'+n+'</span></button>';
   }).join('')+
-  '<label class="vh" for="sort">정렬</label><select class="sort" id="sort"><option value="near">가까운 순</option><option value="rating">평점 높은 순</option><option value="recent">최근 등록순</option></select>';
+  '';
+  var srt='<label class="vh" for="sort">정렬</label><select class="sort" id="sort"><option value="near">가까운 순</option><option value="rating">평점 높은 순</option><option value="recent">최근 등록순</option></select>';
+  if(isMobile()){$('#sortRow').innerHTML=srt}else{$('#sortRow').innerHTML='';$('#tabs').insertAdjacentHTML('beforeend',srt)}
   $('#sort').value=state.sort;
 }
 function renderList(anim){
@@ -1334,6 +1345,7 @@ function runSearch(q,box,bucket,showDist){
 
 /* ================= 공통 이벤트 ================= */
 $('#tabs').addEventListener('click',function(e){var b=e.target.closest('[data-filter]');if(!b)return;state.filter=b.getAttribute('data-filter');state.detailOpen=false;state.selectedId=null;renderAll(true)});
+$('#sortRow').addEventListener('change',function(e){if(e.target.id==='sort'){state.sort=e.target.value;lsSet(UI_KEY,{sort:state.sort});renderAll(true)}});
 $('#tabs').addEventListener('change',function(e){if(e.target.id==='sort'){state.sort=e.target.value;lsSet(UI_KEY,{sort:state.sort});renderAll(true)}});
 var qT;$('#search').addEventListener('input',function(e){state.query=e.target.value;clearTimeout(qT);qT=setTimeout(function(){state.detailOpen=false;renderAll(true)},120)});
 $$('[data-add]').forEach(function(b){b.addEventListener('click',function(){closeNav();OBTF_AUTH.require(function(){openEditor(null)})})});
@@ -1393,7 +1405,7 @@ function openEditor(id){
   $('#placeQuery').value='';$('#placeResults').innerHTML='';
   $('#f_name').value=draft.name;$('#f_address').value=draft.address;$('#f_walk').value=draft.walk_minutes==null?'':draft.walk_minutes;
   $('#f_recommend').checked=draft.recommend;
-  comboSet('s_origin','');comboSet('s_bean','');$('#f_roast').value='';$('#f_note').value=draft.coffee_note;
+  comboSet('s_origin','');comboSet('s_bean','');comboSet('s_roast','');$('#f_note').value=draft.coffee_note;
 
   $('#f_mood').value=draft.mood;$('#f_space').value=draft.space;$('#f_point').value=draft.recommend_point;$('#f_memo').value=draft.memo;
   $('#f_date').value=draft.visit_date;$('#flavorCustom').value='';
@@ -1414,6 +1426,8 @@ $('#steps').addEventListener('click',function(e){var b=e.target.closest('[data-g
 $('#prevBtn').addEventListener('click',function(){step===0?closeEditor():goStep(step-1)});
 $('#nextBtn').addEventListener('click',function(){step===STEPS.length-1?save():goStep(step+1)});
 $('#saveNow').addEventListener('click',save);
+$$('.step-next').forEach(function(b){b.addEventListener('click',function(){step===STEPS.length-1?save():goStep(step+1)})});
+function busy(on){$('#nextBtn').disabled=on;$('#saveNow').disabled=on;$$('.step-next').forEach(function(b){b.disabled=on})}
 function setType(t){draft.type=t;$$('#f_type button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-v')===t)})}
 $('#f_type').addEventListener('click',function(e){var b=e.target.closest('[data-v]');if(b)setType(b.getAttribute('data-v'))});
 
@@ -1455,7 +1469,7 @@ var placeT=null;
 $('#placeQuery').addEventListener('input',function(){clearTimeout(placeT);var q=this.value.trim();if(q.length<2){if(!q)$('#placeResults').innerHTML='';return}placeT=setTimeout(placeSearch,450)});
 $('#placeResults').addEventListener('click',function(e){
   var b=e.target.closest('[data-r]');if(!b||!draft)return;var r=placeSR.list[+b.getAttribute('data-r')];if(!r)return;
-  if(r.name&&!$('#f_name').value.trim())$('#f_name').value=r.name;
+  if(r.name){$('#f_name').value=r.name;$('#placeQuery').value=r.name}clearTimeout(placeT);
   $('#f_address').value=r.address;draft.kakao_place_id=r.place_id;draft.kakao_place_url=r.place_url;
   if(r.kind==='place'&&/로스터리|로스팅/.test(r.name+' '+r.category))setType('roastery');
   $('#f_walk').value='';setDraftPin({lat:r.lat,lng:r.lng},true);$('#placeResults').innerHTML='';
@@ -1512,15 +1526,17 @@ function fillRegions(keep){
 }
 fillSelect($('#s_origin'),Object.keys(ORIGINS),'산지 선택');
 fillSelect($('#s_bean'),BEAN_TYPES,'선택 안 함');
+fillSelect($('#s_roast'),['라이트','미디엄 라이트','미디엄','미디엄 다크','다크'],'선택 안 함');
+$('#s_roast').addEventListener('change',function(){comboChange(this)});
 $('#s_origin').addEventListener('change',function(){comboChange(this);fillRegions('')});
 $('#f_origin').addEventListener('input',function(){fillRegions($('#f_region').value)});
 $('#s_region').addEventListener('change',function(){comboChange(this)});
 $('#s_bean').addEventListener('change',function(){comboChange(this)});
 /* 원두 여러 종류: 입력칸(산지~맛 노트)은 ‘지금 원두’, ‘이 원두 추가’를 누르면 위 목록에 쌓여요. 목록을 누르면 다시 고칠 수 있어요 */
 function beanText(b){return [[b.origin,b.region].filter(has).join(' '),b.roast?b.roast+' 로스팅':'',b.type].filter(has).join(' · ')}
-function curBean(){return {origin:$('#f_origin').value.trim(),region:$('#f_region').value.trim(),type:$('#f_bean').value.trim(),roast:$('#f_roast').value,flavors:draft.flavor_notes.slice()}}
+function curBean(){return {origin:$('#f_origin').value.trim(),region:$('#f_region').value.trim(),type:$('#f_bean').value.trim(),roast:$('#f_roast').value.trim(),flavors:draft.flavor_notes.slice()}}
 function beanEmpty(b){return !b.origin&&!b.region&&!b.type&&!b.roast&&!(b.flavors&&b.flavors.length)}
-function clearBeanFields(){comboSet('s_origin','');fillRegions('');comboSet('s_bean','');$('#f_roast').value='';draft.flavor_notes=[];$('#flavorCustom').value='';renderFlavors()}
+function clearBeanFields(){comboSet('s_origin','');fillRegions('');comboSet('s_bean','');comboSet('s_roast','');draft.flavor_notes=[];$('#flavorCustom').value='';renderFlavors()}
 function beansFinal(){var c=curBean();return draft.beans.concat(beanEmpty(c)?[]:[c])}
 function beanFlavors(list){var out=[];list.forEach(function(b){(b.flavors||[]).forEach(function(f){if(out.indexOf(f)<0)out.push(f)})});return out}
 function renderBeans(){
@@ -1533,7 +1549,7 @@ $('#addBean').addEventListener('click',function(){if(!draft)return;var c=curBean
   var h=$('#beanList').closest('.block').querySelector('h3');if(h)h.scrollIntoView({block:'start',behavior:'smooth'});toast('원두를 추가했어요. 다음 원두를 고를 수 있어요')});
 $('#beanList').addEventListener('click',function(e){if(!draft)return;var r=e.target.closest('[data-brm]');if(r){draft.beans.splice(+r.getAttribute('data-brm'),1);renderBeans();return}
   var b=e.target.closest('[data-bi]');if(!b)return;var i=+b.getAttribute('data-bi'),x=draft.beans.splice(i,1)[0],c=curBean();if(!beanEmpty(c))draft.beans.push(c);
-  comboSet('s_origin',x.origin);fillRegions(x.region);comboSet('s_bean',x.type);$('#f_roast').value=x.roast;draft.flavor_notes=(x.flavors||[]).slice();renderFlavors();renderBeans()});
+  comboSet('s_origin',x.origin);fillRegions(x.region);comboSet('s_bean',x.type);comboSet('s_roast',x.roast||'');draft.flavor_notes=(x.flavors||[]).slice();renderFlavors();renderBeans()});
 function renderFlavors(){
   var sel=draft.flavor_notes||[],custom=sel.filter(function(n){return !flavorEn(n)});
   $('#flavors').innerHTML=FLAVORS.map(function(f){return '<button type="button" class="flv" data-flv="'+esc(f[0])+'" aria-pressed="'+(sel.indexOf(f[0])>-1)+'">'+f[0]+' <small>'+f[1]+'</small></button>'}).join('')+
@@ -1567,13 +1583,13 @@ function save(){
   if(!pin){OBTF_AUTH.open('login');return}
   if(!ONLINE){toast('서버에 연결되지 않아 저장하지 못했어요');return}
   data.is_sample=false;if(!wasEdit)data.created_at=new Date().toISOString();
-  $('#nextBtn').disabled=true;$('#saveNow').disabled=true;
+  busy(true);
   DB.rpc('save_item',{p_tbl:'cafes',p_id:data.id,p_data:data,p_token:pin}).then(function(){
-    $('#nextBtn').disabled=false;$('#saveNow').disabled=false;
+    busy(false);
     if(!wasEdit){data.author_id=au.id;data.author_name=au.name}else{var old=cafeById(editingId);if(old){data.author_id=old.author_id;data.author_name=old.author_name}}
     if(wasEdit)store.cafes=store.cafes.map(function(c){return c.id===editingId?data:c});else store.cafes.push(data);
     persist();afterSave(data,wasEdit);
-  },function(e){$('#nextBtn').disabled=false;$('#saveNow').disabled=false;toast(dbErr(e))});
+  },function(e){busy(false);toast(dbErr(e))});
 }
 function afterSave(data,wasEdit){
   closeEditor();
