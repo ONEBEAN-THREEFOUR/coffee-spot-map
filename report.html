@@ -471,7 +471,7 @@ html,body{height:auto}
 .view.open{display:block;animation:fade .35s var(--ease)}
 .v-foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:40px;padding-top:20px;border-top:1px solid var(--ink)}
 .v-bar{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;height:60px;padding:0 32px;background:rgba(251,250,247,.96);border-bottom:1px solid var(--ink)}
-.v-acts{display:flex;flex-wrap:wrap;gap:4px 18px}
+.v-acts{display:flex;flex-wrap:nowrap;gap:4px 14px;white-space:nowrap}
 .v-in{max-width:880px;margin:0 auto;padding:40px 32px 100px}
 .v-act{margin:12px 0 0;font-family:var(--serif);font-weight:400;font-size:clamp(36px,4.6vw,56px);line-height:1.02}
 .v-title{margin:18px 0 0;font-size:28px;font-weight:600;letter-spacing:-.01em;line-height:1.35}
@@ -1029,7 +1029,7 @@ function renderView(){
   var rows=infoRows(r);
   $('#view').innerHTML=
     '<div class="v-bar"><button type="button" class="back" data-v="close">'+IC.back+'목록으로</button>'+
-      '<div class="v-acts">'+(isMember()?'<button type="button" class="lnk" data-v="print">보고서 출력</button>':'')+(isAdmin()?'<button type="button" class="lnk" data-v="mail">메일 보내기</button>':'')+(canEdit(r)?'<button type="button" class="lnk" data-v="edit">수정</button><button type="button" class="lnk del" data-v="del">삭제</button>':'')+'</div></div>'+
+      '<div class="v-acts">'+(isMember()?'<button type="button" class="lnk" data-v="print" aria-label="보고서 출력">출력</button>':'')+(isAdmin()?'<button type="button" class="lnk" data-v="mail" aria-label="메일 보내기">메일</button>':'')+(canEdit(r)?'<button type="button" class="lnk" data-v="edit">수정</button><button type="button" class="lnk del" data-v="del">삭제</button>':'')+'</div></div>'+
     '<div class="v-in">'+
       '<div class="label">'+esc([fmtDate(r.date),r.place].filter(has).join('  /  '))+'</div>'+
       '<h1 class="v-title" style="font-size:clamp(28px,3.4vw,40px);margin-top:12px">'+esc(r.title)+'</h1>'+(r.author_name?'<p style="margin:8px 0 0;font-size:13.5px;color:var(--grey)">기록 '+esc(r.author_name)+'</p>':'')+
@@ -1444,7 +1444,7 @@ var PLAN_DEFAULT=[
 function planList(cur){return (PLAN||[]).filter(function(p){return p.id===cur||!planDone(p)}).sort(function(a,b){return (a.ym?0:1)-(b.ym?0:1)||String(a.ym).localeCompare(String(b.ym))})}
 function fillPlanPick(val){
   var list=planList(val);$('#planPick').hidden=!list.length&&!val;
-  $('#f_plan').innerHTML='<option value="">선택 안 함</option>'+list.map(function(p){return '<option value="'+esc(p.id)+'"'+(p.id===val?' selected':'')+'>'+(p.ym?esc(p.ym.replace('-','.')):'날짜 미정')+' · '+esc(p.title||'')+'</option>'}).join('');
+  $('#f_plan').innerHTML='<option value="">선택 안 함</option>'+list.map(function(p){return '<option value="'+esc(p.id)+'"'+(p.id===val?' selected':'')+'>'+(p.ym?esc(p.ym.replace('-','.')):'날짜 미정')+' · '+esc(p.title||'')+((p.round||1)>1?' ('+p.round+'회)':'')+'</option>'}).join('');
   if(val&&!list.some(function(p){return p.id===val}))$('#f_plan').insertAdjacentHTML('beforeend','<option value="'+esc(val)+'" selected>연결된 일정</option>');
 }
 function applyPlan(p,force){
@@ -1482,13 +1482,15 @@ $('#rtabs').addEventListener('click',function(e){var b=e.target.closest('[data-r
 var PV='todo';
 function planReports(p){return store.reports.filter(function(r){return r.plan_id===p.id}).sort(function(a,b){return String(a.date).localeCompare(String(b.date))})}
 function planDone(p){return planReports(p).length>=(p.runs||1)}
+function planSeries(p){var k=p.series||p.id;return (PLAN||[]).filter(function(x){return (x.series||x.id)===k})}
+function roundTag(p){return planSeries(p).length>1||(p.round||1)>1?'<span class="plan-tag cat">'+(p.round||1)+'회</span>':''}
 function doneYms(p){return planReports(p).map(function(r){return (r.date||r.created_at||'').slice(0,7).replace('-','.')}).filter(has)}
 function planCard(p,admin){
   var m1=planYm(0),m2=planYm(1),done=planDone(p),yms=doneYms(p);
   var tag=done?'<span class="plan-tag done">완료 '+esc(yms.slice(-1)[0]||'')+'</span>':p.ym===m1?'<span class="plan-tag now">이번 달</span>':p.ym===m2?'<span class="plan-tag next">다음 달</span>':'';
   var rows=[['담당자',p.owner],['개요',p.overview],['내용',p.content],['준비물',p.prep]].filter(function(x){return has(x[1])});
   var hist=admin&&yms.length?'<p class="plan-hist">완료한 달: '+yms.map(esc).join(', ')+' · '+planReports(p).map(function(r){return esc(r.title)}).join(', ')+'</p>':'';
-  return '<article class="plan-card"><div class="plan-top"><span class="plan-mon">'+(done?'':p.ym?esc(p.ym.replace('-','.')):'날짜 미정')+'</span>'+tag+(p.cat?'<span class="plan-tag cat">'+esc(p.cat)+'</span>':'')+
+  return '<article class="plan-card"><div class="plan-top"><span class="plan-mon">'+(done?'':p.ym?esc(p.ym.replace('-','.')):'날짜 미정')+'</span>'+tag+roundTag(p)+(p.cat?'<span class="plan-tag cat">'+esc(p.cat)+'</span>':'')+
     (admin?'<span class="p-acts">'+(done?'<button type="button" class="lnk" data-pagain="'+esc(p.id)+'">한 번 더</button>':'')+'<button type="button" class="lnk" data-pedit="'+esc(p.id)+'">수정</button></span>':'')+'</div>'+
     '<h3 class="plan-title">'+esc(p.title||'(제목 없음)')+'</h3>'+
     (rows.length?'<dl class="info">'+rows.map(function(x){return '<dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd>'}).join('')+'</dl>':'')+hist+'</article>';
@@ -1508,7 +1510,7 @@ function renderPlan(){
   $$('#planBar [data-pv]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-pv')===PV)});
   $('#planDefault').hidden=!!PLAN.length;
   $('#planReco').hidden=PLAN_RECO.every(function(x){return PLAN.some(function(p){return p.id===x[0]})});
-  $('#planCount').textContent=PV==='todo'?'회원에게는 이번 달·다음 달 일정만 보여요':'보고서에 연결된 일정이에요. ‘한 번 더’를 누르면 날짜 미정으로 다시 일정에 들어가요.';
+  $('#planCount').textContent=PV==='todo'?'회원에게는 이번 달·다음 달 일정만 보여요':'보고서에 연결된 일정이에요. ‘한 번 더’를 누르면 다음 회차가 날짜 미정으로 복사돼요.';
   if(PV==='done'){el.innerHTML=done.length?done.map(function(p){return planCard(p,true)}).join(''):'<p class="plan-empty">아직 완료된 일정이 없어요.</p>';return}
   if(!todo.length){el.innerHTML='<p class="plan-empty">진행할 일정이 없어요. ‘일정 추가’나 ‘추천 활동 추가’로 시작해 보세요.</p>';return}
   var dated=todo.filter(function(p){return p.ym}),undated=todo.filter(function(p){return !p.ym});
@@ -1540,8 +1542,10 @@ $('#planAdd').addEventListener('click',function(){openPlan(null)});
 $('#planList').addEventListener('click',function(e){
   var g=e.target.closest('[data-pagain]');
   if(g){var p=(PLAN||[]).filter(function(x){return x.id===g.getAttribute('data-pagain')})[0];if(!p)return;
-    var it=Object.assign({},p,{runs:planReports(p).length+1,ym:''});g.disabled=true;
-    savePlanItems([it]).then(function(){toast('‘'+p.title+'’을 다시 일정에 넣었어요. 날짜를 정해 주세요');PV='todo';loadPlan()},function(err){g.disabled=false;toast(String(err&&err.message||'저장하지 못했어요'))});return}
+    var ser=p.series||p.id,sib=planSeries(p),next=sib.reduce(function(m,x){return Math.max(m,x.round||1)},1)+1;
+    var it=Object.assign({},p,{id:'pl_'+Date.now().toString(36),series:ser,round:next,runs:1,ym:'',owner:''});
+    var upd=p.series?[it]:[Object.assign({},p,{series:ser,round:p.round||1}),it];g.disabled=true;
+    savePlanItems(upd).then(function(){toast('‘'+p.title+'’ '+next+'회차를 날짜 미정으로 추가했어요');PV='todo';loadPlan()},function(err){g.disabled=false;toast(String(err&&err.message||'저장하지 못했어요'))});return}
   var b=e.target.closest('[data-pedit]');if(b)openPlan(b.getAttribute('data-pedit'))});
 $('#p_save').addEventListener('click',function(){
   var ymv=$('#p_ym').value,t=$('#p_title').value.trim();
