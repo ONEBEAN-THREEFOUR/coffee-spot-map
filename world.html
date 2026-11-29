@@ -498,7 +498,14 @@ html,body{height:auto}
 .fbar div span:last-child{font-family:var(--en);text-align:right;font-size:13px}
 .empty-s{padding:14px 0;color:var(--grey);font-size:14px;border-bottom:1px solid var(--rule)}
 .ctabs{margin-bottom:0;border-top:1px solid var(--ink);border-bottom:0}
-.ctabs .tab{font-size:14px}
+.ctabs .tab{font-size:14px;white-space:nowrap}
+@media (max-width:860px){
+  html,body{overflow-x:hidden}
+  .ctabs{display:flex;justify-content:space-between;gap:0 10px;overflow:hidden;touch-action:pan-y}
+  .ctabs .tab{font-size:14px;min-height:44px}
+  .ctabs .tab .num{margin-left:3px}
+  .ctabs .lg{display:none}
+}
 .world{border-top:1px solid var(--rule)!important}
 .oth{list-style:none;margin:10px 0 0;padding:0}
 .oth li{padding:12px 0;border-bottom:1px solid var(--rule)}
@@ -518,9 +525,31 @@ html,body{height:auto}
   .side-in{padding:22px 18px 28px}
   .side h2{font-size:30px}
 }
+
+/* ---------- 아이콘 (Lucide, ISC License) ---------- */
+.ic{width:var(--ic,20px);height:var(--ic,20px);flex:none;display:inline-block;vertical-align:-.22em;fill:none;stroke:var(--ic-c,#67594B);stroke-width:var(--ic-w,1.6);stroke-linecap:round;stroke-linejoin:round}
+.ic.is-acc{--ic-c:#A8794F}.ic.is-off{--ic-c:#A69A8D}
+.nav{gap:24px}
+.nav a{display:inline-flex;align-items:center;gap:6px}
+.nav a>.ic{--ic:18px}
+.nav a[aria-current="page"]>.ic{--ic-c:#A8794F}
+.btn>.ic,.lnk>.ic{--ic:18px;--ic-c:currentColor}
+.block h3>.ic{--ic:20px;--ic-c:#A8794F;margin-right:8px;vertical-align:-.2em}
+.sec h3>.ic{--ic:18px;--ic-c:#A8794F;margin-right:-4px}
+.motifs{display:flex;flex-wrap:wrap;gap:10px 26px;list-style:none;margin:26px 0 0;padding:16px 0 0;border-top:1px solid var(--rule)}
+.motifs li{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:#67594B}
+.motifs .ic{--ic:24px;--ic-c:#A8794F}
+.card2 .ko>.ic{--ic:20px;margin-right:6px}
+@media (max-width:860px){
+  .mnav a{justify-content:flex-start;align-items:center}
+  .mnav a small{margin-left:auto}
+  .mnav a>.ic{--ic:24px;--ic-c:#A8794F;--ic-w:1.5;margin-right:14px}
+}
+@media print{.ic{display:none}}
 </style>
 </head>
 <body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><symbol id="i-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/> <path d="M2 12h20"/></symbol><symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/> <circle cx="12" cy="10" r="3"/></symbol><symbol id="i-clipboard-list" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/> <path d="M12 11h4"/> <path d="M12 16h4"/> <path d="M8 11h.01"/> <path d="M8 16h.01"/></symbol><symbol id="i-notebook-pen" viewBox="0 0 24 24"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/> <path d="M2 6h4"/> <path d="M2 10h4"/> <path d="M2 14h4"/> <path d="M2 18h4"/> <path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/> <path d="M16 3.128a4 4 0 0 1 0 7.744"/> <path d="M22 21v-2a4 4 0 0 0-3-3.87"/> <circle cx="9" cy="7" r="4"/></symbol><symbol id="i-bean" viewBox="0 0 24 24"><path d="M10.165 6.598C9.954 7.478 9.64 8.36 9 9c-.64.64-1.521.954-2.402 1.165A6 6 0 0 0 8 22c7.732 0 14-6.268 14-14a6 6 0 0 0-11.835-1.402Z"/> <path d="M5.341 10.62a4 4 0 1 0 5.279-5.28"/></symbol><symbol id="i-store" viewBox="0 0 24 24"><path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"/> <path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244"/> <path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"/></symbol><symbol id="i-coffee" viewBox="0 0 24 24"><path d="M10 2v2"/> <path d="M14 2v2"/> <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/> <path d="M6 2v2"/></symbol><symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/> <path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/> <path d="M12 5v14"/></symbol><symbol id="i-square-pen" viewBox="0 0 24 24"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/> <path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6"/> <path d="M14 11v6"/> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/> <path d="M3 6h18"/> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol><symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/> <path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/> <rect x="6" y="14" width="12" height="8" rx="1"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/> <rect x="2" y="4" width="20" height="16" rx="2"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 15V3"/> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/> <path d="m7 10 5 5 5-5"/></symbol><symbol id="i-message-circle" viewBox="0 0 24 24"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M12 17V7"/> <path d="M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8"/> <path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v3"/> <path d="M16 2v3"/> <rect x="3" y="3" width="18" height="18" rx="2"/> <path d="M3 9h18"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></symbol><symbol id="i-droplets" viewBox="0 0 24 24"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/> <path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/></symbol><symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/> <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/> <circle cx="12" cy="13" r="3"/></symbol><symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10"/> <path d="M7 17 17 7"/></symbol></svg>
 <header class="hdr">
   <a class="logo" href="index.html" aria-label="ONE BEAN, THREE FOUR 홈">ONE BEAN, THREE FOUR</a>
   <nav class="nav" aria-label="주 메뉴"><a href="index.html">Home</a><a href="world.html" aria-current="page">World Bean Map</a><a href="map.html">Coffee Spot Map</a><a href="report.html">Activity Report</a><a href="review.html">Review</a><a href="members.html">Members</a></nav>
@@ -678,36 +707,45 @@ var SPOT_KEY='obtf.coffee-spot-map.kakao.v1', REPORT_KEY='obtf.activity-report.v
 var ATLAS_URL='https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json';
 var ORIGINS = {
   '에티오피아':['예가체프','시다모','구지','하라','리무','짐마','카파','벤치 마지','웨스트 아르시','콩가','게뎁'],
-  '케냐':['니에리','키리냐가','엠부','키암부','무랑가','메루','나쿠루'],
-  '탄자니아':['킬리만자로','음베야','아루샤','루부마'],
-  '르완다':['니아마셰케','후예','루치로','기사가라','냐루구루'],
-  '부룬디':['카얀자','응고지','무잉가','키룬도'],
-  '우간다':['엘곤 산','르웬조리'],
-  '말라위':['미수쿠','치티파'],
   '콜롬비아':['우일라','나리뇨','카우카','톨리마','안티오키아','칼다스','킨디오','리사랄다','산탄데르','쿤디나마르카'],
   '브라질':['세하도 미네이루','술 지 미나스','모지아나','바이아','에스피리투산투','파라나'],
-  '페루':['카하마르카','쿠스코','푸노','후닌','아마소나스'],
-  '에콰도르':['로하','핀친차','삼로라 친치페'],
-  '볼리비아':['카라나비','융가스'],
+  '케냐':['니에리','키리냐가','엠부','키암부','무랑가','메루','나쿠루'],
   '과테말라':['안티구아','우에우에테낭고','아티틀란','코반','프라이하네스','뉴 오리엔테','아카테낭고'],
   '코스타리카':['타라주','웨스트 밸리','센트럴 밸리','트레스 리오스','브룽카','오로시'],
   '파나마':['보케테','볼칸','치리키','레나시미엔토'],
-  '엘살바도르':['산타아나','아파네카 일라마테펙','찰라테낭고'],
+  '인도네시아':['수마트라 만델링','아체 가요','술라웨시 토라자','자바','발리','플로레스'],
+  '예멘':['하라즈','마타리','바니 마타르','하이마'],
+  '미국 하와이':['코나','카우','마우이'],
+  '자메이카':['블루마운틴'],
+  '르완다':['니아마셰케','후예','루치로','기사가라','냐루구루'],
   '온두라스':['마르칼라','코판','산타 바바라','오코테페케','엘 파라이소'],
+  '엘살바도르':['산타아나','아파네카 일라마테펙','찰라테낭고'],
+  '페루':['카하마르카','쿠스코','푸노','후닌','아마소나스'],
+  '탄자니아':['킬리만자로','음베야','아루샤','루부마'],
+  '부룬디':['카얀자','응고지','무잉가','키룬도'],
   '니카라과':['히노테가','마타갈파','누에바 세고비아'],
   '멕시코':['치아파스','오악사카','베라크루스'],
-  '도미니카 공화국':['바라오나','시바오'],
-  '자메이카':['블루마운틴'],
-  '미국 하와이':['코나','카우','마우이'],
-  '예멘':['하라즈','마타리','바니 마타르','하이마'],
-  '인도네시아':['수마트라 만델링','아체 가요','술라웨시 토라자','자바','발리','플로레스'],
+  '에콰도르':['로하','핀친차','삼로라 친치페'],
+  '볼리비아':['카라나비','융가스'],
+  '우간다':['엘곤 산','르웬조리'],
   '파푸아뉴기니':['이스턴 하이랜즈','웨스턴 하이랜즈'],
-  '동티모르':['에르메라','아일레우'],
-  '인도':['치크마갈루르','쿠르그','니울기리스'],
   '베트남':['달랏','부온마투옷'],
+  '인도':['치크마갈루르','쿠르그','니울기리스'],
+  '중국':['윈난'],
   '태국':['치앙마이','치앙라이'],
+  '동티모르':['에르메라','아일레우'],
   '미얀마':['샨 주'],
-  '중국':['윈난']
+  '도미니카 공화국':['바라오나','시바오'],
+  '말라위':['미수쿠','치티파'],
+  '콩고민주공화국':['남키부', '북키부', '이투리'],
+  '대만':['아리산', '핑둥', '윈린 구컹'],
+  '쿠바':['시에라 마에스트라', '에스캄브라이'],
+  '푸에르토리코':['야우코', '아준타스'],
+  '호주':['뉴사우스웨일스', '퀸즐랜드 애서턴'],
+  '카메룬':['서부 주', '북서부 주'],
+  '짐바브웨':['치핑게', '무타레'],
+  '잠비아':['무칭가', '북부 주'],
+  '사우디아라비아':['자잔']
 };
 
 var FLAVORS = [
@@ -721,43 +759,53 @@ var FLAVORS = [
 /* 국가: 한국어 이름, 지도 데이터 이름, 핀 위치(경도, 위도), 일반적으로 알려진 특징 */
 var COUNTRIES=[
   ['에티오피아','Ethiopia',[38.7,7.5],'꽃향, 베리, 시트러스 같은 화사한 향미로 알려져 있어요.'],
-  ['케냐','Kenya',[37.2,-0.4],'블랙커런트, 자몽 같은 선명한 산미로 알려져 있어요.'],
-  ['탄자니아','Tanzania',[35.3,-5.5],''],
-  ['르완다','Rwanda',[29.9,-2.0],'붉은 과일과 홍차 같은 향미로 알려져 있어요.'],
-  ['부룬디','Burundi',[29.9,-3.4],''],
-  ['우간다','Uganda',[32.6,1.3],''],
-  ['말라위','Malawi',[34.0,-12.5],''],
   ['콜롬비아','Colombia',[-75.5,4.5],'캐러멜, 붉은 과일, 균형 잡힌 단맛으로 알려져 있어요.'],
   ['브라질','Brazil',[-46.5,-19.5],'견과류, 초콜릿, 낮은 산미와 묵직한 바디로 알려져 있어요.'],
-  ['페루','Peru',[-77.5,-7.5],'부드러운 산미와 견과류 향으로 알려져 있어요.'],
-  ['에콰도르','Ecuador',[-79,-2],''],
-  ['볼리비아','Bolivia',[-66.5,-16.2],''],
+  ['케냐','Kenya',[37.2,-0.4],'블랙커런트, 자몽 같은 선명한 산미로 알려져 있어요.'],
   ['과테말라','Guatemala',[-90.6,15.2],'초콜릿, 스파이스, 단단한 단맛으로 알려져 있어요.'],
   ['코스타리카','Costa Rica',[-84,9.9],'깔끔한 산미와 꿀 같은 단맛으로 알려져 있어요.'],
   ['파나마','Panama',[-82.4,8.8],'게이샤 품종의 자스민, 베르가못 향으로 유명해요.'],
-  ['엘살바도르','El Salvador',[-89.2,13.8],'부드러운 단맛과 초콜릿 향으로 알려져 있어요.'],
+  ['인도네시아','Indonesia',[100,-1],'흙내음, 허브, 묵직한 바디로 알려져 있어요.'],
+  ['예멘','Yemen',[44,15.3],'와인, 건과일 같은 복합적인 향미로 알려져 있어요.'],
+  ['미국 하와이','United States of America',[-155.8,19.5],'코나 커피로 유명해요.'],
+  ['자메이카','Jamaica',[-76.6,18.1],'블루마운틴으로 유명해요.'],
+  ['르완다','Rwanda',[29.9,-2.0],'붉은 과일과 홍차 같은 향미로 알려져 있어요.'],
   ['온두라스','Honduras',[-87.2,14.6],'캐러멜과 과일 같은 단맛으로 알려져 있어요.'],
+  ['엘살바도르','El Salvador',[-89.2,13.8],'부드러운 단맛과 초콜릿 향으로 알려져 있어요.'],
+  ['페루','Peru',[-77.5,-7.5],'부드러운 산미와 견과류 향으로 알려져 있어요.'],
+  ['탄자니아','Tanzania',[35.3,-5.5],''],
+  ['부룬디','Burundi',[29.9,-3.4],''],
   ['니카라과','Nicaragua',[-85.9,13.1],''],
   ['멕시코','Mexico',[-96.5,17.2],''],
-  ['도미니카 공화국','Dominican Rep.',[-70.6,18.9],''],
-  ['자메이카','Jamaica',[-76.6,18.1],'블루마운틴으로 유명해요.'],
-  ['미국 하와이','United States of America',[-155.8,19.5],'코나 커피로 유명해요.'],
-  ['예멘','Yemen',[44,15.3],'와인, 건과일 같은 복합적인 향미로 알려져 있어요.'],
-  ['인도네시아','Indonesia',[100,-1],'흙내음, 허브, 묵직한 바디로 알려져 있어요.'],
+  ['에콰도르','Ecuador',[-79,-2],''],
+  ['볼리비아','Bolivia',[-66.5,-16.2],''],
+  ['우간다','Uganda',[32.6,1.3],''],
   ['파푸아뉴기니','Papua New Guinea',[145,-6],''],
-  ['동티모르','Timor-Leste',[125.6,-8.8],''],
-  ['인도','India',[75.8,13.3],''],
   ['베트남','Vietnam',[108.3,12],''],
+  ['인도','India',[75.8,13.3],''],
+  ['중국','China',[101,24.5],'윈난 지역에서 재배돼요.'],
   ['태국','Thailand',[99,19],''],
+  ['동티모르','Timor-Leste',[125.6,-8.8],''],
   ['미얀마','Myanmar',[97.5,21],''],
-  ['중국','China',[101,24.5],'윈난 지역에서 재배돼요.']
+  ['도미니카 공화국','Dominican Rep.',[-70.6,18.9],''],
+  ['말라위','Malawi',[34.0,-12.5],''],
+  ['콩고민주공화국','Dem. Rep. Congo',[28.4,-1.4],'키부 호수 주변 고지대에서 재배돼요.'],
+  ['대만','Taiwan',[120.7,23.5],'아리산 등 고산 지대에서 소량 재배돼요.'],
+  ['쿠바','Cuba',[-76.2,20.1],''],
+  ['푸에르토리코','Puerto Rico',[-66.7,18.2],''],
+  ['호주','Australia',[153.2,-28.6],''],
+  ['카메룬','Cameroon',[10.4,5.9],''],
+  ['짐바브웨','Zimbabwe',[32.7,-19.6],''],
+  ['잠비아','Zambia',[31.2,-10.2],''],
+  ['사우디아라비아','Saudi Arabia',[42.9,17.6],'자잔 지역에서 재배돼요.']
 ];
 var CONT_OF={'에티오피아':'af','케냐':'af','탄자니아':'af','르완다':'af','부룬디':'af','우간다':'af','말라위':'af',
   '콜롬비아':'la','브라질':'la','페루':'la','에콰도르':'la','볼리비아':'la','과테말라':'la','코스타리카':'la','파나마':'la','엘살바도르':'la','온두라스':'la','니카라과':'la','멕시코':'la','도미니카 공화국':'la','자메이카':'la',
-  '미국 하와이':'as','예멘':'as','인도네시아':'as','파푸아뉴기니':'as','동티모르':'as','인도':'as','베트남':'as','태국':'as','미얀마':'as','중국':'as'};
-var CONTS=[['all','전체'],['af','아프리카'],['la','중남미'],['as','아시아·태평양'],['other','그 외 산지']];
-var CONT_VIEW={af:[[-20,-20],[55,22]],la:[[-112,-35],[-34,25]],as:[[40,-15],[160,32]]};
-var ALIASES={'미국 하와이':['하와이','코나'],'도미니카 공화국':['도미니카'],'파푸아뉴기니':['파푸아'],'콜롬비아':['컬럼비아'],'과테말라':['안티구아']};
+  '미국 하와이':'as','예멘':'as','인도네시아':'as','파푸아뉴기니':'as','동티모르':'as','인도':'as','베트남':'as','태국':'as','미얀마':'as','중국':'as',
+  '콩고민주공화국':'af','카메룬':'af','짐바브웨':'af','잠비아':'af','대만':'as','호주':'as','사우디아라비아':'as','쿠바':'la','푸에르토리코':'la'};
+var CONTS=[['all','전체'],['af','아프리카'],['la','중남미'],['as','아시아<span class="lg">·태평양</span>'],['other','그 외<span class="lg"> 산지</span>']];
+var CONT_VIEW={af:[[-20,-22],[55,22]],la:[[-112,-35],[-34,25]],as:[[38,-32],[160,32]]};
+var ALIASES={'미국 하와이':['하와이','코나'],'도미니카 공화국':['도미니카'],'파푸아뉴기니':['파푸아'],'콜롬비아':['컬럼비아'],'과테말라':['안티구아'],'콩고민주공화국':['콩고','키부'],'사우디아라비아':['사우디'],'호주':['오스트레일리아'],'대만':['타이완']};
 
 function $(s,r){return (r||document).querySelector(s)}
 function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
@@ -843,7 +891,7 @@ function renderSide(){
     var untried=COUNTRIES.filter(function(c){return !count(c[0])&&inCont(c[0])});
     el.innerHTML='<h2>Origins</h2><p class="note">'+(recorded_.length?(cont==='all'?'지금까지 ':CONTS.filter(function(c){return c[0]===cont})[0][1]+'에서 ')+recorded_.length+'곳의 산지 원두를 마셨어요. 지도나 목록에서 산지를 골라 보세요.':'아직 기록된 산지가 없어요. 맛지도나 리뷰에 원두 산지를 적거나, 활동 보고서 소감에 원두명을 남기면 여기에 쌓여요.')+'</p>'+
       '<section class="sec"><h3>마셔 본 산지 '+recorded_.length+'</h3>'+
-      (recorded_.length?'<ul class="clist">'+recorded_.map(function(c){var regs=Object.keys(REC[c[0]].regions);return '<li><button type="button" data-c="'+esc(c[0])+'"><span class="cn">'+esc(c[0])+'<small>'+esc(c[1].replace('United States of America','Hawaii, USA').replace('Dominican Rep.','Dominican Republic'))+'</small></span><span class="cc">'+count(c[0])+'</span>'+(regs.length?'<span class="cr">'+esc(regs.join(', '))+'</span>':'')+'</button></li>'}).join('')+'</ul>':'<p class="empty-s">첫 원두를 기다리고 있어요.</p>')+
+      (recorded_.length?'<ul class="clist">'+recorded_.map(function(c){var regs=Object.keys(REC[c[0]].regions);return '<li><button type="button" data-c="'+esc(c[0])+'"><span class="cn">'+esc(c[0])+'<small>'+esc(c[1].replace('United States of America','Hawaii, USA').replace('Dominican Rep.','Dominican Republic').replace('Dem. Rep. Congo','DR Congo'))+'</small></span><span class="cc">'+count(c[0])+'</span>'+(regs.length?'<span class="cr">'+esc(regs.join(', '))+'</span>':'')+'</button></li>'}).join('')+'</ul>':'<p class="empty-s">첫 원두를 기다리고 있어요.</p>')+
       '</section><section class="sec"><h3>아직 마셔 보지 않은 산지</h3><div class="chips">'+untried.map(function(c){return '<button type="button" class="chip" data-c="'+esc(c[0])+'">'+esc(c[0])+'</button>'}).join('')+'</div></section>'+
       (cont==='all'&&otherNames.length?'<section class="sec"><h3>그 외 산지 '+otherNames.length+'</h3>'+otherHtml()+'</section>':'');
     return;
@@ -958,6 +1006,30 @@ function closeNav(){document.body.classList.remove('nav-open');$('#burger').setA
 $('#burger').addEventListener('click',function(){var o=document.body.classList.toggle('nav-open');this.setAttribute('aria-expanded',o)});
 $$('[data-soon]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();closeNav();toast('준비 중인 페이지예요.')})});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeNav();if(sel)select(null)}});
+})();
+</script>
+<script>
+/* 아이콘 시스템: Lucide 아이콘(ISC)을 위 스프라이트에서 불러 와요. OBI('coffee')로 쓰고, 정해진 자리는 자동으로 붙여요 */
+(function(){
+  function OBI(n,cls){return '<svg class="ic'+(cls?' '+cls:'')+'" aria-hidden="true" focusable="false"><use href="#i-'+n+'"></use></svg>'}
+  window.OBI=OBI;
+  var NAV={'index.html':'house','world.html':'globe','map.html':'map-pin','report.html':'clipboard-list','review.html':'notebook-pen','members.html':'users'};
+  var H3=[['아직 마셔 보지 않은 산지','compass'],['마셔 본 산지','bean'],['우리가 마신 원두','bean'],['자주 느낀 향미','droplets'],['주요 세부 산지','map-pin'],['그 외 산지','globe'],
+    ['어디에 있는 카페인가요','map-pin'],['기본 정보','clipboard-list'],['대표 메뉴','coffee'],['방문 기록','calendar'],['테이스팅','star'],['공간','store'],['메모','notebook-pen'],['원두','bean'],
+    ['회원 코멘트','message-circle'],['회원 소감','message-circle'],['보고 내용','notebook-pen'],['활동 비용','receipt'],['구매·비용','receipt'],['무엇을 샀나요','bean'],['정보','clipboard-list'],['참여','users'],['활동','calendar'],['리뷰','notebook-pen'],['사진','camera'],
+    ['1인당 월 예산','wallet'],['예산 잔여 보기','users']];
+  var BTN=[['[data-new],[data-add],#addExp','plus'],['[data-v="edit"],[data-act="edit"]','square-pen'],['[data-v="del"],[data-act="del"]','trash-2'],['[data-v="print"],#monthPrint','printer'],['[data-v="mail"]','mail'],['#csv','download']];
+  var CARD={'world.html':'globe','map.html':'map-pin','report.html':'clipboard-list','review.html':'notebook-pen','members.html':'users'};
+  function add(el,n,cls){if(!el||el.querySelector('svg'))return;el.insertAdjacentHTML('afterbegin',OBI(n,cls))}
+  function deco(root){
+    root=root||document;
+    Array.prototype.forEach.call(root.querySelectorAll('.nav a[href],.mnav a[href]'),function(a){var n=NAV[a.getAttribute('href')];if(n)add(a,n)});
+    Array.prototype.forEach.call(root.querySelectorAll('.sec h3,.block h3'),function(h){var t=h.textContent.trim();for(var i=0;i<H3.length;i++)if(t.indexOf(H3[i][0])===0){add(h,H3[i][1]);break}});
+    BTN.forEach(function(b){Array.prototype.forEach.call(root.querySelectorAll(b[0]),function(el){add(el,b[1])})});
+    Array.prototype.forEach.call(root.querySelectorAll('.card2[href] .ko'),function(k){var n=CARD[k.closest('.card2').getAttribute('href')];if(n)add(k,n,'is-acc')});
+  }
+  deco(document);
+  var q=false;new MutationObserver(function(){if(q)return;q=true;requestAnimationFrame(function(){q=false;deco(document)})}).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 </body>
