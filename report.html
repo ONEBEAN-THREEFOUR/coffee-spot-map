@@ -599,6 +599,21 @@ select.combo.ta-on{display:none!important}
   .mnav a>.ic{--ic:24px;--ic-c:#A8794F;--ic-w:1.5;margin-right:14px}
 }
 @media print{.ic{display:none}}
+
+/* ---------- 일정 탭 ---------- */
+.ftabs button{height:50px;border:0;border-bottom:2px solid transparent;background:none;padding:0;font-family:var(--ko);font-size:15px;color:var(--grey);white-space:nowrap}
+.ftabs button[aria-pressed="true"]{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+.plan-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:18px 0 4px}
+.plan-card{padding:26px 0;border-bottom:1px solid var(--rule)}
+.plan-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.plan-mon{font-family:var(--en);font-size:15px;font-weight:500}
+.plan-tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border:1px solid currentColor;font-size:12px;font-weight:600;line-height:1}
+.plan-tag.now{color:var(--cherry)}.plan-tag.next{color:#2F5A7A}.plan-tag.cat{color:var(--grey)}
+.plan-title{margin:10px 0 0;font-size:clamp(21px,2.6vw,26px);font-weight:700;line-height:1.35;letter-spacing:-.01em}
+.plan-card .info{margin-top:14px}
+.plan-card .info dd{white-space:pre-line}
+.plan-card .p-edit{margin-left:auto}
+.plan-empty{padding:40px 0;color:var(--grey);font-size:15px;line-height:1.7}
 </style>
 </head>
 <body>
@@ -734,7 +749,14 @@ select.combo.ta-on{display:none!important}
       <button class="btn pri sm" type="button" data-new>보고서 쓰기</button>
     </div>
   </section>
-  <div class="ftabs" style="padding:0"></div>
+  <div class="ftabs" id="rtabs" role="group" aria-label="보기" style="padding:0">
+    <button type="button" data-rt="plan" aria-pressed="false" hidden>일정</button>
+    <button type="button" data-rt="report" aria-pressed="true">보고서</button>
+  </div>
+  <section id="planSec" hidden>
+    <div class="plan-bar" id="planBar" hidden><span class="label" id="planCount"></span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" type="button" id="planDefault" hidden>기본 일정 불러오기</button><button class="btn sm pri" type="button" id="planAdd" data-add>일정 추가</button></span></div>
+    <div id="planList"><p class="plan-empty">불러오는 중…</p></div>
+  </section>
   <ol class="tl" id="timeline"></ol>
   <p style="margin:40px 0 0;font-size:12.5px;color:var(--grey)"><span id="syncState"></span> <button type="button" class="lnk" id="migrate" hidden></button></p>
 </main>
@@ -798,6 +820,29 @@ select.combo.ta-on{display:none!important}
   </div>
 </div>
 
+
+<div class="modal" id="planModal" role="dialog" aria-modal="true" aria-labelledby="planTitle">
+  <div class="m-head">
+    <div><h2 id="planTitle">Plan</h2></div>
+    <button class="xbtn" type="button" data-pclose aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="m-body">
+    <div class="row">
+      <label class="field"><span>월 <em>*</em></span><input class="in" id="p_ym" type="month"></label>
+      <label class="field"><span>구분</span><select id="p_cat"><option value="">선택 안 함</option><option>외부활동</option><option>내부활동</option></select></label>
+    </div>
+    <label class="field"><span>제목 <em>*</em></span><input class="in" id="p_title" maxlength="80" placeholder="예: 원두의 고향을 찾아서"></label>
+    <label class="field"><span>담당자</span><input class="in" id="p_owner" maxlength="60" list="p_ownerList" placeholder="예: 김OO, 이OO"><datalist id="p_ownerList"></datalist></label>
+    <label class="field"><span>개요</span><textarea class="ta" id="p_over" style="min-height:80px"></textarea></label>
+    <label class="field"><span>내용 <small>(줄마다 한 가지)</small></span><textarea class="ta" id="p_body" style="min-height:110px"></textarea></label>
+    <label class="field"><span>준비물 <small>(줄마다 한 가지)</small></span><textarea class="ta" id="p_prep" style="min-height:110px"></textarea></label>
+  </div>
+  <div class="m-foot" style="flex-wrap:wrap">
+    <button class="btn sm" type="button" data-pclose>취소</button>
+    <button class="btn sm" type="button" id="p_del" style="color:var(--cherry)" hidden>삭제</button>
+    <button class="btn sm pri" type="button" id="p_save">저장하기</button>
+  </div>
+</div>
 <div class="modal confirm" id="pinModal" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
   <div class="m-head"><div><h2 id="pinTitle" style="font-family:var(--ko);font-size:22px;font-weight:600">비밀번호 확인</h2></div></div>
   <div class="m-body"><p id="pinText" style="margin:0 0 14px;color:var(--grey)"></p><input class="in" type="password" id="pinInput" aria-label="비밀번호" autocomplete="current-password"><div id="pinErr" style="min-height:20px;margin-top:8px;font-size:13px;color:var(--cherry)"></div></div>
@@ -1096,7 +1141,7 @@ function openEditor(id){
 }
 function closeEditor(){closeModal($('#editModal'));draft=null}
 $$('#editModal [data-close]').forEach(function(b){b.addEventListener('click',closeEditor)});
-$('#backdrop').addEventListener('click',function(){if($('#confirmModal').classList.contains('show'))closeConfirm();else if($('#editModal').classList.contains('show'))closeEditor()});
+$('#backdrop').addEventListener('click',function(){if($('#confirmModal').classList.contains('show'))closeConfirm();else if($('#planModal').classList.contains('show'))closeModal($('#planModal'));else if($('#editModal').classList.contains('show'))closeEditor()});
 $('#s_place').addEventListener('change',function(){if(this.value===CUSTOM){$('#f_place').hidden=false;$('#f_place').value='';$('#f_place').focus()}else{$('#f_place').hidden=true;$('#f_place').value=this.value;var c=spotByName(this.value);if(c&&c.visit_date)$('#f_date').value=c.visit_date}renderCosts()});
 function curPlace(){return $('#s_place').value===CUSTOM?$('#f_place').value.trim():$('#s_place').value}
 
@@ -1345,7 +1390,7 @@ $('#migrate').addEventListener('click',function(){
 function closeNav(){document.body.classList.remove('nav-open');$('#burger').setAttribute('aria-expanded','false')}
 $('#burger').addEventListener('click',function(){var o=document.body.classList.toggle('nav-open');this.setAttribute('aria-expanded',o)});
 $$('[data-new]').forEach(function(b){b.addEventListener('click',function(){closeNav();OBTF_AUTH.require(function(){openEditor(null)})})});
-document.addEventListener('obtf-auth',function(){MAIL_TO=null;loadCosts().then(function(){renderAll()})});
+document.addEventListener('obtf-auth',function(){setRT(isMember()?'plan':'report');loadPlan();MAIL_TO=null;loadCosts().then(function(){renderAll()})});
 $$('[data-soon]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();closeNav();toast('준비 중인 페이지예요.')})});
 document.addEventListener('keydown',function(e){
   if(e.key!=='Escape')return;
@@ -1357,6 +1402,93 @@ document.addEventListener('keydown',function(e){
 });
 
 renderAll();
+var PLAN_DEFAULT=[
+ ['2026-12','외부활동','우리의 커피 취향 알아보기','카페에서 다양한 커피를 즐기며 서로의 취향과 선호 메뉴를 공유하고 동호회 활동을 시작해요.','각자 평소 즐기는 메뉴를 주문해 나눠 마셔 보기\n좋아하는 맛(산미·고소함·단맛)과 메뉴를 한 사람씩 소개\n1년 동안 해 보고 싶은 활동 의견 모으기','장소: 일반 카페 1곳\n커피: 아메리카노, 카페라떼 등 2~3종'],
+ ['2027-01','외부활동','원두의 고향을 찾아서','국가별 원두의 향과 풍미를 비교하고 산지에 따른 커피의 특징을 경험해요.','에티오피아·콜롬비아·브라질 원두를 같은 방식으로 주문\n향·산미·바디감을 메모하며 순서대로 시음\n가장 마음에 든 원두 투표','장소: 스페셜티 커피 전문점 또는 로스터리 1곳\n커피: 에티오피아·콜롬비아·브라질 원두 3종'],
+ ['2027-02','외부활동','볶음의 차이가 만드는 맛','라이트·미디엄·다크 로스팅에 따라 달라지는 향과 산미, 쓴맛을 경험해요.','로스팅 단계별 커피를 라이트부터 다크 순으로 시음\n단계별 산미와 쓴맛 차이를 메모\n각자 선호하는 로스팅 단계 공유','장소: 로스터리 1곳\n커피: 라이트·미디엄·다크 로스팅 커피 3종'],
+ ['2027-03','내부활동','커피와 디저트의 만남','커피와 디저트를 조합해 보며 기본적인 궁합을 찾아봐요.','커피 2종과 디저트 3종을 사전에 포장해 사내로 가져오기\n커피 × 디저트 조합을 하나씩 맛보기\n구성원별 최고의 조합 공유','구매 장소: 일반 카페 및 베이커리 1~2곳\n커피: 아메리카노·라떼 등 2종\n디저트: 케이크·쿠키·초콜릿 3종'],
+ ['2027-04','외부활동','커피 테이스팅 투어','전문점의 싱글 오리진 커피를 시음하며 향과 맛의 차이를 비교해요.','싱글 오리진 3종 시음\n향미 노트를 적고 서로 비교\n다음에 다시 마시고 싶은 커피 고르기','장소: 스페셜티 커피 전문점 또는 로스터리 1곳\n커피: 싱글 오리진 커피 3종'],
+ ['2027-05','외부활동','나는 어떤 커피를 좋아할까?','아메리카노·카페라떼·콜드브루 등 메뉴별 맛과 질감의 차이를 비교해요.','메뉴 3종 시음\n맛과 질감(가벼움·묵직함) 비교\n나에게 맞는 메뉴 정리','장소: 일반 카페 1곳\n커피: 아메리카노·카페라떼·콜드브루 3종'],
+ ['2027-06','외부활동','세계의 커피 여행','케냐, 과테말라, 예멘 등 평소 접하기 어려운 국가의 커피를 경험해요.','국가별 커피 3종 시음\n산지 이야기와 함께 향미 비교\n세계지도에 마신 원두 기록','장소: 다양한 산지 원두를 취급하는 로스터리 1곳\n커피: 케냐·과테말라·예멘 등 국가별 커피 3종'],
+ ['2027-07','외부활동','동네의 숨은 커피 명소 찾기','회원 추천 카페 중 한 곳을 골라 방문하고 대표 커피와 분위기를 경험해요.','사전에 회원 추천 카페 3곳 수집 후 투표\n최종 선정 카페 방문해 대표 메뉴 시음\n맛지도에 카페 기록 남기기','사전 준비: 회원 추천 카페 3곳 수집 및 투표\n장소: 최종 선정 카페 1곳\n커피: 해당 카페 대표 메뉴 2~3종'],
+ ['2027-08','외부활동','여름에는 어떤 커피가 좋을까?','아이스 아메리카노, 콜드브루 등 여름철 커피를 비교해요.','아이스 커피 3종 시음\n청량감과 단맛, 쓴맛 비교\n각자의 여름 커피 고르기','장소: 콜드브루 및 아이스커피 전문점 1곳\n커피: 아이스 아메리카노·콜드브루·더치커피 3종'],
+ ['2027-09','내부활동','같은 원두, 다른 추출','같은 원두로 물 붓는 방식과 추출 시간에 따른 맛의 차이를 비교해요.','같은 원두로 추출 방식을 바꿔 2~3잔 내리기\n추출 시간과 맛 차이 메모\n간단한 디저트와 함께 시음','구매 장소: 원두 전문점 또는 로스터리 1곳\n커피: 동일 원두 1종\n장비: 드리퍼·서버·필터·주전자·저울 (보유 장비)\n디저트: 쿠키 또는 초콜릿 1~2종'],
+ ['2027-10','내부활동','커피 맛을 바꾸는 작은 차이','같은 원두로 분쇄도와 물 온도를 달리해 맛과 향의 변화를 실험해요.','분쇄도 2단계 × 물 온도 2단계(약 85℃·95℃)로 4잔 추출\n조건별 시음 후 기록\n선호하는 추출 조건 찾기','구매 장소: 원두 전문점 또는 로스터리 1곳\n커피: 동일 원두 1종\n장비: 핸드그라인더·드리퍼·서버·필터·주전자·온도계·저울 (보유 장비)'],
+ ['2027-11','내부활동','커피와 함께하는 달콤한 하루','회원 추천 커피와 디저트를 사전에 구매해 사내에서 추천 조합 대결을 해요.','회원별 추천 커피·디저트 조사\n사전 구매 후 사내에서 함께 시음\n추천 조합 투표와 공유','사전 준비: 회원 추천 디저트 및 커피 조사\n구매 장소: 일반 카페 및 베이커리 1~2곳\n커피: 아메리카노·라떼 등 2종\n디저트: 케이크·휘낭시에·스콘 등 3종'],
+ ['2027-12','내부활동','원두쓰리포 커피 어워즈','1년간 경험한 커피 중 최고의 원두, 카페, 디저트 페어링을 선정하며 한 해를 마무리해요.','회원별 어워즈 후보 추천 및 투표\n수상 결과 발표와 공유\n특별한 커피와 디저트로 마무리','사전 준비: 회원별 어워즈 후보 추천 및 투표\n구매 장소: 일반 카페 및 베이커리 1~2곳\n커피: 올해의 후보 커피 3종\n디저트: 인기 디저트 2~3종']
+];
+
+/* ---------- 연간 일정 (회원 전용): 관리자는 전체, 회원은 이번 달·다음 달 ---------- */
+var PLAN=null,PLAN_ERR='',planEditId=null,RT='report';
+function planYm(off){var d=new Date();d.setDate(1);d.setMonth(d.getMonth()+(off||0));return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)}
+function isAdminP(){var a=window.OBTF_AUTH&&OBTF_AUTH.get();return !!a&&a.role==='admin'}
+function loadPlan(){
+  var a=window.OBTF_AUTH&&OBTF_AUTH.get();if(!a){PLAN=null;renderPlan();return Promise.resolve()}
+  return DB.rpc('obtf_get_plan',{p_token:a.token}).then(function(r){PLAN=Array.isArray(r)?r:[];PLAN_ERR='';renderPlan()},
+    function(e){PLAN=[];PLAN_ERR=/obtf_|schema cache|Could not find/i.test(String(e&&e.message))?'sql':'net';renderPlan()});
+}
+function setRT(t){
+  var mem=isMember();if(!mem)t='report';RT=t;
+  $$('#rtabs [data-rt]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-rt')===t)});
+  $('#rtabs [data-rt="plan"]').hidden=!mem;$('#rtabs').hidden=!mem;
+  $('#planSec').hidden=t!=='plan';$('#timeline').hidden=t==='plan';
+  $('.intro-r [data-new]').hidden=t==='plan';$('#progress').hidden=t==='plan';
+}
+$('#rtabs').addEventListener('click',function(e){var b=e.target.closest('[data-rt]');if(b)setRT(b.getAttribute('data-rt'))});
+function planCard(p,admin){
+  var m1=planYm(0),m2=planYm(1),tag=p.ym===m1?'<span class="plan-tag now">이번 달</span>':p.ym===m2?'<span class="plan-tag next">다음 달</span>':'';
+  var rows=[['담당자',p.owner],['개요',p.overview],['내용',p.content],['준비물',p.prep]].filter(function(x){return has(x[1])});
+  return '<article class="plan-card"><div class="plan-top"><span class="plan-mon">'+esc(String(p.ym||'').replace('-','.'))+'</span>'+tag+(p.cat?'<span class="plan-tag cat">'+esc(p.cat)+'</span>':'')+
+    (admin?'<button type="button" class="lnk p-edit" data-pedit="'+esc(p.id)+'">수정</button>':'')+'</div>'+
+    '<h3 class="plan-title">'+esc(p.title||'(제목 없음)')+'</h3>'+
+    (rows.length?'<dl class="info">'+rows.map(function(x){return '<dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd>'}).join('')+'</dl>':'')+'</article>';
+}
+function renderPlan(){
+  var admin=isAdminP(),el=$('#planList');
+  $('#planBar').hidden=!admin;
+  if(PLAN==null){el.innerHTML='<p class="plan-empty">불러오는 중…</p>';return}
+  if(PLAN_ERR==='sql'){el.innerHTML='<p class="plan-empty">'+(admin?'Supabase에 일정 SQL을 먼저 적용해 주세요.':'아직 일정을 볼 수 없어요.')+'</p>';$('#planBar').hidden=true;return}
+  if(PLAN_ERR==='net'){el.innerHTML='<p class="plan-empty">일정을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>';return}
+  var list=PLAN.slice().sort(function(a,b){return String(a.ym).localeCompare(String(b.ym))});
+  if(!admin){var m1=planYm(0),m2=planYm(1);list=list.filter(function(p){return p.ym===m1||p.ym===m2})}
+  $('#planCount').textContent=admin?'전체 '+list.length+'개 · 회원에게는 이번 달·다음 달만 보여요':'';
+  $('#planDefault').hidden=!(admin&&!PLAN.length);
+  el.innerHTML=list.length?list.map(function(p){return planCard(p,admin)}).join(''):'<p class="plan-empty">'+(admin?'아직 일정이 없어요. ‘일정 추가’나 ‘기본 일정 불러오기’로 시작해 보세요.':'이번 달과 다음 달 일정이 아직 없어요.')+'</p>';
+}
+function savePlanItems(items){var a=OBTF_AUTH.get();return DB.rpc('obtf_save_plan',{p_token:a.token,p_items:items})}
+$('#planDefault').addEventListener('click',function(){
+  var b=this;b.disabled=true;
+  var items=PLAN_DEFAULT.map(function(x,i){return {id:'pl_'+x[0]+'_'+i,ym:x[0],cat:x[1],title:x[2],overview:x[3],content:x[4],prep:x[5],owner:''}});
+  savePlanItems(items).then(function(){b.disabled=false;toast('기본 일정 13개를 불러왔어요');loadPlan()},function(e){b.disabled=false;toast(String(e&&e.message||'저장하지 못했어요'))});
+});
+function openPlan(id){
+  var p=id?(PLAN||[]).filter(function(x){return x.id===id})[0]:null;planEditId=p?p.id:null;
+  $('#planTitle').innerHTML=p?'Edit <em>Plan</em>':'New <em>Plan</em>';
+  $('#p_ym').value=p?p.ym:planYm(1);$('#p_cat').value=p&&p.cat||'';$('#p_title').value=p&&p.title||'';$('#p_owner').value=p&&p.owner||'';
+  $('#p_over').value=p&&p.overview||'';$('#p_body').value=p&&p.content||'';$('#p_prep').value=p&&p.prep||'';$('#p_del').hidden=!p;
+  loadMembers().then(function(){$('#p_ownerList').innerHTML=MEMBERS.map(function(m){return '<option value="'+esc(m.name)+'">'}).join('')});
+  openModal($('#planModal'));
+}
+function closePlan(){closeModal($('#planModal'));planEditId=null}
+$$('[data-pclose]').forEach(function(b){b.addEventListener('click',closePlan)});
+$('#planAdd').addEventListener('click',function(){openPlan(null)});
+$('#planList').addEventListener('click',function(e){var b=e.target.closest('[data-pedit]');if(b)openPlan(b.getAttribute('data-pedit'))});
+$('#p_save').addEventListener('click',function(){
+  var ymv=$('#p_ym').value,t=$('#p_title').value.trim();
+  if(!/^\d{4}-\d{2}$/.test(ymv)){toast('월을 골라 주세요');$('#p_ym').focus();return}
+  if(!t){toast('제목을 입력해 주세요');$('#p_title').focus();return}
+  var it={id:planEditId||'pl_'+Date.now().toString(36),ym:ymv,cat:$('#p_cat').value,title:t,owner:$('#p_owner').value.trim(),overview:$('#p_over').value.trim(),content:$('#p_body').value.trim(),prep:$('#p_prep').value.trim()};
+  var b=this;b.disabled=true;
+  savePlanItems([it]).then(function(){b.disabled=false;closePlan();toast('일정을 저장했어요');loadPlan()},function(e){b.disabled=false;toast(String(e&&e.message||'저장하지 못했어요'))});
+});
+$('#p_del').addEventListener('click',function(){
+  var id=planEditId;if(!id)return;var p=(PLAN||[]).filter(function(x){return x.id===id})[0];closePlan();
+  confirmDialog('일정을 지울까요?','‘'+(p&&p.title||'')+'’ 일정을 지워요. 되돌릴 수 없어요.',function(){
+    savePlanItems([{id:id,_delete:true}]).then(function(){toast('일정을 지웠어요');loadPlan()},function(e){toast(String(e&&e.message||'지우지 못했어요'))});
+  },'지우기');
+});
+
+setRT(isMember()?'plan':'report');loadPlan();
 loadRemote().then(function(){var m=/^#r-(.+)$/.exec(location.hash),act=(/[?&]act=(print|mail|rcsave)/.exec(location.search)||[])[1];
   if(m&&byId(decodeURIComponent(m[1]))){var rid=decodeURIComponent(m[1]);openView(rid);
     if(act)loadCosts().then(function(){if(act==='print')printReport(rid);else if(act==='mail')mailReport(rid);else saveReceiptsAll(rid)});}
