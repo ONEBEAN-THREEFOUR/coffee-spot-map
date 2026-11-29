@@ -367,7 +367,7 @@ button{cursor:pointer}
   .cards{display:flex;position:absolute;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:6;gap:10px;padding:0 20px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .cards::-webkit-scrollbar{display:none}
   .card{flex:none;width:calc(100vw - 100px);max-width:300px;scroll-snap-align:center;display:grid;grid-template-columns:80px minmax(0,1fr);background:var(--paper);border:1px solid var(--ink);text-align:left;padding:0}
-  .card .cimg{height:96px;background:var(--ph);overflow:hidden}
+  .card .cimg{height:auto;min-height:108px;background:var(--ph);overflow:hidden}
   .card .cimg img{width:100%;height:100%;object-fit:cover}
   .card .cimg .ph{font-size:30px}
   .card .cb{padding:9px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -375,7 +375,8 @@ button{cursor:pointer}
   .card.cur .no{color:var(--cherry)}
   .card .nm{font-size:16px;font-weight:600;letter-spacing:-.01em;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .card .mt{font-size:12.5px;color:var(--grey);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .card .ft{margin-top:auto;display:flex;align-items:center;gap:8px;min-width:0}
+  .card .ft{margin-top:auto;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;padding-top:4px}
+  .card .ft .fl{max-width:100%}
   .card .ft .fl{font-family:var(--serif);font-style:italic;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-2)}
 
   /* detail becomes a full-screen sheet */
@@ -855,9 +856,9 @@ function ratingHtml(v,sz){
   return '<span class="rating" style="--sz:'+(sz||12)+'px;--fs:'+Math.round((sz||12)*1.1)+'px" aria-label="종합 만족도 '+fmtScore(v)+'점"><span class="rs"><span class="off">'+st+'</span><span class="on" style="width:'+(clamp(v,0,5)/5*100)+'%">'+st+'</span></span><b>'+fmtScore(v)+'</b></span>';
 }
 function cardStars(v){
-  if(v!=null&&isFinite(v))return ratingHtml(v,13);
+  if(v!=null&&isFinite(v))return ratingHtml(v,15);
   var st='';for(var i=0;i<5;i++)st+=IC.star;
-  return '<span class="rating" style="--sz:13px;--fs:14px" aria-label="평가 없음"><span class="rs"><span class="off">'+st+'</span></span></span>';
+  return '<span class="rating" style="--sz:15px;--fs:15px" aria-label="평가 없음"><span class="rs"><span class="off">'+st+'</span></span></span>';
 }
 function ph(c){return '<div class="ph">'+esc(initial(c.name))+'</div>'}
 

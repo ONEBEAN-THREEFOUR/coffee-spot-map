@@ -886,6 +886,13 @@ function spots(){if(CAFES)return CAFES;var s=lsGet(SPOT_KEY);return s&&Array.isA
 function loadCafes(){return DB.get('cafes?select=id,data,created_at&order=created_at.asc').then(function(rows){CAFES=rows.map(function(r){var d=r.data||{};return {id:r.id,name:String(d.name||'').trim(),visit_date:d.visit_date||'',menus:(Array.isArray(d.menus)?d.menus:[]).filter(function(m){return m&&has(m.name)}).map(function(m){return {name:String(m.name).trim(),price:has(m.price)&&isFinite(+m.price)?+m.price:null}})}}).filter(function(c){return has(c.name)})}).catch(function(){})}
 function spotByName(n){return spots().filter(function(c){return c.name===n})[0]}
 function placeMenus(){var c=spotByName(curPlace());return c&&Array.isArray(c.menus)?c.menus:[]}
+/* 내역으로 고를 메뉴: 고른 카페의 메뉴, 없으면 모든 카페의 메뉴 */
+var MENU_FLAT=[];
+function menuGroups(){
+  var c=spotByName(curPlace());
+  if(c&&c.menus&&c.menus.length)return [{cafe:c.name,menus:c.menus}];
+  return spots().filter(function(x){return x.menus&&x.menus.length}).map(function(x){return {cafe:x.name,menus:x.menus}});
+}
 
 /* ---------- list ---------- */
 function sorted(){return store.reports.slice().sort(function(a,b){return (b.date||b.created_at.slice(0,10)).localeCompare(a.date||a.created_at.slice(0,10))||b.created_at.localeCompare(a.created_at)})}
@@ -1187,11 +1194,13 @@ function payerOptions(sel){
   return opts;
 }
 function memoCell(c){
-  var menus=placeMenus(),inp=function(cls){return '<input class="in'+cls+'" data-k="memo" maxlength="40" placeholder="내역 (예: 핸드드립)" value="'+esc(c.memo||'')+'" aria-label="내역">'};
-  if(!menus.length)return inp(' cm');
-  var isMenu=menus.some(function(m){return m.name===c.memo}),custom=c._custom||(has(c.memo)&&!isMenu);
-  return '<span class="cm cmw"><select data-k="menu" aria-label="메뉴"><option value="">메뉴 선택</option>'+
-    menus.map(function(m){return '<option value="'+esc(m.name)+'"'+(!custom&&m.name===c.memo?' selected':'')+'>'+esc(m.name)+(m.price!=null?' ('+m.price.toLocaleString('ko-KR')+'원)':'')+'</option>'}).join('')+
+  var inp=function(cls){return '<input class="in'+cls+'" data-k="memo" maxlength="40" placeholder="내역 (예: 핸드드립)" value="'+esc(c.memo||'')+'" aria-label="내역">'};
+  var groups=menuGroups();MENU_FLAT=[];groups.forEach(function(g){g.menus.forEach(function(m){MENU_FLAT.push(m)})});
+  if(!MENU_FLAT.length)return inp(' cm');
+  var isMenu=MENU_FLAT.some(function(m){return m.name===c.memo}),custom=c._custom||(has(c.memo)&&!isMenu),sel=false,k=0;
+  function opt(m){var v=k++,on=!custom&&!sel&&m.name===c.memo;if(on)sel=true;return '<option value="m'+v+'"'+(on?' selected':'')+'>'+esc(m.name)+(m.price!=null?' ('+m.price.toLocaleString('ko-KR')+'원)':'')+'</option>'}
+  var body=groups.length===1?groups[0].menus.map(opt).join(''):groups.map(function(g){return '<optgroup label="'+esc(g.cafe)+'">'+g.menus.map(opt).join('')+'</optgroup>'}).join('');
+  return '<span class="cm cmw"><select data-k="menu" aria-label="메뉴 선택"><option value="">메뉴 선택</option>'+body+
     '<option value="'+CUSTOM+'"'+(custom?' selected':'')+'>직접 입력…</option></select>'+(custom?inp(''):'')+'</span>';
 }
 function renderCosts(){
@@ -1211,7 +1220,7 @@ function costInput(e){
   var row=e.target.closest('[data-i]');if(!row||!draft)return;var c=draft.costs[+row.getAttribute('data-i')],k=e.target.getAttribute('data-k');if(!k)return;
   if(k==='menu'){if(e.type!=='change')return;var i=+row.getAttribute('data-i');
     if(e.target.value===CUSTOM){c._custom=true;c.memo='';renderCosts();var mi=$('#costLines [data-i="'+i+'"] [data-k="memo"]');if(mi)mi.focus();return}
-    c._custom=false;c.memo=e.target.value;var mm=placeMenus().filter(function(x){return x.name===c.memo})[0];
+    var mm=MENU_FLAT[+String(e.target.value).slice(1)];c._custom=false;c.memo=mm?mm.name:'';
     if(mm&&mm.price!=null&&(c.amount===''||c.amount==null||!c.amount))c.amount=mm.price;renderCosts();return}
   if(k==='amount')c.amount=e.target.value===''?'':+e.target.value;else if(k==='member'){c.member=e.target.value;var m=MEMBERS.filter(function(x){return x.id===c.member})[0];c.name=c.member===TEAM?'팀 공동':(m?m.name:c.name)}else c.memo=e.target.value;
   updateCostTotal();
