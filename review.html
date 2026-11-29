@@ -588,9 +588,12 @@ html,body{height:auto}
 .ftabs button[aria-pressed="true"]{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
 .ftabs button small{font-family:var(--en);font-size:13px;margin-left:4px;font-weight:400}
 .seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--ink)}
-.seg button{height:48px;border:0;background:none;font-family:var(--ko);font-size:15px}
-.seg button+button{border-left:1px solid var(--ink)}
-.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.seg label{position:relative;display:flex;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.seg label+label{border-left:1px solid var(--ink)}
+.seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.seg span{flex:1;height:48px;display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--ink);background:var(--paper)}
+.seg input:checked+span{background:var(--ink);color:var(--paper);font-weight:500}
+.seg input:focus-visible+span{outline:2px solid var(--cherry);outline-offset:-4px}
 .vscore{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:20px;padding:16px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
 .vscore .big{font-family:var(--en);font-size:34px;font-weight:500;line-height:1}
 .vscore small{font-size:13.5px;color:var(--grey)}
@@ -759,9 +762,9 @@ html,body{height:auto}
   <div class="m-body" id="editBody">
     <div class="block">
       <h3>무엇을 샀나요</h3>
-      <div class="seg" id="f_cat" role="group" aria-label="종류">
-        <button type="button" data-cat="bean" aria-pressed="true">원두</button>
-        <button type="button" data-cat="gear" aria-pressed="false">장비</button>
+      <div class="seg" id="f_cat" role="radiogroup" aria-label="종류">
+        <label><input type="radio" name="f_cat" value="bean" checked><span>원두</span></label>
+        <label><input type="radio" name="f_cat" value="gear"><span>장비</span></label>
       </div>
       <div id="beanFields">
         <div class="row"><div class="field"><label for="s_origin"><span>산지</span></label><select id="s_origin" class="combo" data-target="f_origin"></select><input class="in" id="f_origin" maxlength="40" placeholder="산지 직접 입력" autocomplete="off" hidden aria-label="산지 직접 입력"></div><div class="field"><label for="s_region"><span>세부 산지</span></label><select id="s_region" class="combo" data-target="f_region"></select><input class="in" id="f_region" maxlength="40" placeholder="세부 산지 직접 입력" autocomplete="off" hidden aria-label="세부 산지 직접 입력"></div></div>
@@ -1145,14 +1148,14 @@ function addFlavor(){var v=$('#flavorCustom').value.trim();if(!v||!draft)return;
 $('#flavorAdd').addEventListener('click',addFlavor);$('#flavorCustom').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();addFlavor()}});
 function setCat(cat){
   draft.category=cat;
-  $$('#f_cat [data-cat]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-cat')===cat)});
+  $$('#f_cat input').forEach(function(r){r.checked=r.value===cat});
   var gear=cat==='gear';
   $('#gearFields').hidden=!gear;$('#beanFields').hidden=gear;$('#roasteryField').hidden=gear;
   $('#l_size').textContent=gear?'모델':'용량';
   $('#f_title').placeholder=gear?'예: 웨이브 185 드리퍼':'예: 에티오피아 예가체프 G1';
   $('#f_size').placeholder=gear?'예: 185, 1~4인용':'예: 200g';
 }
-$('#f_cat').addEventListener('click',function(e){var b=e.target.closest('[data-cat]');if(b&&draft)setCat(b.getAttribute('data-cat'))});
+$$('#f_cat input').forEach(function(r){r.addEventListener('change',function(){if(this.checked&&draft)setCat(this.value)})});
 function fillActs(val){
   $('#f_act').innerHTML='<option value="">연결하지 않음</option>'+ACTS.map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===val?' selected':'')+'>'+esc(a.title)+(a.date?' ('+fmtDate(a.date)+')':'')+'</option>'}).join('');
 }
