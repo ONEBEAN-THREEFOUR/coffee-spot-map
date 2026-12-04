@@ -488,6 +488,52 @@ select.combo.ta-on{display:none!important}
   .mnav a>.ic{--ic:24px;--ic-c:#A8794F;--ic-w:1.5;margin-right:14px}
 }
 @media print{.ic{display:none}}
+/* ---------- 평가표 (공통) ---------- */
+.ev-sec{border:1px solid var(--rule);padding:14px 16px 16px;background:var(--paper)}
+.ev-sec+.ev-sec{margin-top:12px}
+.ev-hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.ev-hd h4{margin:0;font-size:15px;font-weight:700;letter-spacing:-.01em}
+.ev-hd h4 small{display:block;font-size:13px;font-weight:500;color:var(--grey);margin-top:2px}
+.ev-avg{font-family:var(--en);font-size:13px;color:var(--grey);white-space:nowrap}
+.ev-avg b{font-size:22px;font-weight:500;color:var(--ink)}
+.ev-rows{margin-top:6px}
+.ev-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:9px 0;border-bottom:1px solid var(--rule-2,#EAE6DE)}
+.ev-lb b{display:block;font-size:14.5px;font-weight:600}
+.ev-lb small{display:block;font-size:12px;color:var(--grey);line-height:1.45}
+.ev-n{display:flex;gap:4px}
+.ev-n button{width:38px;height:38px;border:1px solid var(--rule);background:var(--paper);font-family:var(--en);font-size:14px;color:var(--grey);padding:0;transition:background .15s,color .15s,border-color .15s}
+.ev-n button:hover{border-color:var(--ink)}
+.ev-n button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.ev-scale{display:flex;justify-content:flex-end;gap:14px;padding-top:6px;font-size:11.5px;color:var(--grey)}
+.ev-note{margin-top:10px}
+.ev-note .in{height:44px}
+.ev-x{border:0;background:none;padding:0;min-height:32px;font-size:12.5px;color:var(--grey);text-decoration:underline;text-underline-offset:3px}
+.ev-bars{display:grid;gap:7px;margin-top:10px;font-size:13px}
+.ev-bars>div{display:grid;grid-template-columns:92px 1fr 30px;gap:12px;align-items:center}
+.ev-bars i{height:3px;background:var(--rule);position:relative;display:block}
+.ev-bars i b{position:absolute;inset:0 auto 0 0;background:var(--cherry)}
+.ev-bars span:last-child{font-family:var(--en);text-align:right}
+.ev-show{display:grid;gap:8px;margin:8px 0 0;grid-column:1/-1}
+.ev-show>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;align-items:baseline}
+.ev-show dt{font-size:12px;font-weight:600;color:var(--grey);white-space:nowrap}
+.ev-show dd{margin:0;font-size:14px;line-height:1.6;min-width:0}
+.ev-show dd b{font-family:var(--en);font-weight:500}
+.ev-show dd small{display:block;font-size:12.5px;color:var(--grey)}
+.ev-show dd q{display:block;quotes:none;margin-top:2px}
+.ev-src{display:block;margin-top:4px;font-size:12.5px;color:var(--grey);line-height:1.6}
+.ev-src a{color:inherit;text-underline-offset:3px}
+@media (max-width:420px){.ev-row{grid-template-columns:1fr}.ev-n{gap:6px}.ev-n button{flex:1;width:auto;height:40px}}
+@media print{.ev-n,.ev-scale{display:none}}
+
+/* 헤더: 글씨와 아이콘 사이를 좁게 */
+.hdr{gap:16px}
+.logo{font-size:16px;letter-spacing:.02em}
+.nav{gap:18px!important;font-size:13px}
+.nav a{gap:5px!important}
+.nav a>.ic{--ic:16px!important}
+.hdr-r{gap:6px}
+@media (max-width:1180px){.nav{gap:14px!important}}
+@media (max-width:860px){.hdr{padding:0 16px}.logo{font-size:14.5px;letter-spacing:.01em}.auth-btn{min-height:32px;padding:0 10px;font-size:12.5px}.burger{width:38px}.mnav a{font-size:23px;padding:12px 0}.mnav a>.ic{--ic:20px!important;margin-right:10px!important}}
 </style>
 </head>
 <body class="view-map">
@@ -495,11 +541,11 @@ select.combo.ta-on{display:none!important}
 
 <header class="hdr">
   <a class="logo" href="index.html" aria-label="ONE BEAN, THREE FOUR 홈">ONE BEAN, THREE FOUR</a>
-  <nav class="nav" aria-label="주 메뉴"><a href="index.html">Home</a><a href="world.html">World Bean Map</a><a href="map.html" aria-current="page">Coffee Spot Map</a><a href="report.html">Activity Report</a><a href="review.html">Review</a><a href="members.html">Members</a></nav>
+  <nav class="nav" aria-label="주 메뉴"><a href="index.html">Home</a><a href="map.html" aria-current="page">Coffee Spot Map</a><a href="world.html">World Bean Map</a><a href="review.html">Review</a><a href="report.html">Activity Report</a><a href="members.html">Members</a></nav>
   <div class="hdr-r"><button class="auth-btn" type="button" id="authBtn" data-auth>로그인</button>
   <button class="burger" type="button" id="burger" aria-label="메뉴 열기" aria-expanded="false"><i></i></button></div>
 </header>
-<nav class="mnav" aria-label="모바일 메뉴"><a href="index.html">Home <small>HOME</small></a><a href="world.html">World Bean Map <small>WORLD</small></a><a href="map.html" aria-current="page">Coffee Spot Map <small>NOW</small></a><a href="report.html">Activity Report <small>REPORT</small></a><a href="review.html">Bean &amp; Gear Review <small>REVIEW</small></a><a href="members.html">Members <small>회원 전용</small></a><button class="btn" type="button" data-auth="apply" style="width:100%;margin-top:18px">가입 신청</button></nav>
+<nav class="mnav" aria-label="모바일 메뉴"><a href="index.html">Home <small>HOME</small></a><a href="map.html" aria-current="page">Coffee Spot Map <small>NOW</small></a><a href="world.html">World Bean Map <small>WORLD</small></a><a href="review.html">Bean &amp; Gear Review <small>REVIEW</small></a><a href="report.html">Activity Report <small>REPORT</small></a><a href="members.html">Members <small>회원 전용</small></a><button class="btn" type="button" data-auth="apply" style="width:100%;margin-top:18px">가입 신청</button></nav>
 <div class="backdrop" id="authBackdrop"></div>
 <div class="modal confirm auth-modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
   <div class="m-head">
@@ -1005,7 +1051,39 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 document.addEventListener('obtf-auth',function(){renderAll();refreshDetail()});
 function cafeById(id){return store.cafes.filter(function(c){return c.id===id})[0]}
 /* ===== 회원 코멘트·별점: 보고서 저장소에 카페별 묶음(kind:'cafe_thread', id 'ct_'+카페id)을 두고 코멘트를 연결 ===== */
-var CMTS={},THREADS={},cmScore=null;
+/* ===== 평가표 ===== */
+/* ===== 원두쓰리포 평가 기준 (모든 페이지 공통) =====
+   항목마다 1~5점 (1 매우 낮음 ~ 5 매우 높음). 항목 점수의 평균이 그 평가의 점수(5점 만점)예요.
+   활동 보고서에서 한 번에 남긴 평가가 맛지도 카페, 원두·장비 리뷰, 세계 원두 지도에 함께 연결돼요. */
+var EVAL={
+  act:{t:'활동 평가',items:[['overall','전반적인 활동 만족도','이번 활동의 전반적인 만족도']],note:'가장 좋았던 점 또는 다음에 해보고 싶은 활동'},
+  cafe:{t:'카페 평가',items:[['taste','커피 맛','커피의 전체적인 맛과 완성도'],['menu','메뉴 다양성','원두 및 커피 메뉴의 선택 폭'],['price','가격 만족도','커피 품질 대비 가격의 만족도'],['revisit','재방문 의사','다음에도 방문하고 싶은 정도']],note:'다시 방문하고 싶은 이유'},
+  bean:{t:'원두 평가',items:[['aroma','향','원두 및 커피에서 느껴지는 향의 매력'],['acidity','산미','산미의 강도와 조화'],['body','바디감','입안에서 느껴지는 무게감과 질감'],['flavor','풍미 및 여운','전체적인 맛의 조화와 마신 후 남는 여운']],note:'가장 인상 깊었던 맛과 향'},
+  gear:{t:'장비 평가',items:[['ease','사용 편의성','조작 및 사용의 간편함'],['stable','추출 안정성','일정한 품질의 커피를 추출하는 정도'],['result','결과물 만족도','장비를 사용해 만든 커피의 맛'],['care','관리 편의성','세척 및 유지관리의 편리함']],note:'사용하면서 느낀 장점 또는 아쉬운 점'}
+};
+function evScores(kind,s){var o={};s=s||{};EVAL[kind].items.forEach(function(k){var v=Math.round(+s[k[0]]);if(v>=1&&v<=5)o[k[0]]=v});return o}
+function evAvg(kind,s){var a=EVAL[kind].items.map(function(k){return s&&s[k[0]]}).filter(Boolean);return a.length?Math.round(a.reduce(function(x,y){return x+y},0)/a.length*10)/10:null}
+function evFx(v){return v==null?'–':(Math.round(v*10)/10).toFixed(1)}
+function evEsc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+/* 입력: 항목마다 1~5 숫자 버튼. sec는 이 평가표를 가리키는 이름 */
+function evRows(kind,sec,s){
+  return '<div class="ev-rows">'+EVAL[kind].items.map(function(k){var v=s&&s[k[0]]||0,b='';
+    for(var i=1;i<=5;i++)b+='<button type="button" data-evs="'+evEsc(sec)+'" data-evk="'+k[0]+'" data-evn="'+i+'" aria-pressed="'+(i===v)+'" aria-label="'+k[1]+' '+i+'점">'+i+'</button>';
+    return '<div class="ev-row"><div class="ev-lb"><b>'+k[1]+'</b><small>'+k[2]+'</small></div><div class="ev-n" role="group" aria-label="'+k[1]+'">'+b+'</div></div>'}).join('')+
+    '<div class="ev-scale" aria-hidden="true"><span>1 매우 낮음</span><span>5 매우 높음</span></div></div>';
+}
+/* 같은 숫자를 다시 누르면 취소 */
+function evToggle(s,btn){var k=btn.getAttribute('data-evk'),n=+btn.getAttribute('data-evn');if(s[k]===n)delete s[k];else s[k]=n}
+/* 항목별 점수 한 줄 (예: 향 4 · 산미 3) */
+function evLine(kind,s){return EVAL[kind].items.filter(function(k){return s&&s[k[0]]}).map(function(k){return k[1]+' '+s[k[0]]}).join(' · ')}
+/* 여러 평가의 항목별 평균 막대 */
+function evBars(kind,list){
+  var rows=EVAL[kind].items.map(function(k){var a=list.map(function(s){return s&&s[k[0]]}).filter(Boolean);return a.length?{k:k,v:a.reduce(function(x,y){return x+y},0)/a.length}:null}).filter(Boolean);
+  if(!rows.length)return '';
+  return '<div class="ev-bars">'+rows.map(function(x){return '<div><span>'+x.k[1]+'</span><i><b style="width:'+(x.v/5*100)+'%"></b></i><span>'+evFx(x.v)+'</span></div>'}).join('')+'</div>';
+}
+
+var CMTS={},THREADS={},cmS={},cmNote='';
 function half(v){v=+v;return v!==''&&isFinite(v)&&v>=0&&v<=5?Math.round(v*2)/2:null}
 /* 활동 보고서 소감의 총점(항목 평균, 5점 만점)도 그 보고서 장소 카페의 점수에 더해요 */
 var REP_SC_KEYS=['taste','aroma','mood','reco'];
@@ -1020,12 +1098,17 @@ function loadComments(){
     res[0].forEach(function(r){var d=r.data||{};if(String(r.id).indexOf('ct_')===0){THREADS[r.id.slice(3)]=1;return}
       if(d.kind)return;
       var cf=has(d.spot_id)&&cafeById(d.spot_id)||(has(d.place)?store.cafes.filter(function(c){return c.name===String(d.place).trim()})[0]:null);
-      if(cf)REPS[r.id]={cafe:cf.id,title:String(d.title||'활동 보고서')}});
+      REPS[r.id]={cafe:cf?cf.id:'',title:String(d.title||'활동 보고서')};if(!cf)REPS[r.id].cafe=null});
     CMTS={};res[1].forEach(function(r){var d=r.data||{},rid=String(r.report_id),cid,src=null,sc;
-      if(rid.indexOf('ct_')===0){cid=rid.slice(3);sc=half(d.score)}
-      else if(REPS[rid]){cid=REPS[rid].cafe;src={rid:rid,title:REPS[rid].title,bean:String(d.bean||''),menu:String(d.menu||'')};sc=repScore(d)}
+      var scs=null,text=String(d.text||'');
+      if(rid.indexOf('ct_')===0){cid=rid.slice(3);if(d.v===2){scs=evScores('cafe',d.scores);sc=evAvg('cafe',scs)}else sc=half(d.score)}
+      else if((REPS[rid]&&REPS[rid].cafe)||(d.v===2&&d.cafe&&cafeById(d.cafe.id))){
+        /* 활동 보고서에서 남긴 카페 평가 */
+        if(d.v===2){if(!d.cafe)return;cid=cafeById(d.cafe.id)?d.cafe.id:(REPS[rid]&&REPS[rid].cafe);if(!cid)return;scs=evScores('cafe',d.cafe.scores);sc=evAvg('cafe',scs);text=String(d.cafe.note||'')}
+        else{cid=REPS[rid]&&REPS[rid].cafe;if(!cid)return;sc=repScore(d)}
+        src={rid:rid,title:REPS[rid]?REPS[rid].title:'활동 보고서',bean:d.v===2?(d.beans||[]).map(function(b){return b&&b.label}).filter(has).join(', '):String(d.bean||''),menu:d.v===2?String(d.cafe.menu||''):String(d.menu||'')}}
       else return;
-      (CMTS[cid]=CMTS[cid]||[]).push({id:r.id,author_id:d.author_id||'',name:String(d.author_name||d.name||'').trim()||'익명',score:sc,text:String(d.text||''),src:src,created_at:d.created_at||r.created_at})});
+      (CMTS[cid]=CMTS[cid]||[]).push({id:r.id,author_id:d.author_id||'',name:String(d.author_name||d.name||'').trim()||'익명',score:sc,scores:scs,text:text,src:src,created_at:d.created_at||r.created_at})});
     Object.keys(CMTS).forEach(function(k){CMTS[k].sort(function(a,b){return String(a.created_at).localeCompare(String(b.created_at))})});
     renderAll();if(state.selectedId)refreshDetail();
   }).catch(function(){});
@@ -1034,20 +1117,16 @@ function cmList(c){return CMTS[c.id]||[]}
 /* 별점 = 회원 코멘트 별점 평균 (코멘트가 없으면 예전에 등록한 점수) */
 function cafeScore(c){var a=cmList(c).map(function(x){return x.score}).filter(function(x){return x!=null});return a.length?Math.round(a.reduce(function(x,y){return x+y},0)/a.length*10)/10:c.taste.overall}
 function scoreCount(c){return cmList(c).filter(function(x){return x.score!=null}).length}
-function sinHtml(){
-  var b='';for(var i=1;i<=5;i++){var f=cmScore==null?0:Math.max(0,Math.min(1,cmScore-(i-1)));
-    b+='<button type="button" data-sin="'+i+'" aria-label="'+i+'점">'+IC.star+'<span class="on" style="width:'+(f*30)+'px">'+IC.star+'</span></button>'}
-  return b+'<b>'+(cmScore==null?'—':fmtScore(cmScore))+'</b>'+(cmScore!=null?'<button type="button" class="clr" data-sclr>지우기</button>':'');
-}
+function cmFormHtml(){return '<div class="ev-sec" style="border:0;padding:0"><div class="ev-hd"><h4>카페 평가</h4><span class="ev-avg" data-evavg="cafe">'+(evAvg('cafe',cmS)==null?'점수를 눌러 주세요':'평균 <b>'+evFx(evAvg('cafe',cmS))+'</b> / 5')+'</span></div>'+evRows('cafe','cafe',cmS)+'</div>'}
 function commentsHtml(c){
   var list=cmList(c),au=OBTF_AUTH.get();
-  return '<section class="sec" id="cmSec"><h3>회원 코멘트 '+list.length+'</h3>'+
-    (list.length?'<ul class="cm-list">'+list.map(function(x){return '<li><span><span class="cm-name">'+esc(x.name)+'</span>'+(x.created_at?'<span class="cm-date">'+fmtDate(String(x.created_at).slice(0,10))+'</span>':'')+''+(x.score!=null?'<span class="cm-score">'+ratingHtml(x.score,12)+'</span>':'')+(x.src?'<span class="cm-src">활동 보고서 소감 · <a href="report.html#r-'+encodeURIComponent(x.src.rid)+'">'+esc(x.src.title)+'</a>'+([x.src.bean?'원두 '+x.src.bean:'',x.src.menu?'메뉴 '+x.src.menu:''].filter(has).length?'<br>'+esc([x.src.bean?'원두 '+x.src.bean:'',x.src.menu?'메뉴 '+x.src.menu:''].filter(has).join(' · ')):'')+'</span>':'')+'</span>'+(!x.src&&canEdit(x)?'<button type="button" class="cm-del" data-cdel="'+x.id+'">지우기</button>':'<span></span>')+(has(x.text)?'<p class="cm-text">'+esc(x.text)+'</p>':'')+'</li>'}).join('')+'</ul>':'<p class="cm-empty">아직 코멘트가 없어요. 별점과 한마디를 남겨 주세요.</p>')+
+  return '<section class="sec" id="cmSec"><h3>회원 평가 '+list.length+'</h3>'+
+    (list.length?'<ul class="cm-list">'+list.map(function(x){return '<li><span><span class="cm-name">'+esc(x.name)+'</span>'+(x.created_at?'<span class="cm-date">'+fmtDate(String(x.created_at).slice(0,10))+'</span>':'')+''+(x.score!=null?'<span class="cm-score">'+ratingHtml(x.score,12)+'</span>':'')+(x.scores&&evLine('cafe',x.scores)?'<span class="cm-src">'+esc(evLine('cafe',x.scores))+'</span>':'')+(x.src?'<span class="cm-src">활동 보고서 평가 · <a href="report.html#r-'+encodeURIComponent(x.src.rid)+'">'+esc(x.src.title)+'</a>'+([x.src.bean?'원두 '+x.src.bean:'',x.src.menu?'메뉴 '+x.src.menu:''].filter(has).length?'<br>'+esc([x.src.bean?'원두 '+x.src.bean:'',x.src.menu?'메뉴 '+x.src.menu:''].filter(has).join(' · ')):'')+'</span>':'')+'</span>'+(!x.src&&canEdit(x)?'<button type="button" class="cm-del" data-cdel="'+x.id+'">지우기</button>':'<span></span>')+(has(x.text)?'<p class="cm-text">'+esc(x.text)+'</p>':'')+'</li>'}).join('')+'</ul>':'<p class="cm-empty">아직 평가가 없어요. 항목별 점수와 한 줄 의견을 남겨 주세요.</p>')+
     (au?'<div class="cm-form"><p style="margin:0;font-size:14px;font-weight:600">'+esc(au.name)+'</p>'+
-      '<div class="sin" id="sin" role="group" aria-label="별점, 같은 별을 한 번 더 누르면 반 개">'+sinHtml()+'</div>'+
-      '<textarea class="ta" id="cmText" maxlength="300" placeholder="맛, 공간, 재방문 의사" aria-label="코멘트" style="min-height:90px"></textarea>'+
-      '<div class="r"><button type="button" class="btn sm pri" id="cmAdd">코멘트 남기기</button></div></div>'
-      :'<div class="cm-form"><button type="button" class="btn sm pri" data-auth-in>로그인하고 코멘트 남기기</button></div>')+
+      cmFormHtml()+
+      '<label class="field" style="margin:0"><span>한 줄 의견 <small>('+EVAL.cafe.note+')</small></span><input class="in" id="cmText" maxlength="120" value="'+esc(cmNote)+'"></label>'+
+      '<div class="r"><button type="button" class="btn sm pri" id="cmAdd">평가 남기기</button></div></div>'
+      :'<div class="cm-form"><button type="button" class="btn sm pri" data-auth-in>로그인하고 평가 남기기</button></div>')+
   '</section>';
 }
 function refreshDetail(){if(!state.detailOpen||!state.selectedId)return;if(isMobile())renderDetail($('#sheet'));else renderList()}
@@ -1055,14 +1134,15 @@ function addComment(){
   var c=cafeById(state.selectedId);if(!c)return;
   var au=OBTF_AUTH.get();if(!au){OBTF_AUTH.open('login');return}
   var text=$('#cmText').value.trim();
-  if(!text&&cmScore==null){toast('별점이나 코멘트를 남겨 주세요');return}
+  var scs=evScores('cafe',cmS),avg=evAvg('cafe',scs);
+  if(!text&&avg==null){toast('점수나 한 줄 의견을 남겨 주세요');return}
   if(!ONLINE||c.is_sample){toast('서버에 저장된 카페에만 코멘트를 남길 수 있어요');return}
-  var tid='ct_'+c.id,d={id:uid('c_'),author_id:au.id,author_name:au.name,name:au.name,score:cmScore,text:text,created_at:new Date().toISOString()};
+  var tid='ct_'+c.id,d={id:uid('c_'),author_id:au.id,author_name:au.name,name:au.name,v:2,scores:scs,score:avg,text:text,created_at:new Date().toISOString()};
   $('#cmAdd').disabled=true;
   (THREADS[c.id]?Promise.resolve():DB.rpc('save_item',{p_tbl:'reports',p_id:tid,p_data:{kind:'cafe_thread',cafe_id:c.id,cafe_name:c.name,created_at:d.created_at},p_token:au.token}).then(function(){THREADS[c.id]=1}))
   .then(function(){return DB.rpc('save_item',{p_tbl:'comments',p_id:d.id,p_data:d,p_token:au.token,p_report_id:tid})})
-  .then(function(){(CMTS[c.id]=CMTS[c.id]||[]).push({id:d.id,author_id:au.id,name:au.name,score:half(d.score),text:text,created_at:d.created_at});cmScore=null;
-    renderAll();refreshDetail();var sct=$('#cmSec');if(sct)sct.scrollIntoView({behavior:'smooth',block:'start'});toast('코멘트를 남겼어요')},
+  .then(function(){(CMTS[c.id]=CMTS[c.id]||[]).push({id:d.id,author_id:au.id,name:au.name,score:avg,scores:scs,text:text,created_at:d.created_at});cmS={};cmNote='';
+    renderAll();refreshDetail();var sct=$('#cmSec');if(sct)sct.scrollIntoView({behavior:'smooth',block:'start'});toast('평가를 남겼어요')},
     function(e){var b=$('#cmAdd');if(b)b.disabled=false;toast(dbErr(e))});
 }
 function delComment(id){
@@ -1147,8 +1227,9 @@ function detailHtml(c,mobile){
   var bean=c.beans.map(function(b){return beanText(b)+(b.flavors&&b.flavors.length?' — '+b.flavors.join(', '):'')}).filter(has);
   var tastes=TASTE_KEYS.filter(function(k){return c.taste[k[0]]});
   var menu=c.menus.length?'<ul class="menu">'+c.menus.map(function(m,i){return '<li><span>'+esc(m.name)+(i===0?'<small>SIGNATURE</small>':(m.recommended?'<small>PICK</small>':''))+'</span><span class="d"></span><span class="p">'+(m.price!=null?won(m.price):'')+'</span></li>'}).join('')+'</ul>':'';
-  var sc=cafeScore(c),scn=scoreCount(c);
-  var tasting='<div class="score"><div><div class="label">Score</div><div class="big">'+(sc!=null?fmtScore(sc)+'<small> / 5</small>':'<small>—</small>')+'</div><div style="margin-top:8px">'+cardStars(sc).replace(/<b>.*?<\/b>/,'')+'</div><div style="margin-top:6px;font-size:12.5px;color:var(--grey)">'+(scn?'회원 '+scn+'명 평균':sc!=null?'등록 때 점수':'코멘트로 별점을 남겨요')+'</div></div><div><div class="label">Beans</div><p class="bean">'+(bean.length?bean.map(esc).join('<br>'):'—')+'</p></div></div>'+
+  var sc=cafeScore(c),scn=scoreCount(c),bars=evBars('cafe',cmList(c).map(function(x){return x.scores}).filter(Boolean));
+  var tasting='<div class="score"><div><div class="label">Score</div><div class="big">'+(sc!=null?fmtScore(sc)+'<small> / 5</small>':'<small>—</small>')+'</div><div style="margin-top:8px">'+cardStars(sc).replace(/<b>.*?<\/b>/,'')+'</div><div style="margin-top:6px;font-size:12.5px;color:var(--grey)">'+(scn?'회원 '+scn+'명 평균':sc!=null?'등록 때 점수':'회원 평가로 점수를 남겨요')+'</div></div><div><div class="label">Beans</div><p class="bean">'+(bean.length?bean.map(esc).join('<br>'):'—')+'</p></div></div>'+
+    (bars?'<div style="margin-top:6px"><div class="label" style="margin-top:12px">회원 평가 항목별 평균</div>'+bars+'</div>':'')+
     (enFl.length?'<p class="flv-en">'+esc(enFl.join(', '))+'</p>':'')+
     (c.flavor_notes.length?'<p class="flv-ko">'+esc(c.flavor_notes.join(', '))+'</p>':'')+
 ''; /* 세부 테이스팅은 회원 코멘트로 대신 */
@@ -1267,7 +1348,7 @@ function softSelect(id){
   state.selectedId=id;if(mapReady&&cafeById(id)&&cafeById(id).pin&&!overlays[id])renderPins();
   markActive();focusMap(cafeById(id));
 }
-function openDetail(id){cmScore=null;
+function openDetail(id){if(state.selectedId!==id){cmS={};cmNote=''}
   var c=cafeById(id);if(!c)return;
     state.selectedId=id;state.detailOpen=true;
   if(mapReady&&c.pin&&!overlays[id])renderPins();
@@ -1284,8 +1365,9 @@ function closeDetail(){
   markActive();
 }
 function handleDetailAct(e){
-  var si=e.target.closest('[data-sin]');if(si){var n=+si.getAttribute('data-sin');cmScore=cmScore===n?n-0.5:n;$('#sin').innerHTML=sinHtml();return}
-  if(e.target.closest('[data-sclr]')){cmScore=null;$('#sin').innerHTML=sinHtml();return}
+  var eb=e.target.closest('[data-evs]');if(eb){evToggle(cmS,eb);var k=eb.getAttribute('data-evk');var root=eb.closest('.ev-sec');
+    Array.prototype.forEach.call(root.querySelectorAll('[data-evk="'+k+'"]'),function(x){x.setAttribute('aria-pressed',String(+x.getAttribute('data-evn')===cmS[k]))});
+    var al=root.querySelector('[data-evavg]');if(al)al.innerHTML=evAvg('cafe',cmS)==null?'점수를 눌러 주세요':'평균 <b>'+evFx(evAvg('cafe',cmS))+'</b> / 5';return}
   if(e.target.closest('#cmAdd')){addComment();return}
   if(e.target.closest('[data-auth-in]')){OBTF_AUTH.open('login');return}
   var cd=e.target.closest('[data-cdel]');if(cd){delComment(cd.getAttribute('data-cdel'));return}
@@ -1679,7 +1761,8 @@ store.cafes=store.cafes.filter(function(c){return !c.is_sample});
 setView('map');
 renderAll();
 loadKakao();
-loadRemote();
+loadRemote().then(function(){var m=/^#c-(.+)$/.exec(location.hash);if(m){var id='';try{id=decodeURIComponent(m[1])}catch(e){}if(cafeById(id))openDetail(id)}});
+document.addEventListener('input',function(e){if(e.target&&e.target.id==='cmText')cmNote=e.target.value});
 })();
 </script>
 <script>
@@ -1741,7 +1824,7 @@ loadRemote();
   var NAV={'index.html':'house','world.html':'globe','map.html':'map-pin','report.html':'clipboard-list','review.html':'notebook-pen','members.html':'users'};
   var H3=[['아직 마셔 보지 않은 산지','compass'],['마셔 본 산지','bean'],['우리가 마신 원두','bean'],['자주 느낀 향미','droplets'],['주요 세부 산지','map-pin'],['그 외 산지','globe'],
     ['어디에 있는 카페인가요','map-pin'],['기본 정보','clipboard-list'],['대표 메뉴','coffee'],['방문 기록','calendar'],['테이스팅','star'],['공간','store'],['메모','notebook-pen'],['원두','bean'],
-    ['회원 코멘트','message-circle'],['회원 소감','message-circle'],['보고 내용','notebook-pen'],['활동 비용','receipt'],['구매·비용','receipt'],['무엇을 샀나요','bean'],['정보','clipboard-list'],['참여','users'],['활동','calendar'],['리뷰','notebook-pen'],['사진','camera'],
+    ['회원 평가','star'],['회원 코멘트','message-circle'],['회원 소감','message-circle'],['보고 내용','notebook-pen'],['활동 비용','receipt'],['구매·비용','receipt'],['무엇을 샀나요','bean'],['정보','clipboard-list'],['참여','users'],['활동','calendar'],['리뷰','notebook-pen'],['사진','camera'],
     ['1인당 월 예산','wallet'],['예산 잔여 보기','users']];
   var BTN=[['[data-new],[data-add],#addExp','plus'],['[data-v="edit"],[data-act="edit"]','square-pen'],['[data-v="del"],[data-act="del"]','trash-2'],['[data-v="print"],#monthPrint','printer'],['[data-v="mail"]','mail'],['#csv','download']];
   var CARD={'world.html':'globe','map.html':'map-pin','report.html':'clipboard-list','review.html':'notebook-pen','members.html':'users'};

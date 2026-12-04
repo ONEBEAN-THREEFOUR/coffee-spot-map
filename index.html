@@ -482,17 +482,126 @@ html,body{height:auto}
   .mnav a>.ic{--ic:24px;--ic-c:#A8794F;--ic-w:1.5;margin-right:14px}
 }
 @media print{.ic{display:none}}
+
+/* 헤더: 글씨와 아이콘 사이를 좁게 */
+.hdr{gap:16px}
+.logo{font-size:16px;letter-spacing:.02em}
+.nav{gap:18px!important;font-size:13px}
+.nav a{gap:5px!important}
+.nav a>.ic{--ic:16px!important}
+.hdr-r{gap:6px}
+@media (max-width:1180px){.nav{gap:14px!important}}
+@media (max-width:860px){.hdr{padding:0 16px}.logo{font-size:14.5px;letter-spacing:.01em}.auth-btn{min-height:32px;padding:0 10px;font-size:12.5px}.burger{width:38px}.mnav a{font-size:23px;padding:12px 0}.mnav a>.ic{--ic:20px!important;margin-right:10px!important}}
+
+/* ---------- 홈 첫 화면: 한 화면에 소개와 페이지 슬라이드 ---------- */
+.home{min-height:calc(100dvh - var(--hdr));display:flex;flex-direction:column}
+.home .mast{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:12px 48px;align-items:end;padding:clamp(22px,4.5vh,48px) 0 clamp(16px,2.6vh,26px)}
+.home .mast>div{display:contents}
+.home .mast h1{font-size:clamp(42px,min(6.4vw,10vh),80px);grid-column:1;grid-row:1 / span 3;align-self:end}
+.home .ko-name{grid-column:2;margin:0;font-size:clamp(20px,2.2vw,26px)}
+.home .mast .intro{grid-column:2;margin:0;font-size:15px;line-height:1.7}
+.home .motifs{grid-column:2;margin:4px 0 0;padding:10px 0 0;gap:6px 18px}
+.home .motifs li{gap:6px;font-size:13px}
+.home .motifs .ic{--ic:20px}
+.slider{padding-top:14px;flex:1;display:flex;flex-direction:column;min-height:0}
+.sl-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sl-count{margin-left:10px;color:var(--ink)}
+.sl-btns{display:flex;gap:6px}
+.sl-btns button{width:40px;height:40px;border:1px solid var(--ink);background:var(--paper);display:flex;align-items:center;justify-content:center;padding:0;transition:background .2s,color .2s}
+.sl-btns button:hover{background:var(--ink);color:var(--paper)}
+.sl-btns button:disabled{opacity:.3;pointer-events:none}
+.sl-btns svg{width:15px;height:15px}
+.home .idx{display:flex;gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:14px 0 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.home .idx::-webkit-scrollbar{display:none}
+.home .card2{flex:0 0 calc((100% - 48px) / 3.15);scroll-snap-align:start;min-width:0}
+.home .card2 .pic{aspect-ratio:16/10}
+.home .card2 .cap{margin-top:12px;padding-bottom:12px}
+.home .card2 h2{font-size:clamp(24px,2.4vw,32px)}
+.home .card2 .ds{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.65}
+.sl-dots{display:flex;justify-content:center;gap:6px;padding:8px 0 12px}
+.sl-dots i{width:6px;height:6px;border-radius:50%;background:var(--rule);transition:background .2s,width .2s}
+.sl-dots i.on{background:var(--ink);width:18px;border-radius:3px}
+.home .foot{padding:18px 0 28px}
+@media (max-width:860px){
+  .home .mast{grid-template-columns:1fr;gap:8px;padding:18px 0 14px}
+  .home .mast h1{grid-column:1;grid-row:auto;font-size:clamp(38px,11vw,52px)}
+  .home .ko-name,.home .mast .intro,.home .motifs{grid-column:1}
+  .home .mast .intro{font-size:14.5px}
+  .home .motifs{margin-top:2px;padding-top:8px}
+  .slider{padding-top:10px}
+  .home .idx{gap:14px;padding-top:10px}
+  .home .card2{flex-basis:80%}
+  .home .card2 .cap{grid-template-columns:30px minmax(0,1fr) auto;margin-top:10px}
+  .home .card2 .ds{font-size:13.5px}
+}
+@media (max-width:860px) and (max-height:700px){.home .card2 .pic{aspect-ratio:2/1}}
+
+/* 페이지 소개: 한 장씩 꽉 차게, 다음 장 미리보기 없이 */
+.home .idx{gap:0;padding-top:16px}
+.home .card2{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}
+.home .card2 .cap{border-bottom:0}
+@media (min-width:861px){
+  .home .card2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0 40px;align-items:center}
+  .home .card2 .pic{aspect-ratio:auto;height:clamp(240px,calc(100dvh - var(--hdr) - 330px),460px)}
+  .home .card2 .cap{margin-top:0}
+  .home .card2 h2{font-size:clamp(30px,3.2vw,44px)}
+  .home .card2 .ds{font-size:16px;-webkit-line-clamp:3}
+}
+.motif{grid-column:2;display:inline-flex;align-items:center;gap:8px;margin:6px 0 0;font-size:13.5px;color:#67594B}
+.motif .ic{--ic:22px;--ic-c:#A8794F}
+.motif.swap{animation:fade .35s var(--ease)}
+.sl-dots i{cursor:pointer}
+.sl-dots{padding:12px 0 14px}
+@media (max-width:860px){.motif{grid-column:1;margin-top:2px}}
+
+/* 슬라이드 왼쪽 위: 지금 페이지 아이콘과 페이지 표시를 한 줄에 */
+.sl-top{display:flex;align-items:center;gap:14px}
+.sl-top .motif{margin:0}
+.sl-top .sl-count{margin:0;color:var(--ink)}
+.home .idx{padding-top:12px}
+
+/* 메인 제목: 한글 크게, 영어는 아래 작게 */
+.home .mast h1.ko-title{font-family:var(--ko);font-weight:700;letter-spacing:-.03em;line-height:1.05;font-size:clamp(46px,min(7vw,11vh),92px)}
+.en-name{margin:6px 0 0;font-family:var(--serif);font-size:clamp(20px,2.4vw,30px);line-height:1.1;color:var(--ink-2)}
+.en-name em{font-style:italic}
+.home .mast>div>.en-name{grid-column:1}
+@media (min-width:861px){.home .mast h1.ko-title{grid-row:1 / span 2;align-self:end}.home .mast>div>.en-name{grid-row:3;align-self:start}.home .mast .intro{grid-row:2 / span 2;align-self:end}}
+/* 페이지 표시: 슬라이드 왼쪽 위 끝에 붙여서 */
+.sl-wrap{position:relative}
+.sl-top{position:absolute;left:0;top:12px;z-index:2;background:var(--paper);padding:7px 12px 7px 0;gap:12px}
+.home .idx{padding-top:12px}
+.home .foot b{font-family:var(--serif);font-size:17px;letter-spacing:0}
+
+/* 페이지 표시: 아이콘은 왼쪽, 페이지 숫자는 오른쪽 끝 */
+.sl-top{position:static;background:none;padding:0;display:flex;justify-content:space-between;align-items:center}
+/* 바닥: 낮고 한 줄로 */
+.home .foot{padding:12px 0 16px;gap:4px 16px;align-items:baseline;flex-wrap:nowrap}
+.home .foot b{font-size:15px;white-space:nowrap}
+.home .foot span{font-size:12.5px;white-space:nowrap}
+@media (max-width:420px){.home .foot b{font-size:14px}.home .foot span{font-size:11.5px}}
+
+/* 첫 화면 간격: 남는 공간은 제목과 슬라이드 사이로, 슬라이드는 조금 아래로 */
+.slider{justify-content:center;padding-top:clamp(14px,4vh,40px)}
+.home .mast{gap:10px 48px}
+.en-name{margin-top:10px}
+@media (max-width:860px){
+  .home .mast{gap:0;padding:clamp(20px,4vh,36px) 0 clamp(18px,3.5vh,30px)}
+  .en-name{margin-top:8px}
+  .home .mast .intro{margin-top:clamp(12px,2.2vh,20px)}
+  .slider{padding-top:clamp(12px,3.5vh,32px)}
+  .sl-dots{padding:14px 0 6px}
+}
 </style>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><symbol id="i-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/> <path d="M2 12h20"/></symbol><symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/> <circle cx="12" cy="10" r="3"/></symbol><symbol id="i-clipboard-list" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/> <path d="M12 11h4"/> <path d="M12 16h4"/> <path d="M8 11h.01"/> <path d="M8 16h.01"/></symbol><symbol id="i-notebook-pen" viewBox="0 0 24 24"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/> <path d="M2 6h4"/> <path d="M2 10h4"/> <path d="M2 14h4"/> <path d="M2 18h4"/> <path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/> <path d="M16 3.128a4 4 0 0 1 0 7.744"/> <path d="M22 21v-2a4 4 0 0 0-3-3.87"/> <circle cx="9" cy="7" r="4"/></symbol><symbol id="i-bean" viewBox="0 0 24 24"><path d="M10.165 6.598C9.954 7.478 9.64 8.36 9 9c-.64.64-1.521.954-2.402 1.165A6 6 0 0 0 8 22c7.732 0 14-6.268 14-14a6 6 0 0 0-11.835-1.402Z"/> <path d="M5.341 10.62a4 4 0 1 0 5.279-5.28"/></symbol><symbol id="i-store" viewBox="0 0 24 24"><path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"/> <path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244"/> <path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"/></symbol><symbol id="i-coffee" viewBox="0 0 24 24"><path d="M10 2v2"/> <path d="M14 2v2"/> <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/> <path d="M6 2v2"/></symbol><symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/> <path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/> <path d="M12 5v14"/></symbol><symbol id="i-square-pen" viewBox="0 0 24 24"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/> <path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6"/> <path d="M14 11v6"/> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/> <path d="M3 6h18"/> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol><symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/> <path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/> <rect x="6" y="14" width="12" height="8" rx="1"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/> <rect x="2" y="4" width="20" height="16" rx="2"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 15V3"/> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/> <path d="m7 10 5 5 5-5"/></symbol><symbol id="i-message-circle" viewBox="0 0 24 24"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M12 17V7"/> <path d="M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8"/> <path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v3"/> <path d="M16 2v3"/> <rect x="3" y="3" width="18" height="18" rx="2"/> <path d="M3 9h18"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></symbol><symbol id="i-droplets" viewBox="0 0 24 24"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/> <path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/></symbol><symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/> <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/> <circle cx="12" cy="13" r="3"/></symbol><symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10"/> <path d="M7 17 17 7"/></symbol></svg>
 <header class="hdr">
   <a class="logo" href="index.html" aria-label="ONE BEAN, THREE FOUR 홈">ONE BEAN, THREE FOUR</a>
-  <nav class="nav" aria-label="주 메뉴"><a href="index.html" aria-current="page">Home</a><a href="world.html">World Bean Map</a><a href="map.html">Coffee Spot Map</a><a href="report.html">Activity Report</a><a href="review.html">Review</a><a href="members.html">Members</a></nav>
+  <nav class="nav" aria-label="주 메뉴"><a href="index.html" aria-current="page">Home</a><a href="map.html">Coffee Spot Map</a><a href="world.html">World Bean Map</a><a href="review.html">Review</a><a href="report.html">Activity Report</a><a href="members.html">Members</a></nav>
   <div class="hdr-r"><button class="auth-btn" type="button" id="authBtn" data-auth>로그인</button>
   <button class="burger" type="button" id="burger" aria-label="메뉴 열기" aria-expanded="false"><i></i></button></div>
 </header>
-<nav class="mnav" aria-label="모바일 메뉴"><a href="index.html" aria-current="page">Home <small>NOW</small></a><a href="world.html">World Bean Map <small>WORLD</small></a><a href="map.html">Coffee Spot Map <small>MAP</small></a><a href="report.html">Activity Report <small>REPORT</small></a><a href="review.html">Bean &amp; Gear Review <small>REVIEW</small></a><a href="members.html">Members <small>회원 전용</small></a><button class="btn" type="button" data-auth="apply" style="width:100%;margin-top:18px">가입 신청</button></nav>
+<nav class="mnav" aria-label="모바일 메뉴"><a href="index.html" aria-current="page">Home <small>NOW</small></a><a href="map.html">Coffee Spot Map <small>MAP</small></a><a href="world.html">World Bean Map <small>WORLD</small></a><a href="review.html">Bean &amp; Gear Review <small>REVIEW</small></a><a href="report.html">Activity Report <small>REPORT</small></a><a href="members.html">Members <small>회원 전용</small></a><button class="btn" type="button" data-auth="apply" style="width:100%;margin-top:18px">가입 신청</button></nav>
 <div class="backdrop" id="authBackdrop"></div>
 <div class="modal confirm auth-modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
   <div class="m-head">
@@ -604,24 +713,20 @@ html,body{height:auto}
 })();
 </script>
 
-<main class="wrap">
+<main class="wrap home">
   <section class="mast">
-    <div class="mast-top"><span>Seoul, Samseong</span></div>
     <div>
-      <h1>One Bean,<br><em>Three Four</em></h1>
-      <p class="ko-name">원두쓰리포</p>
-      <p class="intro">직접 카페와 로스터리를 찾아가 다양한 커피를 경험하고, 각자의 취향을 발견하는 커피 탐험 동호회예요.</p>
-      <ul class="motifs" aria-label="동호회가 하는 일">
-        <li><svg class="ic" aria-hidden="true"><use href="#i-bean"></use></svg>원두</li>
-        <li><svg class="ic" aria-hidden="true"><use href="#i-store"></use></svg>카페</li>
-        <li><svg class="ic" aria-hidden="true"><use href="#i-coffee"></use></svg>테이스팅</li>
-        <li><svg class="ic" aria-hidden="true"><use href="#i-compass"></use></svg>탐험</li>
-      </ul>
+      <h1 class="ko-title">원두쓰리포</h1>
+      <p class="en-name">One Bean, <em>Three Four</em></p>
+      <p class="intro">직접 카페와 로스터리를 찾아가 다양한 커피를 경험하고, 각자의 취향을 발견하는 커피 연구 동호회예요.</p>
+
     </div>
   </section>
 
-  <nav class="idx" aria-label="페이지 목록">
-    <a class="card2" href="map.html">
+  <section class="slider" aria-label="페이지 소개">
+    <div class="sl-wrap"><div class="sl-top"><p class="motif" id="motif" aria-live="polite"><svg class="ic" aria-hidden="true"><use href="#i-store"></use></svg><span>카페</span></p><span class="label sl-count" id="slCount">01 / 05</span></div>
+  <nav class="idx" id="idx" aria-label="페이지 목록">
+    <a class="card2" href="map.html" data-ic="store" data-lb="카페">
       <span class="pic" aria-hidden="true">
         <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
           <rect width="400" height="300" fill="#ECE8E0"/>
@@ -643,11 +748,10 @@ html,body{height:auto}
         <h2>Coffee Spot <em>Map</em></h2>
         <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
         <p class="ko">커피 맛지도</p>
-        <p class="ds">회사 근처에서 다녀온 카페와 로스터리를 지도에 기록해요. 메뉴, 원두, 맛 평가를 함께 남겨요.</p>
+        <p class="ds">다녀온 카페와 로스터리를 지도에 기록해요.</p>
       </span>
     </a>
-
-    <a class="card2" href="world.html">
+    <a class="card2" href="world.html" data-ic="compass" data-lb="탐험">
       <span class="pic" aria-hidden="true">
         <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
           <rect width="400" height="300" fill="#F3F0EA"/>
@@ -671,32 +775,10 @@ html,body{height:auto}
         <h2>World Bean <em>Map</em></h2>
         <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
         <p class="ko">세계 원두 지도</p>
-        <p class="ds">우리가 마신 원두의 산지를 세계지도에 모아요. 나라를 누르면 마신 원두와 향미가 보여요.</p>
+        <p class="ds">우리가 마신 원두의 산지를 세계지도에 모아 보아요.</p>
       </span>
     </a>
-
-    <a class="card2" href="report.html">
-      <span class="pic" aria-hidden="true">
-        <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
-          <rect width="400" height="300" fill="#E9E4DA"/>
-          <rect x="128" y="44" width="170" height="220" fill="#F3F0EA" stroke="#CFC8BC" transform="rotate(-6 213 154)"/>
-          <rect x="110" y="40" width="170" height="220" fill="#FBFAF7" stroke="#1B1916"/>
-          <rect x="126" y="58" width="138" height="78" fill="#D8D0C3"/>
-          <rect x="126" y="150" width="96" height="8" fill="#1B1916"/>
-          <g fill="#CFC8BC"><rect x="126" y="170" width="138" height="4"/><rect x="126" y="182" width="138" height="4"/><rect x="126" y="194" width="120" height="4"/><rect x="126" y="214" width="138" height="4"/><rect x="126" y="226" width="90" height="4"/></g>
-          <circle cx="262" cy="236" r="15" fill="none" stroke="#A3362B" stroke-width="1.5"/><path d="M255 236l5 5 9-10" fill="none" stroke="#A3362B" stroke-width="1.6"/>
-        </svg>
-      </span>
-      <span class="cap">
-        <span class="no">03</span>
-        <h2>Activity <em>Report</em></h2>
-        <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
-        <p class="ko">활동 보고서</p>
-        <p class="ds">매달 활동을 사진과 함께 기록하고, 회원마다 마신 원두와 소감을 남겨요.</p>
-      </span>
-    </a>
-
-    <a class="card2" href="review.html">
+    <a class="card2" href="review.html" data-ic="bean" data-lb="원두">
       <span class="pic" aria-hidden="true">
         <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
           <rect width="400" height="300" fill="#EFEAE1"/>
@@ -711,15 +793,34 @@ html,body{height:auto}
         </svg>
       </span>
       <span class="cap">
-        <span class="no">04</span>
+        <span class="no">03</span>
         <h2>Bean &amp; Gear <em>Review</em></h2>
         <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
         <p class="ko">원두·장비 리뷰</p>
-        <p class="ds">활동에서 산 원두와 장비를 써 보고 리뷰해요.</p>
+        <p class="ds">원두와 장비를 리뷰해요.</p>
       </span>
     </a>
-
-    <a class="card2" href="members.html">
+    <a class="card2" href="report.html" data-ic="coffee" data-lb="테이스팅">
+      <span class="pic" aria-hidden="true">
+        <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+          <rect width="400" height="300" fill="#E9E4DA"/>
+          <rect x="128" y="44" width="170" height="220" fill="#F3F0EA" stroke="#CFC8BC" transform="rotate(-6 213 154)"/>
+          <rect x="110" y="40" width="170" height="220" fill="#FBFAF7" stroke="#1B1916"/>
+          <rect x="126" y="58" width="138" height="78" fill="#D8D0C3"/>
+          <rect x="126" y="150" width="96" height="8" fill="#1B1916"/>
+          <g fill="#CFC8BC"><rect x="126" y="170" width="138" height="4"/><rect x="126" y="182" width="138" height="4"/><rect x="126" y="194" width="120" height="4"/><rect x="126" y="214" width="138" height="4"/><rect x="126" y="226" width="90" height="4"/></g>
+          <circle cx="262" cy="236" r="15" fill="none" stroke="#A3362B" stroke-width="1.5"/><path d="M255 236l5 5 9-10" fill="none" stroke="#A3362B" stroke-width="1.6"/>
+        </svg>
+      </span>
+      <span class="cap">
+        <span class="no">04</span>
+        <h2>Activity <em>Report</em></h2>
+        <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
+        <p class="ko">활동 보고서</p>
+        <p class="ds">활동을 기록하고 소감을 남겨요.</p>
+      </span>
+    </a>
+    <a class="card2" href="members.html" data-ic="users" data-lb="멤버">
       <span class="pic" aria-hidden="true">
         <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
           <rect width="400" height="300" fill="#E3DDD2"/>
@@ -738,9 +839,11 @@ html,body{height:auto}
         <p class="ds">로그인한 회원만 볼 수 있어요.</p>
       </span>
     </a>
-  </nav>
+  </nav></div>
+    <div class="sl-dots" id="slDots" aria-hidden="true"></div>
+  </section>
 
-  <footer class="foot"><b>ONE BEAN, THREE FOUR <span style="font-family:var(--ko);font-size:14px;font-weight:600;letter-spacing:0;margin-left:8px">원두쓰리포</span></b><span>Coffee, Discovery &amp; Enjoyment</span></footer>
+  <footer class="foot"><b><em>Coffee, Beyond the Cup</em></b></footer>
 </main>
 <script>
 (function(){
@@ -749,6 +852,20 @@ function $(s){return document.querySelector(s)}
 function closeNav(){document.body.classList.remove('nav-open');$('#burger').setAttribute('aria-expanded','false')}
 $('#burger').addEventListener('click',function(){var o=document.body.classList.toggle('nav-open');this.setAttribute('aria-expanded',o)});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeNav()});
+/* 페이지 소개 슬라이드 */
+var idx=$('#idx'),cards=Array.prototype.slice.call(idx.querySelectorAll('.card2')),dots=$('#slDots');
+dots.innerHTML=cards.map(function(){return '<i></i>'}).join('');
+function step(){return cards.length>1?cards[1].offsetLeft-cards[0].offsetLeft:idx.clientWidth}
+function cur(){return Math.round(idx.scrollLeft/step())}
+function paint(){var n=Math.min(cards.length-1,cur()),end=idx.scrollLeft+idx.clientWidth>=idx.scrollWidth-4;
+  Array.prototype.forEach.call(dots.children,function(d,i){d.classList.toggle('on',i===(end?cards.length-1:n))});
+  /* 지금 보이는 페이지의 아이콘 하나만 */
+  var k=end?cards.length-1:n;$('#slCount').textContent=('0'+(k+1)).slice(-2)+' / '+('0'+cards.length).slice(-2);
+  var c=cards[k],mo=$('#motif');if(c&&mo.getAttribute('data-k')!==c.getAttribute('data-ic')){mo.setAttribute('data-k',c.getAttribute('data-ic'));mo.querySelector('use').setAttribute('href','#i-'+c.getAttribute('data-ic'));mo.querySelector('span').textContent=c.getAttribute('data-lb');mo.classList.remove('swap');void mo.offsetWidth;mo.classList.add('swap')}}
+var pt;idx.addEventListener('scroll',function(){cancelAnimationFrame(pt);pt=requestAnimationFrame(paint)},{passive:true});
+Array.prototype.forEach.call(dots.children,function(d,i){d.addEventListener('click',function(){idx.scrollTo({left:cards[i].offsetLeft-cards[0].offsetLeft,behavior:'smooth'})})});
+idx.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){e.preventDefault();idx.scrollBy({left:step(),behavior:'smooth'})}else if(e.key==='ArrowLeft'){e.preventDefault();idx.scrollBy({left:-step(),behavior:'smooth'})}});
+window.addEventListener('resize',paint);paint();
 })();
 </script>
 <script>
@@ -759,10 +876,10 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeNav()})
   var NAV={'index.html':'house','world.html':'globe','map.html':'map-pin','report.html':'clipboard-list','review.html':'notebook-pen','members.html':'users'};
   var H3=[['아직 마셔 보지 않은 산지','compass'],['마셔 본 산지','bean'],['우리가 마신 원두','bean'],['자주 느낀 향미','droplets'],['주요 세부 산지','map-pin'],['그 외 산지','globe'],
     ['어디에 있는 카페인가요','map-pin'],['기본 정보','clipboard-list'],['대표 메뉴','coffee'],['방문 기록','calendar'],['테이스팅','star'],['공간','store'],['메모','notebook-pen'],['원두','bean'],
-    ['회원 코멘트','message-circle'],['회원 소감','message-circle'],['보고 내용','notebook-pen'],['활동 비용','receipt'],['구매·비용','receipt'],['무엇을 샀나요','bean'],['정보','clipboard-list'],['참여','users'],['활동','calendar'],['리뷰','notebook-pen'],['사진','camera'],
+    ['회원 평가','star'],['회원 코멘트','message-circle'],['회원 소감','message-circle'],['보고 내용','notebook-pen'],['활동 비용','receipt'],['구매·비용','receipt'],['무엇을 샀나요','bean'],['정보','clipboard-list'],['참여','users'],['활동','calendar'],['리뷰','notebook-pen'],['사진','camera'],
     ['1인당 월 예산','wallet'],['예산 잔여 보기','users']];
   var BTN=[['[data-new],[data-add],#addExp','plus'],['[data-v="edit"],[data-act="edit"]','square-pen'],['[data-v="del"],[data-act="del"]','trash-2'],['[data-v="print"],#monthPrint','printer'],['[data-v="mail"]','mail'],['#csv','download']];
-  var CARD={'world.html':'globe','map.html':'map-pin','report.html':'clipboard-list','review.html':'notebook-pen','members.html':'users'};
+  var CARD={'world.html':'compass','map.html':'store','report.html':'coffee','review.html':'bean','members.html':'users'};
   function add(el,n,cls){if(!el||el.querySelector('svg'))return;el.insertAdjacentHTML('afterbegin',OBI(n,cls))}
   function deco(root){
     root=root||document;
