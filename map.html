@@ -162,6 +162,8 @@ button{cursor:pointer}
 .cm-name{font-size:15px;font-weight:600}
 .cm-date{font-family:var(--en);font-size:12px;color:var(--grey);margin-left:8px;font-weight:400}
 .cm-score{display:block;margin-top:4px}
+.cm-src{display:block;margin-top:4px;font-size:12.5px;color:var(--grey);line-height:1.6}
+.cm-src a{color:inherit;text-underline-offset:3px}
 .cm-text{grid-column:1/-1;margin:0;font-size:15px;line-height:1.75;white-space:pre-wrap}
 .cm-del{border:0;background:none;padding:0;font-size:12.5px;color:var(--grey);text-decoration:underline;text-underline-offset:3px;min-height:32px}
 .cm-empty{padding:16px 0;margin:0;color:var(--grey);font-size:14px;border-bottom:1px solid var(--rule)}
@@ -1005,11 +1007,26 @@ function cafeById(id){return store.cafes.filter(function(c){return c.id===id})[0
 /* ===== 회원 코멘트·별점: 보고서 저장소에 카페별 묶음(kind:'cafe_thread', id 'ct_'+카페id)을 두고 코멘트를 연결 ===== */
 var CMTS={},THREADS={},cmScore=null;
 function half(v){v=+v;return v!==''&&isFinite(v)&&v>=0&&v<=5?Math.round(v*2)/2:null}
+/* 활동 보고서 소감의 총점(항목 평균, 5점 만점)도 그 보고서 장소 카페의 점수에 더해요 */
+var REP_SC_KEYS=['taste','aroma','mood','reco'];
+function repScore(d){
+  var t=+d.total;if(d.total!=null&&isFinite(t)&&t>0&&t<=5)return Math.round(t*10)/10;
+  var a=REP_SC_KEYS.map(function(k){return Math.round(+(d.scores||{})[k])}).filter(function(v){return v>=1&&v<=5});
+  return a.length?Math.round(a.reduce(function(x,y){return x+y},0)/a.length*10)/10:null;
+}
 function loadComments(){
-  return Promise.all([DB.get('reports?select=id&id=like.ct_*'),DB.get('comments?select=id,report_id,data,created_at&report_id=like.ct_*&order=created_at.asc')]).then(function(res){
-    THREADS={};res[0].forEach(function(r){THREADS[r.id.slice(3)]=1});
-    CMTS={};res[1].forEach(function(r){var d=r.data||{},cid=String(r.report_id).slice(3);
-      (CMTS[cid]=CMTS[cid]||[]).push({id:r.id,author_id:d.author_id||'',name:String(d.author_name||d.name||'').trim()||'익명',score:half(d.score),text:String(d.text||''),created_at:d.created_at||r.created_at})});
+  return Promise.all([DB.get('reports?select=id,data'),DB.get('comments?select=id,report_id,data,created_at&order=created_at.asc')]).then(function(res){
+    THREADS={};var REPS={};
+    res[0].forEach(function(r){var d=r.data||{};if(String(r.id).indexOf('ct_')===0){THREADS[r.id.slice(3)]=1;return}
+      if(d.kind)return;
+      var cf=has(d.spot_id)&&cafeById(d.spot_id)||(has(d.place)?store.cafes.filter(function(c){return c.name===String(d.place).trim()})[0]:null);
+      if(cf)REPS[r.id]={cafe:cf.id,title:String(d.title||'활동 보고서')}});
+    CMTS={};res[1].forEach(function(r){var d=r.data||{},rid=String(r.report_id),cid,src=null,sc;
+      if(rid.indexOf('ct_')===0){cid=rid.slice(3);sc=half(d.score)}
+      else if(REPS[rid]){cid=REPS[rid].cafe;src={rid:rid,title:REPS[rid].title,bean:String(d.bean||''),menu:String(d.menu||'')};sc=repScore(d)}
+      else return;
+      (CMTS[cid]=CMTS[cid]||[]).push({id:r.id,author_id:d.author_id||'',name:String(d.author_name||d.name||'').trim()||'익명',score:sc,text:String(d.text||''),src:src,created_at:d.created_at||r.created_at})});
+    Object.keys(CMTS).forEach(function(k){CMTS[k].sort(function(a,b){return String(a.created_at).localeCompare(String(b.created_at))})});
     renderAll();if(state.selectedId)refreshDetail();
   }).catch(function(){});
 }
@@ -1025,7 +1042,7 @@ function sinHtml(){
 function commentsHtml(c){
   var list=cmList(c),au=OBTF_AUTH.get();
   return '<section class="sec" id="cmSec"><h3>회원 코멘트 '+list.length+'</h3>'+
-    (list.length?'<ul class="cm-list">'+list.map(function(x){return '<li><span><span class="cm-name">'+esc(x.name)+'</span>'+(x.created_at?'<span class="cm-date">'+fmtDate(String(x.created_at).slice(0,10))+'</span>':'')+''+(x.score!=null?'<span class="cm-score">'+ratingHtml(x.score,12)+'</span>':'')+'</span>'+(canEdit(x)?'<button type="button" class="cm-del" data-cdel="'+x.id+'">지우기</button>':'<span></span>')+(has(x.text)?'<p class="cm-text">'+esc(x.text)+'</p>':'')+'</li>'}).join('')+'</ul>':'<p class="cm-empty">아직 코멘트가 없어요. 별점과 한마디를 남겨 주세요.</p>')+
+    (list.length?'<ul class="cm-list">'+list.map(function(x){return '<li><span><span class="cm-name">'+esc(x.name)+'</span>'+(x.created_at?'<span class="cm-date">'+fmtDate(String(x.created_at).slice(0,10))+'</span>':'')+''+(x.score!=null?'<span class="cm-score">'+ratingHtml(x.score,12)+'</span>':'')+(x.src?'<span class="cm-src">활동 보고서 소감 · <a href="report.html#r-'+encodeURIComponent(x.src.rid)+'">'+esc(x.src.title)+'</a>'+([x.src.bean?'원두 '+x.src.bean:'',x.src.menu?'메뉴 '+x.src.menu:''].filter(has).length?'<br>'+esc([x.src.bean?'원두 '+x.src.bean:'',x.src.menu?'메뉴 '+x.src.menu:''].filter(has).join(' · ')):'')+'</span>':'')+'</span>'+(!x.src&&canEdit(x)?'<button type="button" class="cm-del" data-cdel="'+x.id+'">지우기</button>':'<span></span>')+(has(x.text)?'<p class="cm-text">'+esc(x.text)+'</p>':'')+'</li>'}).join('')+'</ul>':'<p class="cm-empty">아직 코멘트가 없어요. 별점과 한마디를 남겨 주세요.</p>')+
     (au?'<div class="cm-form"><p style="margin:0;font-size:14px;font-weight:600">'+esc(au.name)+'</p>'+
       '<div class="sin" id="sin" role="group" aria-label="별점, 같은 별을 한 번 더 누르면 반 개">'+sinHtml()+'</div>'+
       '<textarea class="ta" id="cmText" maxlength="300" placeholder="맛, 공간, 재방문 의사" aria-label="코멘트" style="min-height:90px"></textarea>'+
