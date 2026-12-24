@@ -1186,7 +1186,7 @@ function md2(d){return d?String(d).slice(5,10).replace('-','.'):''}
 function loadRpReceipts(){renderRp();DB.rpc('obtf_get_receipts',{p_token:PIN}).then(function(m){RC=m||{};renderRp()},function(){RC={};renderRp()})}
 function renderRp(){
   if(MODE!=='admin')return;
-  $('#rpMon').textContent=cur.replace('-','.');
+  $('#rpMon').textContent=cur.replace('-','.');whPreview();
   var ap=(store.approvals||{})[cur]||{},B=budgetSum(),paid=paidSum(cur),pays=monthPay(cur),used=usedSum(cur);
   var row=function(k,v,neg,bold){return '<li><span class="ed" style="white-space:nowrap">'+k+'</span><span class="ei"'+(neg?' style="color:var(--cherry)"':'')+'>'+(bold?'<b>'+v+'</b>':v)+'</span><span></span><span></span></li>'};
   $('#rpAppr').innerHTML=row('예산',num(B)+'원 <small>회원 '+store.members.length+'명 × '+manwon(store.budget)+'</small>')+row('사용 금액',num(used)+'원')+
@@ -1230,10 +1230,10 @@ function whParts(t){var m=/^\{월\}월 ?([\s\S]*?) ?\{잔여\}원([\s\S]*)$/.exe
 function whTpl(){var a=$('#whA').value.trim()||WH_A,b=$('#whB').value;return '{월}월 '+a+' {잔여}원'+b}
 $('#whDay').innerHTML='<option value="0">말일</option>'+Array.apply(null,{length:28}).map(function(_,i){return '<option value="'+(i+1)+'">'+(i+1)+'일</option>'}).join('');
 function whMsg(tpl){
-  var m=ym(today()),ap=budgetSum(),sp=usedSum(m);
+  var m=cur,ap=budgetSum(),sp=usedSum(m);
   return (tpl||WH_TPL).split('{월}').join(String(Number(m.slice(5)))).split('{잔여}').join(num(sp-paidSum(m))).split('{승인}').join(num(ap)).split('{사용}').join(num(sp));
 }
-function whPreview(){var m=ym(today());$('#whFixM').textContent=Number(m.slice(5))+'월';$('#whFixA').textContent=num(usedSum(m)-paidSum(m))+'원';$('#whPreview').textContent='미리 보기: '+whMsg(whTpl())}
+function whPreview(){var m=cur;$('#whFixM').textContent=Number(m.slice(5))+'월';$('#whFixA').textContent=num(usedSum(m)-paidSum(m))+'원';$('#whPreview').textContent='미리 보기: '+whMsg(whTpl())}
 function fillWebhook(){var w=store.webhook||{};$('#whUrl').value=w.url||'';$('#whDay').value=String(w.day||0);$('#whOn').checked=w.on!==false;var pp=whParts(w.tpl);$('#whA').value=pp[0];$('#whB').value=pp[1];whPreview()}
 $('#whA').addEventListener('input',whPreview);$('#whB').addEventListener('input',whPreview);
 $('#whSave').addEventListener('click',function(){
@@ -1245,7 +1245,7 @@ $('#whSave').addEventListener('click',function(){
 $('#whTest').addEventListener('click',function(){
   var w=store.webhook||{};if(!w.url||w.url!==$('#whUrl').value.trim()){toast('먼저 ‘알림 저장’을 눌러 주세요');return}
   var b=this;b.disabled=true;toast('보내는 중…');
-  DB.rpc('obtf_webhook_test',{p_token:PIN}).then(function(r){
+  DB.rpc('obtf_webhook_test_month',{p_token:PIN,p_ym:cur}).then(function(r){
     return new Promise(function(ok){setTimeout(ok,2500)}).then(function(){return DB.rpc('obtf_webhook_result',{p_token:PIN,p_id:r.id})});
   }).then(function(res){b.disabled=false;
     if(!res)toast('보냈어요. 메신저를 확인해 주세요');
