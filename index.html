@@ -452,8 +452,6 @@ html,body{height:auto}
 .card2:hover .arr{transform:translateX(4px)}
 .card2:hover h2{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
 .card2 .lock{font-family:var(--en);font-size:11px;font-weight:500;letter-spacing:.1em;color:var(--cherry);margin-left:8px;vertical-align:middle}
-.foot{border-top:1px solid var(--ink);padding:28px 0 56px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:13px;color:var(--grey)}
-.foot b{font-family:var(--serif);font-weight:400;font-size:18px;color:var(--ink);letter-spacing:.06em}
 @media (max-width:860px){
   .wrap{padding:0 20px}
   .mast{grid-template-columns:1fr;padding:30px 0 28px}
@@ -521,7 +519,6 @@ html,body{height:auto}
 .sl-dots{display:flex;justify-content:center;gap:6px;padding:8px 0 12px}
 .sl-dots i{width:6px;height:6px;border-radius:50%;background:var(--rule);transition:background .2s,width .2s}
 .sl-dots i.on{background:var(--ink);width:18px;border-radius:3px}
-.home .foot{padding:18px 0 28px}
 @media (max-width:860px){
   .home .mast{grid-template-columns:1fr;gap:8px;padding:18px 0 14px}
   .home .mast h1{grid-column:1;grid-row:auto;font-size:clamp(38px,11vw,52px)}
@@ -570,15 +567,9 @@ html,body{height:auto}
 .sl-wrap{position:relative}
 .sl-top{position:absolute;left:0;top:12px;z-index:2;background:var(--paper);padding:7px 12px 7px 0;gap:12px}
 .home .idx{padding-top:12px}
-.home .foot b{font-family:var(--serif);font-size:17px;letter-spacing:0}
 
 /* 페이지 표시: 아이콘은 왼쪽, 페이지 숫자는 오른쪽 끝 */
 .sl-top{position:static;background:none;padding:0;display:flex;justify-content:space-between;align-items:center}
-/* 바닥: 낮고 한 줄로 */
-.home .foot{padding:12px 0 16px;gap:4px 16px;align-items:baseline;flex-wrap:nowrap}
-.home .foot b{font-size:15px;white-space:nowrap}
-.home .foot span{font-size:12.5px;white-space:nowrap}
-@media (max-width:420px){.home .foot b{font-size:14px}.home .foot span{font-size:11.5px}}
 
 /* 첫 화면 간격: 남는 공간은 제목과 슬라이드 사이로, 슬라이드는 조금 아래로 */
 .slider{justify-content:center;padding-top:clamp(14px,4vh,40px)}
@@ -843,7 +834,6 @@ html,body{height:auto}
     <div class="sl-dots" id="slDots" aria-hidden="true"></div>
   </section>
 
-  <footer class="foot"><b><em>Coffee, Beyond the Cup</em></b></footer>
 </main>
 <script>
 (function(){

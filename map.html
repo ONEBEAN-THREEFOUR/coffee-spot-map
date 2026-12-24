@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Coffee Spot Map — ONE BEAN, THREE FOUR</title>
-<meta name="description" content="우리 주변의 좋은 커피를 발견하고 기록하는 지도. ONE BEAN, THREE FOUR">
+<meta name="description" content="우리가 다녀온 카페와 로스터리. ONE BEAN, THREE FOUR">
 <meta name="theme-color" content="#FBFAF7">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%231B1916'/%3E%3Ccircle cx='32' cy='32' r='13' fill='%23A3362B'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -442,6 +442,8 @@ button{cursor:pointer}
 @keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
+.cm-acts{display:flex;gap:14px;align-self:start}
+a.cm-del{display:inline-flex;align-items:center}
 /* 로그인 버튼 */
 .hdr-r{display:flex;align-items:center;gap:10px}
 .auth-btn{min-height:36px;padding:0 14px;border:1px solid var(--ink);background:var(--paper);font-size:13px;font-weight:500;white-space:nowrap}
@@ -668,7 +670,7 @@ select.combo.ta-on{display:none!important}
           <button type="button" data-view="list" aria-pressed="false">목록</button>
         </div>
       </div>
-      <p class="sub">우리 주변의 좋은 커피를 발견하고 기록하는 지도</p>
+      <p class="sub">우리가 다녀온 카페와 로스터리</p>
 <div class="srch-row">
       <label class="search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -721,7 +723,7 @@ select.combo.ta-on{display:none!important}
 <div class="backdrop" id="backdrop"></div>
 <div class="modal" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
   <div class="m-head">
-    <div><h2 id="editTitle">New <em>Spot</em></h2><p id="editSub">다녀온 카페를 기록해요. 카페 이름만 있으면 저장할 수 있어요.</p></div>
+    <div><h2 id="editTitle">New <em>Spot</em></h2></div>
     <button class="xbtn" type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
   <ol class="steps" id="steps"></ol>
@@ -729,7 +731,6 @@ select.combo.ta-on{display:none!important}
     <div class="panel" data-step="0">
       <div class="block">
         <h3>어디에 있는 카페인가요?</h3>
-        <p class="hint">주소나 카페 이름으로 찾으면 위치, 주소, 도보 시간이 채워져요.</p>
         <div class="srow">
           <input class="in" id="placeQuery" placeholder="예: 테헤란로 521, 카페 이름" autocomplete="off" enterkeyhint="search" aria-label="주소 또는 카페 이름 검색">
           <button class="btn sm pri" type="button" id="placeSearch">찾기</button>
@@ -756,7 +757,7 @@ select.combo.ta-on{display:none!important}
         <div class="field"><span>카페 사진</span>
           <label class="drop">
             <span class="thumb" id="photoPrev"></span>
-            <span><b id="photoLabel">사진 올리기</b><small>매장이나 커피 사진 한 장. 가볍게 줄여서 저장해요.</small></span>
+            <span><b id="photoLabel">사진 올리기</b><small>한 장</small></span>
             <input type="file" accept="image/*" id="f_photo" hidden>
           </label>
           <button type="button" class="lnk" id="photoRemove" hidden style="align-self:flex-start">사진 빼기</button>
@@ -768,15 +769,13 @@ select.combo.ta-on{display:none!important}
     <div class="panel" data-step="1" hidden>
       <div class="block">
         <h3>대표 메뉴</h3>
-        <p class="hint">첫 번째 메뉴가 대표 메뉴예요. ‘추천’을 체크하면 추천 커피로 표시돼요.</p>
         <div class="menus" id="menus"></div>
         <button class="btn sm" type="button" id="addMenu">메뉴 추가</button>
-        <div class="field" style="margin-top:18px"><span>자주 쓰는 커피 메뉴 <small>(누르면 목록에 추가돼요)</small></span><div class="flavors" id="menuPresets"></div></div>
+        <div class="field" style="margin-top:18px"><span>자주 쓰는 커피 메뉴</span><div class="flavors" id="menuPresets"></div></div>
         <datalist id="menuList"></datalist>
       </div>
       <div class="block">
         <h3>원두</h3>
-        <p class="hint">목록에서 고르거나 직접 입력할 수 있어요.</p>
         <div class="bean-list" id="beanList" hidden></div>
         <div class="row">
           <div class="field"><label for="s_origin"><span>산지</span></label>
@@ -825,7 +824,7 @@ select.combo.ta-on{display:none!important}
         <label class="field"><span>추천 포인트</span><textarea class="ta" id="f_point"></textarea></label>
         <label class="field"><span>기타 메모</span><textarea class="ta" id="f_memo"></textarea></label>
         <div class="switches" style="grid-template-columns:1fr">
-          <label class="sw"><span>재방문 추천<small>지도 핀에 붉은 점이 붙어요</small></span><input type="checkbox" id="f_recommend"></label>
+          <label class="sw"><span>재방문 추천</span><input type="checkbox" id="f_recommend"></label>
         </div>
       </div>
     </div>
@@ -1106,9 +1105,9 @@ function loadComments(){
         /* 활동 보고서에서 남긴 카페 평가 */
         if(d.v===2){if(!d.cafe)return;cid=cafeById(d.cafe.id)?d.cafe.id:(REPS[rid]&&REPS[rid].cafe);if(!cid)return;scs=evScores('cafe',d.cafe.scores);sc=evAvg('cafe',scs);text=String(d.cafe.note||'')}
         else{cid=REPS[rid]&&REPS[rid].cafe;if(!cid)return;sc=repScore(d)}
-        src={rid:rid,title:REPS[rid]?REPS[rid].title:'활동 보고서',bean:d.v===2?(d.beans||[]).map(function(b){return b&&b.label}).filter(has).join(', '):String(d.bean||''),menu:d.v===2?String(d.cafe.menu||''):String(d.menu||'')}}
+        src={rid:rid,cid:r.id,title:REPS[rid]?REPS[rid].title:'활동 보고서',bean:d.v===2?(d.beans||[]).map(function(b){return b&&b.label}).filter(has).join(', '):String(d.bean||''),menu:d.v===2?String(d.cafe.menu||''):String(d.menu||'')}}
       else return;
-      (CMTS[cid]=CMTS[cid]||[]).push({id:r.id,author_id:d.author_id||'',name:String(d.author_name||d.name||'').trim()||'익명',score:sc,scores:scs,text:text,src:src,created_at:d.created_at||r.created_at})});
+      (CMTS[cid]=CMTS[cid]||[]).push({raw:d,id:r.id,author_id:d.author_id||'',name:String(d.author_name||d.name||'').trim()||'익명',score:sc,scores:scs,text:text,src:src,created_at:d.created_at||r.created_at})});
     Object.keys(CMTS).forEach(function(k){CMTS[k].sort(function(a,b){return String(a.created_at).localeCompare(String(b.created_at))})});
     renderAll();if(state.selectedId)refreshDetail();
   }).catch(function(){});
@@ -1121,8 +1120,8 @@ function cmFormHtml(){return '<div class="ev-sec" style="border:0;padding:0"><di
 function commentsHtml(c){
   var list=cmList(c),au=OBTF_AUTH.get();
   return '<section class="sec" id="cmSec"><h3>회원 평가 '+list.length+'</h3>'+
-    (list.length?'<ul class="cm-list">'+list.map(function(x){return '<li><span><span class="cm-name">'+esc(x.name)+'</span>'+(x.created_at?'<span class="cm-date">'+fmtDate(String(x.created_at).slice(0,10))+'</span>':'')+''+(x.score!=null?'<span class="cm-score">'+ratingHtml(x.score,12)+'</span>':'')+(x.scores&&evLine('cafe',x.scores)?'<span class="cm-src">'+esc(evLine('cafe',x.scores))+'</span>':'')+(x.src?'<span class="cm-src">활동 보고서 평가 · <a href="report.html#r-'+encodeURIComponent(x.src.rid)+'">'+esc(x.src.title)+'</a>'+([x.src.bean?'원두 '+x.src.bean:'',x.src.menu?'메뉴 '+x.src.menu:''].filter(has).length?'<br>'+esc([x.src.bean?'원두 '+x.src.bean:'',x.src.menu?'메뉴 '+x.src.menu:''].filter(has).join(' · ')):'')+'</span>':'')+'</span>'+(!x.src&&canEdit(x)?'<button type="button" class="cm-del" data-cdel="'+x.id+'">지우기</button>':'<span></span>')+(has(x.text)?'<p class="cm-text">'+esc(x.text)+'</p>':'')+'</li>'}).join('')+'</ul>':'<p class="cm-empty">아직 평가가 없어요.</p>')+
-    '<p class="cm-empty" style="padding-top:14px">평가는 활동 보고서에서 남겨요. 보고서 장소를 이 카페로 고르고 매긴 점수의 평균이 위 점수로 보여요. <a href="report.html">활동 보고서로 가기</a></p>'+
+    (list.length?'<ul class="cm-list">'+list.map(function(x){return '<li><span><span class="cm-name">'+esc(x.name)+'</span>'+(x.created_at?'<span class="cm-date">'+fmtDate(String(x.created_at).slice(0,10))+'</span>':'')+''+(x.score!=null?'<span class="cm-score">'+ratingHtml(x.score,12)+'</span>':'')+(x.scores&&evLine('cafe',x.scores)?'<span class="cm-src">'+esc(evLine('cafe',x.scores))+'</span>':'')+(x.src?'<span class="cm-src">활동 보고서 평가 · <a href="report.html#r-'+encodeURIComponent(x.src.rid)+'">'+esc(x.src.title)+'</a>'+([x.src.bean?'원두 '+x.src.bean:'',x.src.menu?'메뉴 '+x.src.menu:''].filter(has).length?'<br>'+esc([x.src.bean?'원두 '+x.src.bean:'',x.src.menu?'메뉴 '+x.src.menu:''].filter(has).join(' · ')):'')+'</span>':'')+'</span>'+(canEdit(x)?'<span class="cm-acts">'+(x.src?'<a class="cm-del" href="report.html?edit='+encodeURIComponent(x.src.cid)+'#r-'+encodeURIComponent(x.src.rid)+'">수정</a>':'<button type="button" class="cm-del" data-cedit="'+x.id+'">수정</button>'+'<button type="button" class="cm-del" data-cdel="'+x.id+'">지우기</button>')+'</span>':'<span></span>')+(has(x.text)?'<p class="cm-text">'+esc(x.text)+'</p>':'')+'</li>'}).join('')+'</ul>':'<p class="cm-empty">아직 평가가 없어요.</p>')+
+    '<p class="cm-empty" style="border:0"><a href="report.html">활동 보고서에서 평가하기</a></p>'+
   '</section>';
 }
 function refreshDetail(){if(!state.detailOpen||!state.selectedId)return;if(isMobile())renderDetail($('#sheet'));else renderList()}
@@ -1137,9 +1136,17 @@ function addComment(){
   $('#cmAdd').disabled=true;
   (THREADS[c.id]?Promise.resolve():DB.rpc('save_item',{p_tbl:'reports',p_id:tid,p_data:{kind:'cafe_thread',cafe_id:c.id,cafe_name:c.name,created_at:d.created_at},p_token:au.token}).then(function(){THREADS[c.id]=1}))
   .then(function(){return DB.rpc('save_item',{p_tbl:'comments',p_id:d.id,p_data:d,p_token:au.token,p_report_id:tid})})
-  .then(function(){(CMTS[c.id]=CMTS[c.id]||[]).push({id:d.id,author_id:au.id,name:au.name,score:avg,scores:scs,text:text,created_at:d.created_at});cmS={};cmNote='';
+  .then(function(){(CMTS[c.id]=CMTS[c.id]||[]).push({raw:d,id:d.id,author_id:au.id,name:au.name,score:avg,scores:scs,text:text,created_at:d.created_at});cmS={};cmNote='';
     renderAll();refreshDetail();var sct=$('#cmSec');if(sct)sct.scrollIntoView({behavior:'smooth',block:'start'});toast('평가를 남겼어요')},
     function(e){var b=$('#cmAdd');if(b)b.disabled=false;toast(dbErr(e))});
+}
+function editComment(id){
+  var c=cafeById(state.selectedId),x=c&&cmList(c).filter(function(y){return y.id===id})[0];if(!x)return;
+  OBTF_AUTH.require(function(a){
+    if(!(a.role==='admin'||x.author_id===a.id)){toast('내가 쓴 글만 고칠 수 있어요');return}
+    editText(x.text,function(v){var d=Object.assign({},x.raw,{text:v,updated_at:new Date().toISOString()});
+      DB.rpc('save_item',{p_tbl:'comments',p_id:id,p_data:d,p_token:a.token,p_report_id:'ct_'+c.id}).then(function(){x.text=v;x.raw=d;renderAll();refreshDetail();toast('평가를 수정했어요')},function(e){toast(dbErr(e))})});
+  });
 }
 function delComment(id){
   var c=cafeById(state.selectedId);if(!c)return;var x=cmList(c).filter(function(y){return y.id===id})[0];if(!x)return;
@@ -1366,6 +1373,7 @@ function handleDetailAct(e){
     var al=root.querySelector('[data-evavg]');if(al)al.innerHTML=evAvg('cafe',cmS)==null?'점수를 눌러 주세요':'평균 <b>'+evFx(evAvg('cafe',cmS))+'</b> / 5';return}
   if(e.target.closest('#cmAdd')){addComment();return}
   if(e.target.closest('[data-auth-in]')){OBTF_AUTH.open('login');return}
+  var ce=e.target.closest('[data-cedit]');if(ce){editComment(ce.getAttribute('data-cedit'));return}
   var cd=e.target.closest('[data-cdel]');if(cd){delComment(cd.getAttribute('data-cdel'));return}
   var b=e.target.closest('[data-act]');if(!b)return;
   var a=b.getAttribute('data-act');
@@ -1493,7 +1501,6 @@ function openEditor(id){
   draft=JSON.parse(JSON.stringify(src||normalizeCafe({})));
   if(!draft.menus.length)draft.menus=[{id:uid(),name:'',price:null,recommended:false}];
   $('#editTitle').innerHTML=id?'Edit <em>Spot</em>':'New <em>Spot</em>';
-  $('#editSub').textContent=id?'바꾼 내용은 어느 단계에서든 바로 저장할 수 있어요.':'다녀온 카페를 기록해요. 카페 이름만 있으면 저장할 수 있어요.';
   $('#placeQuery').value='';$('#placeResults').innerHTML='';
   $('#f_name').value=draft.name;$('#f_address').value=draft.address;$('#f_walk').value=draft.walk_minutes==null?'':draft.walk_minutes;
   $('#f_recommend').checked=draft.recommend;
@@ -1693,8 +1700,13 @@ function afterSave(data,wasEdit){
 }
 
 /* 확인 창 */
+/* 예전에 남긴 평가: 글 고치기 */
+function editText(val,cb){
+  confirmDialog('평가 수정','',function(){var v=$('#edTxt').value.trim();if(!v){toast('내용을 적어 주세요');return}cb(v)},'저장');
+  $('#confirmYes').classList.remove('del-btn');$('#confirmText').innerHTML='<textarea class="ta" id="edTxt" style="width:100%;min-height:140px;color:var(--ink)" aria-label="내용"></textarea>';$('#edTxt').value=val||'';
+}
 var confirmCb=null;
-function confirmDialog(t,x,cb,yes){$('#confirmTitle').textContent=t;$('#confirmText').textContent=x;$('#confirmYes').textContent=yes||'삭제';confirmCb=cb;openModal($('#confirmModal'));setTimeout(function(){$('#confirmNo').focus()},30)}
+function confirmDialog(t,x,cb,yes){$('#confirmYes').classList.add('del-btn');$('#confirmTitle').textContent=t;$('#confirmText').textContent=x;$('#confirmYes').textContent=yes||'삭제';confirmCb=cb;openModal($('#confirmModal'));setTimeout(function(){$('#confirmNo').focus()},30)}
 function closeConfirm(){confirmCb=null;closeModal($('#confirmModal'))}
 $('#confirmNo').addEventListener('click',closeConfirm);
 $('#confirmYes').addEventListener('click',function(){var cb=confirmCb;closeConfirm();if(cb)cb()});
