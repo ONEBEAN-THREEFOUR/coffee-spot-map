@@ -841,7 +841,7 @@ html{scrollbar-gutter:stable;overflow-anchor:none}
     </div>
     <button type="button" class="lnk" id="thisMonth">이번 달로</button>
   </div>
-  <div class="bud-acts"><span data-admin><button class="btn sm pri" type="button" id="addExp">지출 기록</button><button class="btn sm" type="button" id="manage">예산 설정</button></span><span><button type="button" class="lnk" id="monthPrint">결재 보고서</button><button type="button" class="lnk" id="csv">CSV</button></span>
+  <div class="bud-acts"><span data-admin><button class="btn sm pri" type="button" id="addExp">지출 기록</button><button class="btn sm" type="button" id="manage">예산 설정</button></span><span><button type="button" class="lnk" id="monthPrint">월별 보고서</button><button type="button" class="lnk" id="csv">CSV</button></span>
   </div>
 
   <section class="sum" id="sum"></section>
@@ -872,7 +872,7 @@ html{scrollbar-gutter:stable;overflow-anchor:none}
       <button class="btn sm pri" type="button" id="payAdd">결재 추가</button>
     </div>
     <ul class="exp" id="payList"></ul>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn sm" type="button" id="rpPrint">결재 보고서 다운로드</button></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn sm" type="button" id="rpPrint">월별 보고서 다운로드</button></div>
     <div class="sec-h"><h2>Reports</h2><span class="label">활동 보고서 · 영수증</span></div>
     <ul class="exp" id="rpList"><li class="none">불러오는 중…</li></ul>
     <div class="sec-h"><h2>Messenger <em>Alert</em></h2><span class="label">사용 금액 − 결재 금액</span></div>
@@ -1044,6 +1044,7 @@ html{scrollbar-gutter:stable;overflow-anchor:none}
     }
     page();
     blocks.forEach(function(b){if(!b)return;
+      if(b.br){head=null;page();return}
       if(b.h!=null)head=el('h2','pdf-h',esc(b.h));
       else if(b.rows){if(b.rows.length)table(b);else head=null}
       else if(b.text!=null)text(b);else if(b.imgs)photos(b);else put(el('div','',b.html))});
@@ -1295,10 +1296,10 @@ function renderRp(){
     row('남은 금액',num(B-used)+'원',B-used<0,true)+row('결재 금액',num(paid)+'원'+' <small>'+pays.length+'건</small>')+row('다운로드',ap.printed_at?ap.printed_at.replace(/-/g,'.'):'전');
   if(!$('#payDate').value||ym($('#payDate').value)!==cur)$('#payDate').value=ym(today())===cur?today():cur+'-01';
   $('#payList').innerHTML=pays.length?pays.map(function(x){return '<li><span class="ed">'+md2(x.date)+'</span><span class="ei">결재'+(x.memo?'<small>'+esc(x.memo)+'</small>':'')+'</span><span class="ea">'+num(x.amount)+'</span><span class="eacts"><button type="button" data-pdel="'+esc(x.id)+'">삭제</button></span></li>'}).join(''):'<li class="none">이 달에 적은 결재가 없어요.</li>';
-  var meta=store.report_meta||{},acts=REPORTS.filter(function(x){return x.kind!=='review'&&ym(reportDate(x))===cur}).sort(function(a,b){return reportDate(a).localeCompare(reportDate(b))});
-  $('#rpList').innerHTML=acts.length?acts.map(function(x){var m=meta[x.id]||{},n=RC?(RC[x.id]||[]).length:null;
-    return '<li><span class="ed">'+md2(reportDate(x))+'</span><span class="ei">'+esc(x.title||'(제목 없음)')+'<small>'+['영수증 '+(n==null?'…':n+'장'),'다운로드 '+(m.printed?md2(m.printed):'전')].join(' · ')+'</small></span><span></span>'+
-      '<span class="eacts"><button type="button" data-rp="dl" data-id="'+esc(x.id)+'">다운로드</button>'+(n?'<button type="button" data-rp="rc" data-id="'+esc(x.id)+'">영수증 저장</button>':'')+'</span></li>'}).join('')
+  var acts=REPORTS.filter(function(x){return x.kind!=='review'&&ym(reportDate(x))===cur}).sort(function(a,b){return reportDate(a).localeCompare(reportDate(b))});
+  $('#rpList').innerHTML=acts.length?acts.map(function(x){var n=RC?(RC[x.id]||[]).length:null;
+    return '<li><span class="ed">'+md2(reportDate(x))+'</span><span class="ei">'+esc(x.title||'(제목 없음)')+'<small>'+'영수증 '+(n==null?'…':n+'장')+'</small></span><span></span>'+
+      '<span class="eacts"><button type="button" data-rp="view" data-id="'+esc(x.id)+'">보기</button>'+(n?'<button type="button" data-rp="rc" data-id="'+esc(x.id)+'">영수증 저장</button>':'')+'</span></li>'}).join('')
     :'<li class="none">이 달의 활동 보고서가 없어요.</li>';
 }
 function rcFiles(id){return (RC&&RC[id]||[]).map(function(d,i){var b=atob(String(d).split(',')[1]||''),u=new Uint8Array(b.length);for(var k=0;k<b.length;k++)u[k]=b.charCodeAt(k);return new File([u],'영수증_'+(i+1)+'.jpg',{type:'image/jpeg'})})}
@@ -1308,9 +1309,7 @@ $('#rpList').addEventListener('click',function(e){
     if(navigator.canShare&&navigator.canShare({files:files})){navigator.share({files:files}).catch(function(){})}
     else files.forEach(function(f,i){setTimeout(function(){var l=document.createElement('a');l.href=URL.createObjectURL(f);l.download=f.name;document.body.appendChild(l);l.click();l.remove()},i*400)});
     return}
-  store.report_meta=store.report_meta||{};var m=store.report_meta[id]=store.report_meta[id]||{};m.printed=today();
-  b.disabled=true;var go=function(){location.href='report.html?act='+a+'#r-'+encodeURIComponent(id)};
-  persistP().then(go,go);
+  location.href='report.html#r-'+encodeURIComponent(id);
 });
 $('#rpPrev').addEventListener('click',function(){cur=addMonth(cur,-1);renderAll();renderRp()});
 $('#rpNext').addEventListener('click',function(){cur=addMonth(cur,1);renderAll();renderRp()});
@@ -1443,7 +1442,7 @@ function renderAll(){
     }).join('');
   }
   if(selfOnly())focusMember=myId();
-  $('#monthPrint').hidden=$('#csv').hidden=selfOnly();
+  $('#csv').hidden=selfOnly();$('#monthPrint').hidden=selfOnly()||MODE==='admin';
   var shown=focusMember?list.filter(function(x){return !x.pending&&(x.member===focusMember||(x.member===TEAM&&sharers(x).indexOf(focusMember)>-1))}):list;
   $('#filterNote').innerHTML=selfOnly()?'<span class="label">'+cur.replace('-','.')+' 내 사용 내역</span>':focusMember?esc(memberName(focusMember))+' 님 지출과 팀 공동 지출을 보는 중<button type="button" id="clearF">전체 보기</button>':'<span class="label">'+cur.replace('-','.')+' 사용 내역</span>';
   $('#exp').innerHTML=shown.length?shown.map(function(x){
@@ -1509,10 +1508,10 @@ $('#exp').addEventListener('click',function(e){
     confirmDialog('지출 기록을 지울까요?',memberName(x.member)+' 님의 '+won(x.amount)+' 기록을 지워요.',function(){store.expenses=store.expenses.filter(function(y){return y.id!==x.id});persist();renderAll();toast('지출 기록을 지웠어요')})}
 });
 
-/* ===== 결재 보고서 (PDF): 참가 인원의 예산과 사용 금액. 활동 내용은 활동 보고서에 있어서 넣지 않아요 ===== */
+/* ===== 월별 보고서 (PDF): 고른 달의 비용 합산·결재 내역 다음에 활동별 기록과 영수증 ===== */
 $('#monthPrint').addEventListener('click',function(){
   var bs=[$('#monthPrint'),$('#rpPrint')];bs.forEach(function(b){b.disabled=true});toast('PDF를 만드는 중…');
-  (MODE==='admin'?DB.rpc('obtf_get_receipts',{p_token:PIN}).then(function(r){return r||{}}):Promise.resolve({})).then(payReport).then(function(){toast('결재 보고서를 다운로드했어요')},function(){toast('PDF를 만들지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요')}).then(function(){bs.forEach(function(b){b.disabled=false})});
+  (MODE==='admin'?DB.rpc('obtf_get_receipts',{p_token:PIN}).then(function(r){return r||{}}):Promise.resolve({})).then(function(rc){return loadMine().then(function(){if(!MY)throw new Error('data');return payReport(rc)})}).then(function(){toast('월별 보고서를 다운로드했어요')},function(){toast('PDF를 만들지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요')}).then(function(){bs.forEach(function(b){b.disabled=false})});
 });
 /* 원 단위로 나누고 남는 1원은 앞사람부터 더해서, 개인별 합계가 전체 사용 금액과 꼭 맞아요 */
 function settle(list){
@@ -1522,6 +1521,39 @@ function settle(list){
     var s=sharers(x),q=Math.floor(x.amount/s.length),r=x.amount-q*s.length;
     s.forEach(function(id,i){out[id]=(out[id]||0)+q+(i<r?1:0)});
   });
+  return out;
+}
+/* 활동 한 건의 기록 (예전 활동 보고서 PDF의 구성) */
+var EVN={act:[['overall','전반적인 활동 만족도']],cafe:[['taste','커피 맛'],['menu','메뉴 다양성'],['price','가격 만족도'],['revisit','재방문 의사']],bean:[['aroma','향'],['acidity','산미'],['body','바디감'],['flavor','풍미 및 여운']],gear:[['ease','사용 편의성'],['stable','추출 안정성'],['result','결과물 만족도'],['care','관리 편의성']]};
+function actBlocks(r,i,n,rc){
+  var KO={cafe:'카페',bean:'원두',gear:'장비',act:'활동',old:'소감'},by={},cs=[],beans=[],menus=[],G=[],gi={};
+  MY.cms.filter(function(c){return c.rid===r.id}).forEach(function(c){var k=c.d.author_id||c.id;if(!by[k]||c.at>=by[k].at)by[k]=c});
+  cs=Object.keys(by).map(function(k){return by[k].d}).sort(function(a,b){return String(a.created_at).localeCompare(String(b.created_at))});
+  function put(a,v){if(has(v)&&a.indexOf(v)<0)a.push(v)}
+  function nm(o){var v=o.review_id&&reportById(o.review_id);return v&&v.title||o.label||o.title||''}
+  function parts(d){
+    if(d.v!==2)return has(d.text)||+d.total?[{k:'old',t:'',a:+d.total||null,n:d.text}]:[];
+    var l=[];if(d.cafe)l.push({k:'cafe',t:(MY.cafes[d.cafe.id]||{}).name||d.cafe.name,s:d.cafe.scores,n:d.cafe.note});
+    (d.beans||[]).forEach(function(b){l.push({k:'bean',t:nm(b),s:b.scores,n:b.note})});(d.gear||[]).forEach(function(g){l.push({k:'gear',t:nm(g),s:g.scores,n:g.note})});
+    if(d.act)l.push({k:'act',t:'',s:d.act.scores,n:d.act.note});
+    return l.map(function(x){x.a=evAvg(x.k,x.s);return x}).filter(function(x){return x.a!=null||has(x.n)});
+  }
+  cs.forEach(function(d){if(d.v===2){(d.beans||[]).forEach(function(b){put(beans,nm(b))});put(menus,d.cafe&&d.cafe.menu)}else{put(beans,d.bean);put(menus,d.menu)}
+    parts(d).forEach(function(x){if(x.a==null)return;var k=x.k+x.t;if(!gi[k])G.push(gi[k]={k:x.k,t:x.t,l:[]});gi[k].l.push(x)})});
+  var its=(r.review_ids||[]).map(reportById).filter(Boolean).map(function(v){return v.title}).filter(function(t){return has(t)&&beans.indexOf(t)<0});
+  var ord=['act','cafe','bean','gear','old'];G.sort(function(a,b){return ord.indexOf(a.k)-ord.indexOf(b.k)});
+  function av(a){return a.reduce(function(x,y){return x+y},0)/a.length}
+  var place=(MY.cafes[r.spot_id]||{}).name||r.place;
+  var out=[{br:1},{html:'<div class="pdf-top"><span class="pdf-brand">Activity '+(i+1)+' / '+n+'</span><span class="pdf-doc">'+esc(reportDate(r).replace(/-/g,'.'))+'</span></div><h1 class="pdf-title">'+esc(r.title||'')+'</h1>'},
+    {cls:'kvt',rows:[['활동일',reportDate(r).replace(/-/g,'.')],['장소',place],['참여자',r.participants],['참관인',r.observers],['마신 원두',beans.join(', ')],['마신 메뉴',menus.join(', ')],['원두·장비',its.join(', ')]].filter(function(x){return has(x[1])}).map(function(x){return '<tr><th>'+x[0]+'</th><td>'+esc(x[1])+'</td></tr>'})}];
+  if(has(r.overview))out.push({h:'개요'},{text:r.overview,cls:'lead'});
+  if(has(r.content))out.push({h:'내용'},{text:r.content});
+  var ph=(Array.isArray(r.photos)?r.photos:[]).filter(has);if(ph.length)out.push({h:'활동 사진'},{imgs:ph.slice(0,4)});
+  if(cs.length){out.push({h:'회원 평가'});
+    if(G.length)out.push({cls:'kvt',rows:G.map(function(g){var d=(EVN[g.k]||[]).map(function(k){var a=g.l.map(function(x){return +(x.s||{})[k[0]]}).filter(function(v){return v>=1&&v<=5});return a.length&&g.k!=='act'?k[1]+' '+av(a).toFixed(1):''}).filter(has).join(' · ');
+      return '<tr><th>'+KO[g.k]+'</th><td>'+esc(g.t||(g.k==='act'?'활동 만족도':'소감 별점'))+(d?'<br><span style="color:#666;font-size:12px">'+d+'</span>':'')+'</td><td class="n"><b>'+av(g.l.map(function(x){return x.a})).toFixed(1)+'</b> / 5 ('+g.l.length+'명)</td></tr>'})});
+    cs.forEach(function(d){out.push({html:'<div class="pdf-cm"><b>'+esc(d.author_name||d.name||'익명')+'</b>'+parts(d).map(function(x){return '<div><span class="g">'+KO[x.k]+'</span> '+(x.t?esc(x.t)+' ':'')+(x.a!=null?'<b>'+(+x.a).toFixed(1)+'</b>':'')+(has(x.n)?' “'+esc(x.n)+'”':'')+'</div>'}).join('')+'</div>'})})}
+  if(rc.length){out.push({h:'영수증'});for(var j=0;j<rc.length;j+=2)out.push({imgs:rc.slice(j,j+2),maxH:470,min:.75})}
   return out;
 }
 function payReport(rcm){
@@ -1535,21 +1567,23 @@ function payReport(rcm){
     var act=x.act||x.activity||'',item=String(x.item||'').replace(/^(활동|리뷰): /,''),who=x.member!==TEAM?whoName(x):x.pending?'팀 공동 (활동 미연결)':(function(s){return '팀 공동 ('+(s.length===store.members.length?'전체 회원':s.map(memberName).join(', '))+')'})(sharers(x));
     var what=x.memo||(item&&item!==act?item:'')||'활동 비용';if(x.memo&&x.source!=='report'&&item&&item!==act&&item!==x.memo)what=item+' ('+x.memo+')';
     var lr=x.report_id?reportById(x.report_id):null;return {d:x.actDate||(lr&&reportDate(lr))||x.date,act:act||'–',who:who,what:what,a:x.amount}}).sort(function(a,b){return a.d.localeCompare(b.d)||a.act.localeCompare(b.act)});
-  var f2=function(d){return String(d).slice(5).replace('-','.')};
+  var pays=monthPay(m),paid=paidSum(m);
   var blocks=[
-    {html:'<div class="pdf-top"><span class="pdf-brand">ONE BEAN, THREE FOUR</span><span class="pdf-doc">Payment Report</span></div><h1 class="pdf-title">원두쓰리포 '+md+' 결재 보고서</h1>'},
-    {cls:'kvt',rows:['<tr><th>총 사용 금액</th><td><b style="font-size:17px">'+won(used)+'</b></td></tr>','<tr><th>지출 건수</th><td>'+rows.length+'건</td></tr>']},
+    {html:'<div class="pdf-top"><span class="pdf-brand">ONE BEAN, THREE FOUR</span><span class="pdf-doc">Monthly Report</span></div><h1 class="pdf-title">원두쓰리포 '+md+' 월별 보고서</h1>'},
+    {cls:'kvt',rows:['<tr><th>총 사용 금액</th><td><b style="font-size:17px">'+won(used)+'</b></td></tr>','<tr><th>지출 건수</th><td>'+rows.length+'건</td></tr>','<tr><th>결재 금액</th><td>'+won(paid)+(used-paid>0?' (미정산 '+won(used-paid)+')':'')+'</td></tr>',
+      '<tr><th>활동</th><td>'+(acts.length?acts.length+'회<br>'+acts.map(function(x){return reportDate(x).replace(/-/g,'.')+' '+esc(x.title||'')}).join('<br>'):'없음')+'</td></tr>']},
     {h:'사용 내역'},
     {head:'<tr><th style="width:84px">활동일</th><th style="width:150px">활동명</th><th style="width:150px">사용자</th><th>지출 항목</th><th class="n" style="width:88px">금액(원)</th></tr>',
       rows:rows.map(function(x){return '<tr><td>'+esc(x.d.replace(/-/g,'.'))+'</td><td>'+esc(x.act)+'</td><td>'+esc(x.who)+'</td><td>'+esc(x.what)+'</td><td class="n">'+num(x.a)+'</td></tr>'}).concat(['<tr class="tot"><td colspan="4">합계</td><td class="n">'+num(used)+'</td></tr>'])},
     {h:'사용자별 사용 금액'},
     {head:'<tr><th>이름</th><th class="n">사용 금액(원)</th></tr>',
-      rows:people.map(function(p){return '<tr><td>'+esc(p.name)+'</td><td class="n">'+num(sp[p.id])+'</td></tr>'}).concat(wait?['<tr><td>활동 미연결</td><td class="n">'+num(wait)+'</td></tr>']:[],['<tr class="tot"><td>합계</td><td class="n">'+num(used)+'</td></tr>'])}
+      rows:people.map(function(p){return '<tr><td>'+esc(p.name)+'</td><td class="n">'+num(sp[p.id])+'</td></tr>'}).concat(wait?['<tr><td>활동 미연결</td><td class="n">'+num(wait)+'</td></tr>']:[],['<tr class="tot"><td>합계</td><td class="n">'+num(used)+'</td></tr>'])},
+    {h:'결재 내역'},
+    {head:'<tr><th>결재일</th><th class="n">결재 금액(원)</th></tr>',rows:pays.length?pays.map(function(x){return '<tr><td>'+esc(x.date.replace(/-/g,'.'))+(x.memo?' '+esc(x.memo):'')+'</td><td class="n">'+num(x.amount)+'</td></tr>'}).concat(['<tr class="tot"><td>합계</td><td class="n">'+num(paid)+'</td></tr>']):['<tr><td colspan="2">결재 내역 없음</td></tr>']}
   ];
-  var first=true;acts.forEach(function(x){var im=(rcm[x.id]||[]).slice();
-    if(im.length&&first){blocks.push({h:'영수증'});first=false}
-    for(var i=0;i<im.length;i+=2)blocks.push({imgs:im.slice(i,i+2),maxH:470,min:.75,cap:acts.length>1?f2(reportDate(x))+' '+(x.title||''):''})});
-  return OBTF_PDF(blocks,'원두쓰리포_결재보고서_'+md).then(function(){
+  /* 활동마다 새 쪽에서: 활동 기록 → 사진 → 회원 평가 → 영수증 */
+  acts.forEach(function(x,i){blocks=blocks.concat(actBlocks(x,i,acts.length,rcm[x.id]||[]))});
+  return OBTF_PDF(blocks,'원두쓰리포_월별보고서_'+md).then(function(){
     if(MODE==='admin'){store.approvals=store.approvals||{};store.approvals[m]=Object.assign({},store.approvals[m]||{},{printed_at:today()});persist();renderRp()}
   });
 }

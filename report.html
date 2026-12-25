@@ -581,30 +581,6 @@ html,body{height:auto}
   .sec-h h2{font-size:28px}
 }
 
-/* ================= PDF (A4) ================= */
-.pdf-host{position:fixed;left:-12000px;top:0;width:794px;pointer-events:none}
-.pdf-page{position:relative;width:794px;height:1123px;padding:56px 60px 0;background:#fff;color:#111;font-family:var(--ko);font-size:14px;line-height:1.65;overflow:hidden}
-.pdf-box{display:flow-root}
-.pdf-top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #111;padding-bottom:9px}
-.pdf-brand{font-family:var(--serif);font-size:17px}
-.pdf-doc{font-family:var(--en);font-size:12px;color:#555}
-.pdf-title{margin:22px 0 14px;font-size:26px;font-weight:600;line-height:1.35}
-.pdf-h{margin:0;padding:24px 0 8px;font-size:14px;font-weight:600}
-.pdf-t{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;border-top:1px solid #111}
-.pdf-t th,.pdf-t td{border-bottom:1px solid #D5D0C6;padding:7px 9px;text-align:left;vertical-align:top}
-.pdf-t th{background:#F4F1EB;font-weight:600;white-space:nowrap}
-.pdf-t.kvt th{width:92px}
-.pdf-t .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.pdf-t .tot td{font-weight:600;background:#F4F1EB}
-.pdf-p{margin:0;white-space:pre-wrap}
-.pdf-p.lead{font-weight:500}
-.pdf-phr{display:flex}
-.pdf-phr img{flex:none;max-width:none}
-.pdf-ph{padding-bottom:12px}
-.pdf-cap{height:20px;font-size:11px;line-height:20px;color:#555}
-.pdf-cm{padding:9px 0;border-bottom:1px solid #D5D0C6;font-size:13px}
-.pdf-cm .g{color:#666;font-size:12px}
-.pdf-foot{position:absolute;left:60px;right:60px;bottom:28px;display:flex;justify-content:space-between;font-size:11px;color:#777}
 /* html2canvas가 글자 높이를 정확히 재도록 */
 body>div>img{display:inline!important}
 .cm-acts{display:flex;gap:14px;align-self:start}
@@ -1016,88 +992,6 @@ select.combo.ta-on{display:none!important}
 <div class="toast" id="toast" role="status"></div>
 
 <script>
-/* PDF 다운로드: 내용을 A4 쪽으로 나눠 담고(표는 행, 글은 단어, 사진은 묶음 단위) PDF 파일로 저장해요 */
-(function(){
-  var W=794,H=1123,PX=60,TOP=56,MAX=H-TOP-72,CW=W-PX*2;
-  var LIBS=['https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js','https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js'];
-  function lib(u){return new Promise(function(ok,no){if(document.querySelector('script[data-lib="'+u+'"][data-ok]')){ok();return}var s=document.createElement('script');s.src=u;s.setAttribute('data-lib',u);s.onload=function(){s.setAttribute('data-ok','1');ok()};s.onerror=function(){s.remove();no(new Error('lib'))};document.head.appendChild(s)})}
-  function esc(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-  function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
-  function loadImg(src){return new Promise(function(ok){var i=new Image();i.onload=function(){ok({src:src,ar:i.naturalWidth/i.naturalHeight||1})};i.onerror=function(){ok(null)};i.src=src})}
-  function layout(host,blocks){
-    var pages=[],box=null,head=null;
-    function page(){var p=el('div','pdf-page');box=el('div','pdf-box');p.appendChild(box);host.appendChild(p);pages.push(p)}
-    function over(){return box.offsetHeight>MAX}
-    /* 제목은 바로 다음 내용과 늘 같은 쪽에 */
-    function put(e){
-      var list=head?[head,e]:[e];head=null;list.forEach(function(x){box.appendChild(x)});
-      if(over()&&box.children.length>list.length){list.forEach(function(x){x.remove()});page();list.forEach(function(x){box.appendChild(x)})}
-    }
-    function table(b){
-      var t,tb;function start(){t=el('table','pdf-t '+(b.cls||''),(b.head?'<thead>'+b.head+'</thead>':'')+'<tbody></tbody>');tb=t.querySelector('tbody')}
-      start();b.rows.forEach(function(r,i){
-        var h=el('table','','<tbody>'+r+'</tbody>'),tr=h.querySelector('tr');
-        if(i===0){tb.appendChild(tr);put(t);return}
-        tb.appendChild(tr);if(over()&&tb.children.length>1){tr.remove();page();start();tb.appendChild(tr);box.appendChild(t)}
-      });
-    }
-    function text(b){
-      String(b.text).split('\n').forEach(function(line){
-        var words=line.split(/(\s+)/),guard=0;
-        while(guard++<200){
-          var p=el('p','pdf-p '+(b.cls||''));p.textContent=words.join('')||'\u00a0';put(p);
-          if(!over())return;
-          var lo=0,hi=words.length;while(lo<hi){var mid=(lo+hi+1)>>1;p.textContent=words.slice(0,mid).join('')||'\u00a0';if(over())hi=mid-1;else lo=mid}
-          if(!lo){if(words.length===1&&line.length>1&&words[0].length>1){words=words[0].split('');continue}return}
-          p.textContent=words.slice(0,lo).join('');words=words.slice(lo);page();
-        }
-      });
-    }
-    /* 사진: 자르지 않고 비율 그대로. 한 묶음이 한 쪽에 들어가도록 크기를 맞춰요 */
-    function photos(b){
-      var im=b.imgs.filter(Boolean),gap=8;if(!im.length){head=null;return}
-      var rows=im.length<4?[im]:[im.slice(0,2),im.slice(2)];
-      if(im.length===3&&im[0].ar+im[1].ar+im[2].ar>3.2)rows=[im.slice(0,1),im.slice(1)];
-      var hs=rows.map(function(r){var s=r.reduce(function(a,x){return a+x.ar},0);return Math.min(b.maxH||400,(CW-gap*(r.length-1))/s)});
-      var cap=b.cap?20:0,total=hs.reduce(function(a,x){return a+x},0)+gap*(rows.length-1)+cap;
-      var hh=0;if(head){box.appendChild(head);hh=box.offsetHeight;head.remove()}else hh=box.offsetHeight;
-      var room=MAX-hh-12,k=1;
-      if(total>room){if(room/total>=(b.min||.6))k=(room-cap)/(total-cap);else{page();var full=MAX-60;if(total>full)k=(full-cap)/(total-cap)}}
-      var g=el('div','pdf-ph');
-      rows.forEach(function(r,i){var d=el('div','pdf-phr');if(i)d.style.marginTop=gap*k+'px';r.forEach(function(x,j){var m=el('img');m.src=x.src;m.style.height=Math.floor(hs[i]*k)+'px';m.style.width=Math.floor(hs[i]*k*x.ar)+'px';if(j)m.style.marginLeft=gap+'px';d.appendChild(m)});g.appendChild(d)});
-      if(b.cap)g.appendChild(el('div','pdf-cap',esc(b.cap)));
-      put(g);
-    }
-    page();
-    blocks.forEach(function(b){if(!b)return;
-      if(b.h!=null)head=el('h2','pdf-h',esc(b.h));
-      else if(b.rows){if(b.rows.length)table(b);else head=null}
-      else if(b.text!=null)text(b);else if(b.imgs)photos(b);else put(el('div','',b.html))});
-    pages.forEach(function(p,i){p.appendChild(el('div','pdf-foot','<span>원두쓰리포</span><span>'+(i+1)+' / '+pages.length+'</span>'))});
-    return pages;
-  }
-  window.OBTF_PDF=function(blocks,name){
-    var host=el('div','pdf-host');host.setAttribute('aria-hidden','true');
-    return Promise.all(LIBS.map(lib)).then(function(){
-      return Promise.all(blocks.filter(function(b){return b&&b.imgs}).map(function(b){return Promise.all(b.imgs.map(loadImg)).then(function(r){b.imgs=r})}));
-    }).then(function(){
-      document.body.appendChild(host);
-      /* 글꼴을 먼저 불러와야 쪽 나눔이 정확해요 */
-      layout(host,blocks);
-      return document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,new Promise(function(ok){setTimeout(ok,4000)})]):null;
-    }).then(function(){
-      host.innerHTML='';var pages=layout(host,blocks);
-      return Promise.all(Array.prototype.map.call(host.querySelectorAll('img'),function(i){return i.decode?i.decode().catch(function(){}):null})).then(function(){return pages});
-    }).then(function(pages){
-      var doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});
-      return pages.reduce(function(pr,p,i){return pr.then(function(){
-        return window.html2canvas(p,{scale:2,backgroundColor:'#ffffff',logging:false,windowWidth:1200,ignoreElements:function(e){return e.parentNode===document.body&&e!==host&&e.tagName!=='STYLE'}});
-      }).then(function(cv){if(i)doc.addPage();doc.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',0,0,210,297);cv.width=cv.height=0})},Promise.resolve()).then(function(){doc.save(String(name).replace(/[\\\/:*?"<>|\s]+/g,'_')+'.pdf')});
-    }).then(function(){host.remove()},function(e){host.remove();throw e});
-  };
-})();
-</script>
-<script>
 (function(){
 'use strict';
 
@@ -1498,14 +1392,14 @@ function renderView(){
   var photos=r.photos;curPhoto=Math.min(curPhoto,Math.max(0,photos.length-1));
   $('#view').innerHTML=
     '<div class="v-bar"><button type="button" class="back" data-v="close">'+IC.back+'목록으로</button>'+
-      '<div class="v-acts">'+(isMember()?'<button type="button" class="lnk" data-v="dl" aria-label="보고서 다운로드">다운로드</button>':'')+(canEdit(r)?'<button type="button" class="lnk" data-v="edit">수정</button><button type="button" class="lnk del" data-v="del">삭제</button>':'')+'</div></div>'+
+      '<div class="v-acts">'+(canEdit(r)?'<button type="button" class="lnk" data-v="edit">수정</button><button type="button" class="lnk del" data-v="del">삭제</button>':'')+'</div></div>'+
     '<div class="v-in">'+
       '<div class="label">'+esc([fmtDate(r.date),r.place].filter(has).join(' · '))+'</div>'+
       '<h1 class="v-title" style="font-size:clamp(28px,3.4vw,40px);margin-top:12px">'+esc(r.title)+'</h1>'+(r.author_name?'<p style="margin:8px 0 0;font-size:13.5px;color:var(--grey)">기록 '+esc(r.author_name)+'</p>':'')+
       '<div class="gal"><div class="main">'+(photos[curPhoto]?'<img src="'+photos[curPhoto]+'" alt="활동 사진 '+(curPhoto+1)+'">':'<div class="ph">'+esc(String(r.title).charAt(0)||'·')+'</div>')+'</div>'+
         (photos.length>1?'<div class="thumbs">'+photos.map(function(p,i){return '<button type="button" data-ph="'+i+'" aria-pressed="'+(i===curPhoto)+'" aria-label="사진 '+(i+1)+' 보기"><img src="'+p+'" alt=""></button>'}).join('')+'</div>':'')+'</div>'+
       secHtml(r)+evalSec(r)+costSec(r)+
-      '<div class="v-foot"><button type="button" class="btn sm" data-v="close">목록으로</button>'+(isMember()?'<button type="button" class="btn sm" data-v="dl">보고서 다운로드</button>':'')+(canEdit(r)?'<button type="button" class="btn sm" data-v="edit">수정</button><button type="button" class="btn sm" data-v="del" style="color:var(--cherry)">삭제</button>':'')+'</div>'+
+      '<div class="v-foot"><button type="button" class="btn sm" data-v="close">목록으로</button>'+(canEdit(r)?'<button type="button" class="btn sm" data-v="edit">수정</button><button type="button" class="btn sm" data-v="del" style="color:var(--cherry)">삭제</button>':'')+'</div>'+
     '</div>';
 }
 $('#view').addEventListener('change',function(e){
@@ -1530,7 +1424,7 @@ $('#view').addEventListener('click',function(e){
   var b=e.target.closest('[data-v]');
   if(b){var a=b.getAttribute('data-v');
     var rr=byId(state.openId);
-    if(a==='close')closeView();else if(a==='edit'){if(!ONLINE){toast('서버에 연결된 뒤에 수정할 수 있어요');return}requireOwner('reports',state.openId,'이 보고서',function(p){editPin=p;loadCosts().then(function(){openEditor(state.openId)})})}else if(a==='del'){if(!ONLINE){toast('서버에 연결된 뒤에 삭제할 수 있어요');return}requireOwner('reports',state.openId,'이 보고서',function(p){askDelete(state.openId,p)})}else if(a==='dl'){if(!isMember()){OBTF_AUTH.open('login');return}downloadReport(state.openId)}else if(a==='rcsave')saveReceiptsAll(state.openId);
+    if(a==='close')closeView();else if(a==='edit'){if(!ONLINE){toast('서버에 연결된 뒤에 수정할 수 있어요');return}requireOwner('reports',state.openId,'이 보고서',function(p){editPin=p;loadCosts().then(function(){openEditor(state.openId)})})}else if(a==='del'){if(!ONLINE){toast('서버에 연결된 뒤에 삭제할 수 있어요');return}requireOwner('reports',state.openId,'이 보고서',function(p){askDelete(state.openId,p)})}else if(a==='rcsave')saveReceiptsAll(state.openId);
     return}
   if(e.target.closest('[data-auth-in]')){OBTF_AUTH.open('login');return}
   var p=e.target.closest('[data-ph]');if(p){curPhoto=+p.getAttribute('data-ph');renderView();return}
@@ -1599,32 +1493,6 @@ function delComment(cid){
       DB.rpc('delete_item',{p_tbl:'comments',p_id:cid,p_token:p}).then(function(){r.comments=r.comments.filter(function(x){return x.id!==cid});persist();renderAll();toast('평가를 지웠어요')},function(e){toast(dbErr(e))});
     },'지우기');
   });
-}
-
-/* ---------- 활동 보고서 PDF ----------
-   결재 보고서와 함께 올리므로 참가 인원·비용은 결재 보고서에만 넣어요 */
-function pdfRows(r){
-  var dk=drankOf(r),its=r.review_ids.map(rvById).filter(Boolean).map(function(v){return v.title}).filter(function(t){return dk.beans.indexOf(t)<0});
-  return [['날짜',fmtDate(r.date)],['장소',r.place],['참관인',r.observers],['마신 원두',dk.beans.join(', ')],['마신 메뉴',dk.menus.join(', ')],['원두·장비',its.join(', ')]].filter(function(x){return has(x[1])});
-}
-var pdfBusy=false;
-function downloadReport(id){
-  var r=byId(id);if(!r||pdfBusy)return;pdfBusy=true;toast('PDF를 만드는 중…');
-  var gs=evGroups(r),old=scoreAvg(r);
-  var sums=gs.map(function(x){return '<tr><th>'+EVAL[x.kind].t.replace(' 평가','')+'</th><td>'+esc(x.kind==='act'?'활동 만족도':x.title)+(x.kind==='act'?'':'<br><span style="color:#666;font-size:12px">'+EVAL[x.kind].items.map(function(k){var a=x.list.map(function(q){return q[k[0]]}).filter(Boolean);return a.length?k[1]+' '+evFx(a.reduce(function(p,q){return p+q},0)/a.length):''}).filter(has).join(' · ')+'</span>')+'</td><td class="n"><b>'+evFx(x.avg)+'</b> / 5 ('+x.n+'명)</td></tr>'});
-  if(old)sums.push('<tr><th>소감</th><td>'+old.rows.map(function(x){return esc(x.k[1])+' '+fx1(x.avg)}).join(' · ')+'</td><td class="n"><b>'+fx1(old.avg)+'</b> / 5 ('+old.n+'명)</td></tr>');
-  var blocks=[
-    {html:'<div class="pdf-top"><span class="pdf-brand">ONE BEAN, THREE FOUR</span><span class="pdf-doc">Activity Report</span></div><h1 class="pdf-title">'+esc(r.title)+'</h1>'},
-    {cls:'kvt',rows:pdfRows(r).map(function(x){return '<tr><th>'+x[0]+'</th><td>'+esc(x[1])+'</td></tr>'})}
-  ];
-  if(has(r.overview))blocks.push({h:'개요'},{text:r.overview,cls:'lead'});
-  if(has(r.content))blocks.push({h:'내용'},{text:r.content});
-  if(r.photos.length)blocks.push({h:'활동 사진'},{imgs:r.photos.slice()});
-  if(r.comments.length){blocks.push({h:'회원 평가'});if(sums.length)blocks.push({cls:'kvt',rows:sums});
-    latestBy(r.comments).forEach(function(c){blocks.push({html:'<div class="pdf-cm"><b>'+esc(c.name)+'</b>'+
-      (c.v===2?evShowRows(c).map(function(x){return '<div><span class="g">'+x.k+'</span> '+(x.t?esc(x.t)+' ':'')+(x.a!=null?'<b>'+evFx(x.a)+'</b>':'')+(has(x.n)?' “'+esc(x.n)+'”':'')+'</div>'}).join('')
-        :'<div>'+esc(c.text)+'</div>'+([pickText(c),scoreText(c)].filter(has).length?'<div class="g">'+esc([pickText(c),scoreText(c)].filter(has).join(' · '))+'</div>':''))+'</div>'})})}
-  OBTF_PDF(blocks,'원두쓰리포_활동보고서_'+(r.date?r.date.replace(/-/g,'.')+'_':'')+r.title).then(function(){pdfBusy=false;toast('활동 보고서를 다운로드했어요')},function(){pdfBusy=false;toast('PDF를 만들지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요')});
 }
 
 /* ---------- editor ---------- */
@@ -2248,14 +2116,14 @@ loadRemote().then(function(){
   var fq=/[?&]f=todo/.test(location.search),pq=(/[?&]plan=([^&#]+)/.exec(location.search)||[])[1];
   if(fq){setRT('report');LF='todo';renderList()}
   if(pq&&isMember())loadPlan().then(function(){var pp=(PLAN||[]).filter(function(x){return x.id===decodeURIComponent(pq)})[0];try{history.replaceState(null,'',location.pathname)}catch(e){}if(pp)openEditor(null,pp)});
-  var m=/^#r-(.+)$/.exec(location.hash),act=(/[?&]act=(dl|rcsave)/.exec(location.search)||[])[1];
+  var m=/^#r-(.+)$/.exec(location.hash),act=(/[?&]act=(rcsave)/.exec(location.search)||[])[1];
   var ed=(/[?&]edit=([^&#]+)/.exec(location.search)||[])[1];
   if(m&&byId(decodeURIComponent(m[1]))){var rid=decodeURIComponent(m[1]);openView(rid);
     if(act||ed){try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}
     if(/[?&]ev=1/.test(location.search)){try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
       loadCafes().then(function(){OBTF_AUTH.require(function(){var rr=byId(rid);if(!rr)return;EVOPEN=rid;renderView();var t=$('#cmForm')||$('#cmSec');if(t)t.scrollIntoView({block:'start'})})})}
     if(ed)loadCafes().then(function(){startEdit(decodeURIComponent(ed))});
-    if(act)loadCosts().then(function(){if(act==='dl')downloadReport(rid);else saveReceiptsAll(rid)});}
+    if(act)loadCosts().then(function(){saveReceiptsAll(rid)});}
   return loadCosts()});
 })();
 </script>
