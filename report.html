@@ -1647,7 +1647,7 @@ function renderItems(){
     var kind='<span class="ik">'+(it.category==='gear'?'장비':'원두')+'</span>';
     var x='<button type="button" class="xbtn" data-irm="'+i+'" aria-label="'+(it.isNew?'빼기':'연결 끊기')+'">'+IC.x+'</button>';
     var lock=!it.isNew&&!it.canEdit,amt='<span class="ipay"><select data-ik="payer" aria-label="비용"'+(lock?' disabled':'')+'><option value="">팀</option><option value="1"'+(it.personal?' selected':'')+'>개인</option></select>'+
-      '<input class="in iamt" data-ik="amount" type="number" min="0" step="100" inputmode="numeric" placeholder="금액(원)" value="'+(it.personal?0:(it.amount===''||it.amount==null?'':it.amount))+'" aria-label="금액"'+(lock||it.personal?' disabled':'')+'></span>';
+      (it.personal?'':'<input class="in iamt" data-ik="amount" type="number" min="0" step="100" inputmode="numeric" placeholder="금액(원)" value="'+(it.amount===''||it.amount==null?'':it.amount)+'" aria-label="금액"'+(lock?' disabled':'')+'>')+'</span>';
     if(it.isNew)return '<div class="irow" data-ii="'+i+'">'+kind+
       '<input class="in" data-ik="title" maxlength="80" placeholder="'+(it.category==='gear'?'제품 이름 (예: 웨이브 185 드리퍼)':'원두 이름 (예: 예가체프 G1)')+'" value="'+esc(it.title)+'" aria-label="제품 이름">'+
       (it.category==='gear'?'<span class="isub isel"><select data-ik="sub" aria-label="장비 종류">'+gtOpts(it.sub)+'</select></span>'

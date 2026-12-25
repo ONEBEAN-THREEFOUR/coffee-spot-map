@@ -444,6 +444,13 @@ button{cursor:pointer}
 
 .cm-acts{display:flex;gap:14px;align-self:start}
 a.cm-del{display:inline-flex;align-items:center}
+.srct{display:inline-flex;align-items:center;height:20px;padding:0 7px;margin-left:8px;font-size:11.5px;font-weight:600;line-height:1;vertical-align:2px;white-space:nowrap;border:1px solid var(--rule);color:var(--grey)}
+.srct.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.kline .srct{margin-left:0;height:22px}
+.cm-g{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:20px 0 0;padding-bottom:8px;border-bottom:1px solid var(--ink);font-size:14.5px;font-weight:600;min-height:40px}
+.cm-g small{font-family:var(--en);font-weight:400;font-size:13px;color:var(--grey);margin-left:4px}
+.cm-form .r{justify-content:flex-end}
+#cmForm,#cmSec{scroll-margin-top:72px}
 /* 로그인 버튼 */
 .hdr-r{display:flex;align-items:center;gap:10px}
 .auth-btn{min-height:36px;padding:0 14px;border:1px solid var(--ink);background:var(--paper);font-size:13px;font-weight:500;white-space:nowrap}
@@ -1116,11 +1123,26 @@ function cmList(c){return CMTS[c.id]||[]}
 /* 별점 = 회원 코멘트 별점 평균 (코멘트가 없으면 예전에 등록한 점수) */
 function cafeScore(c){var a=cmList(c).map(function(x){return x.score}).filter(function(x){return x!=null});return a.length?Math.round(a.reduce(function(x,y){return x+y},0)/a.length*10)/10:c.taste.overall}
 function scoreCount(c){return cmList(c).filter(function(x){return x.score!=null}).length}
-function cmFormHtml(){return '<div class="ev-sec" style="border:0;padding:0"><div class="ev-hd"><h4>카페 평가</h4><span class="ev-avg" data-evavg="cafe">'+(evAvg('cafe',cmS)==null?'점수를 눌러 주세요':'평균 <b>'+evFx(evAvg('cafe',cmS))+'</b> / 5')+'</span></div>'+evRows('cafe','cafe',cmS)+'</div>'}
+/* 활동 리뷰(활동 보고서에서 온 평가)와 개인 리뷰(여기서 직접 쓴 평가) */
+var cmOpen=false,cmEdit='';
+function cmReset(){cmS={};cmNote='';cmOpen=false;cmEdit=''}
+function cmGroups(list,li){
+  var act=list.filter(function(x){return x.src}),me=list.filter(function(x){return !x.src});
+  function ul(a){return '<ul class="cm-list">'+a.map(li).join('')+'</ul>'}
+  return (act.length?'<h4 class="cm-g"><span>활동 리뷰<small>'+act.length+'</small></span></h4>'+ul(act):'')+
+    '<h4 class="cm-g"><span>개인 리뷰<small>'+me.length+'</small></span>'+(cmOpen?'':'<button type="button" class="btn sm" data-cmopen>개인 리뷰 추가</button>')+'</h4>'+
+    (cmOpen?cmFormHtml():'')+(me.length?ul(me):(cmOpen?'':'<p class="cm-empty">아직 없어요.</p>'));
+}
+function cmFormHtml(){var K='cafe',a=evAvg(K,cmS);
+  return '<div class="cm-form" id="cmForm"><div class="ev-sec" style="border:0;padding:0"><div class="ev-hd"><h4>개인 리뷰 '+(cmEdit?'수정':'쓰기')+'</h4><span class="ev-avg" data-evavg="cafe">'+(a==null?'점수를 눌러 주세요':'평균 <b>'+evFx(a)+'</b> / 5')+'</span></div>'+evRows(K,'cafe',cmS)+'</div>'+
+    '<textarea class="ta" id="cmText" maxlength="1000" style="min-height:110px" placeholder="'+esc(EVAL[K].note)+'" aria-label="개인 리뷰 내용">'+esc(cmNote)+'</textarea>'+
+    '<div class="r"><button type="button" class="btn sm" data-cmcancel>취소</button><button type="button" class="btn sm pri" id="cmAdd">'+(cmEdit?'수정 저장':'저장하기')+'</button></div></div>';
+}
+function cmShow(){var f=$('#cmForm');if(f)f.scrollIntoView({behavior:'smooth',block:'start'})}
 function commentsHtml(c){
   var list=cmList(c),au=OBTF_AUTH.get();
   return '<section class="sec" id="cmSec"><h3>회원 평가 '+list.length+'</h3>'+
-    (list.length?'<ul class="cm-list">'+list.map(function(x){return '<li><span><span class="cm-name">'+esc(x.name)+'</span>'+(x.created_at?'<span class="cm-date">'+fmtDate(String(x.created_at).slice(0,10))+'</span>':'')+''+(x.score!=null?'<span class="cm-score">'+ratingHtml(x.score,12)+'</span>':'')+(x.scores&&evLine('cafe',x.scores)?'<span class="cm-src">'+esc(evLine('cafe',x.scores))+'</span>':'')+(x.src?'<span class="cm-src">활동 보고서 평가 · <a href="report.html#r-'+encodeURIComponent(x.src.rid)+'">'+esc(x.src.title)+'</a>'+([x.src.bean?'원두 '+x.src.bean:'',x.src.menu?'메뉴 '+x.src.menu:''].filter(has).length?'<br>'+esc([x.src.bean?'원두 '+x.src.bean:'',x.src.menu?'메뉴 '+x.src.menu:''].filter(has).join(' · ')):'')+'</span>':'')+'</span>'+(canEdit(x)?'<span class="cm-acts">'+(x.src?'<a class="cm-del" href="report.html?edit='+encodeURIComponent(x.src.cid)+'#r-'+encodeURIComponent(x.src.rid)+'">수정</a>':'<button type="button" class="cm-del" data-cedit="'+x.id+'">수정</button>'+'<button type="button" class="cm-del" data-cdel="'+x.id+'">지우기</button>')+'</span>':'<span></span>')+(has(x.text)?'<p class="cm-text">'+esc(x.text)+'</p>':'')+'</li>'}).join('')+'</ul>':'<p class="cm-empty">아직 평가가 없어요.</p>')+
+    cmGroups(list,function(x){return '<li><span><span class="cm-name">'+esc(x.name)+'</span>'+(x.created_at?'<span class="cm-date">'+fmtDate(String(x.created_at).slice(0,10))+'</span>':'')+''+(x.score!=null?'<span class="cm-score">'+ratingHtml(x.score,12)+'</span>':'')+(x.scores&&evLine('cafe',x.scores)?'<span class="cm-src">'+esc(evLine('cafe',x.scores))+'</span>':'')+(x.src?'<span class="cm-src"><a href="report.html#r-'+encodeURIComponent(x.src.rid)+'">'+esc(x.src.title)+'</a>'+([x.src.bean?'원두 '+x.src.bean:'',x.src.menu?'메뉴 '+x.src.menu:''].filter(has).length?'<br>'+esc([x.src.bean?'원두 '+x.src.bean:'',x.src.menu?'메뉴 '+x.src.menu:''].filter(has).join(' · ')):'')+'</span>':'')+'</span>'+(canEdit(x)?'<span class="cm-acts">'+(x.src?'<a class="cm-del" href="report.html?edit='+encodeURIComponent(x.src.cid)+'#r-'+encodeURIComponent(x.src.rid)+'">수정</a>':'<button type="button" class="cm-del" data-cedit="'+x.id+'">수정</button>'+'<button type="button" class="cm-del" data-cdel="'+x.id+'">지우기</button>')+'</span>':'<span></span>')+(has(x.text)?'<p class="cm-text">'+esc(x.text)+'</p>':'')+'</li>'})+
     '<p class="cm-empty" style="border:0"><a href="report.html">활동 보고서에서 평가하기</a></p>'+
   '</section>';
 }
@@ -1132,20 +1154,25 @@ function addComment(){
   var scs=evScores('cafe',cmS),avg=evAvg('cafe',scs);
   if(!text&&avg==null){toast('점수나 한 줄 의견을 남겨 주세요');return}
   if(!ONLINE||c.is_sample){toast('서버에 저장된 카페에만 코멘트를 남길 수 있어요');return}
-  var tid='ct_'+c.id,d={id:uid('c_'),author_id:au.id,author_name:au.name,name:au.name,v:2,scores:scs,score:avg,text:text,created_at:new Date().toISOString()};
+  var old=cmEdit?cmList(c).filter(function(x){return x.id===cmEdit})[0]:null;
+  if(cmEdit&&!old){cmReset();refreshDetail();toast('지워진 리뷰예요');return}
+  var now=new Date().toISOString(),part={v:2,scores:scs,score:avg,text:text},tid='ct_'+c.id;
+  var d=old?Object.assign({},old.raw,part,{updated_at:now}):Object.assign({id:uid('c_'),author_id:au.id,author_name:au.name,name:au.name,created_at:now},part);
   $('#cmAdd').disabled=true;
-  (THREADS[c.id]?Promise.resolve():DB.rpc('save_item',{p_tbl:'reports',p_id:tid,p_data:{kind:'cafe_thread',cafe_id:c.id,cafe_name:c.name,created_at:d.created_at},p_token:au.token}).then(function(){THREADS[c.id]=1}))
+  (THREADS[c.id]?Promise.resolve():DB.rpc('save_item',{p_tbl:'reports',p_id:tid,p_data:{kind:'cafe_thread',cafe_id:c.id,cafe_name:c.name,created_at:now},p_token:au.token}).then(function(){THREADS[c.id]=1}))
   .then(function(){return DB.rpc('save_item',{p_tbl:'comments',p_id:d.id,p_data:d,p_token:au.token,p_report_id:tid})})
-  .then(function(){(CMTS[c.id]=CMTS[c.id]||[]).push({raw:d,id:d.id,author_id:au.id,name:au.name,score:avg,scores:scs,text:text,created_at:d.created_at});cmS={};cmNote='';
-    renderAll();refreshDetail();var sct=$('#cmSec');if(sct)sct.scrollIntoView({behavior:'smooth',block:'start'});toast('평가를 남겼어요')},
+  .then(function(){
+    if(old)Object.assign(old,{raw:d,score:avg,scores:scs,text:text});else(CMTS[c.id]=CMTS[c.id]||[]).push({raw:d,id:d.id,author_id:au.id,name:au.name,score:avg,scores:scs,text:text,created_at:now});
+    cmReset();renderAll();refreshDetail();var sct=$('#cmSec');if(sct)sct.scrollIntoView({behavior:'smooth',block:'start'});toast(old?'개인 리뷰를 수정했어요':'개인 리뷰를 저장했어요')},
     function(e){var b=$('#cmAdd');if(b)b.disabled=false;toast(dbErr(e))});
 }
 function editComment(id){
   var c=cafeById(state.selectedId),x=c&&cmList(c).filter(function(y){return y.id===id})[0];if(!x)return;
   OBTF_AUTH.require(function(a){
     if(!(a.role==='admin'||x.author_id===a.id)){toast('내가 쓴 글만 고칠 수 있어요');return}
+    if(x.scores){cmS=Object.assign({},x.scores);cmNote=x.text;cmOpen=true;cmEdit=id;refreshDetail();cmShow();return}
     editText(x.text,function(v){var d=Object.assign({},x.raw,{text:v,updated_at:new Date().toISOString()});
-      DB.rpc('save_item',{p_tbl:'comments',p_id:id,p_data:d,p_token:a.token,p_report_id:'ct_'+c.id}).then(function(){x.text=v;x.raw=d;renderAll();refreshDetail();toast('평가를 수정했어요')},function(e){toast(dbErr(e))})});
+      DB.rpc('save_item',{p_tbl:'comments',p_id:id,p_data:d,p_token:a.token,p_report_id:'ct_'+c.id}).then(function(){x.text=v;x.raw=d;renderAll();refreshDetail();toast('리뷰를 수정했어요')},function(e){toast(dbErr(e))})});
   });
 }
 function delComment(id){
@@ -1153,7 +1180,7 @@ function delComment(id){
   OBTF_AUTH.require(function(a){
     if(!(a.role==='admin'||x.author_id===a.id)){toast('내가 쓴 글만 지울 수 있어요');return}
     confirmDialog('코멘트를 지울까요?','‘'+x.name+'’ 님의 코멘트와 별점을 지워요. 되돌릴 수 없어요.',function(){
-      DB.rpc('delete_item',{p_tbl:'comments',p_id:id,p_token:a.token}).then(function(){CMTS[c.id]=cmList(c).filter(function(y){return y.id!==id});renderAll();refreshDetail();toast('코멘트를 지웠어요')},function(e){toast(dbErr(e))});
+      DB.rpc('delete_item',{p_tbl:'comments',p_id:id,p_token:a.token}).then(function(){CMTS[c.id]=cmList(c).filter(function(y){return y.id!==id});if(cmEdit===id)cmReset();renderAll();refreshDetail();toast('코멘트를 지웠어요')},function(e){toast(dbErr(e))});
     },'지우기');
   });
 }
@@ -1351,7 +1378,7 @@ function softSelect(id){
   state.selectedId=id;if(mapReady&&cafeById(id)&&cafeById(id).pin&&!overlays[id])renderPins();
   markActive();focusMap(cafeById(id));
 }
-function openDetail(id){if(state.selectedId!==id){cmS={};cmNote=''}
+function openDetail(id){if(state.selectedId!==id)cmReset();
   var c=cafeById(id);if(!c)return;
     state.selectedId=id;state.detailOpen=true;
   if(mapReady&&c.pin&&!overlays[id])renderPins();
@@ -1371,6 +1398,8 @@ function handleDetailAct(e){
   var eb=e.target.closest('[data-evs]');if(eb){evToggle(cmS,eb);var k=eb.getAttribute('data-evk');var root=eb.closest('.ev-sec');
     Array.prototype.forEach.call(root.querySelectorAll('[data-evk="'+k+'"]'),function(x){x.setAttribute('aria-pressed',String(+x.getAttribute('data-evn')===cmS[k]))});
     var al=root.querySelector('[data-evavg]');if(al)al.innerHTML=evAvg('cafe',cmS)==null?'점수를 눌러 주세요':'평균 <b>'+evFx(evAvg('cafe',cmS))+'</b> / 5';return}
+  if(e.target.closest('[data-cmopen]')){OBTF_AUTH.require(function(){cmReset();cmOpen=true;refreshDetail();cmShow()});return}
+  if(e.target.closest('[data-cmcancel]')){cmReset();refreshDetail();return}
   if(e.target.closest('#cmAdd')){addComment();return}
   if(e.target.closest('[data-auth-in]')){OBTF_AUTH.open('login');return}
   var ce=e.target.closest('[data-cedit]');if(ce){editComment(ce.getAttribute('data-cedit'));return}

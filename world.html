@@ -911,7 +911,7 @@ function evalsHtml(ev){
   var s=ev.map(function(n){return n.total}).filter(function(v){return v!=null}),reps={},links=[];
   ev.forEach(function(n){if(n.rid&&!reps[n.rid]){reps[n.rid]=1;links.push(repLink(n))}});
   return (s.length?'<span class="bev"><strong>'+(s.reduce(function(a,b){return a+b},0)/s.length).toFixed(1)+'</strong> / 5 · '+s.length+'명</span>':'')+
-    '<ul class="bevs">'+ev.map(function(n){return '<li><strong>'+esc(n.name)+(n.total!=null?' '+n.total.toFixed(1):'')+'</strong>'+(n.line?'<span>'+esc(n.line)+'</span>':'')+(has(n.note)?'<span class="q">“'+esc(n.note)+'”</span>':'')+'</li>'}).join('')+'</ul>'+
+    '<ul class="bevs">'+ev.map(function(n){return '<li><strong>'+esc(n.name)+(n.total!=null?' '+n.total.toFixed(1):'')+'</strong><span>'+(n.rid?'활동':'개인')+(n.line?' · '+esc(n.line):'')+'</span>'+(has(n.note)?'<span class="q">“'+esc(n.note)+'”</span>':'')+'</li>'}).join('')+'</ul>'+
     (links.length?'<span>활동 보고서 '+links.join(', ')+'</span>':'');
 }
 function count(ko){return REC[ko].cafes.length+REC[ko].notes.length}
