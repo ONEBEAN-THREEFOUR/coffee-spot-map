@@ -444,6 +444,10 @@ button{cursor:pointer}
 
 .cm-acts{display:flex;gap:14px;align-self:start}
 a.cm-del{display:inline-flex;align-items:center}
+.findnew{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:13.5px;color:var(--grey)}
+.findnew[hidden]{display:none}
+.findnew button{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.findnew span{white-space:nowrap}
 .srct{display:inline-flex;align-items:center;height:20px;padding:0 7px;margin-left:8px;font-size:11.5px;font-weight:600;line-height:1;vertical-align:2px;white-space:nowrap;border:1px solid var(--rule);color:var(--grey)}
 .srct.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .kline .srct{margin-left:0;height:22px}
@@ -686,6 +690,7 @@ select.combo.ta-on{display:none!important}
       </label>
         <button class="btn sm pri add-btn" type="button" data-add><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" style="width:13px;height:13px"><path d="M12 4v16M4 12h16"/></svg>카페 기록하기</button>
       </div>
+      <div class="findnew" id="findNew" hidden><span></span><button type="button" class="btn sm"></button></div>
       <div class="tabs" id="tabs" role="group" aria-label="필터"></div>
       <div class="sort-row" id="sortRow"></div>
     </div>
@@ -1188,11 +1193,20 @@ function delComment(id){
 /* ================= 목록 계산 ================= */
 function typeKo(t){return t==='roastery'?'로스터리':t==='franchise'?'프랜차이즈':'카페'}
 function matchFilter(c,f){if(f==='cafe')return c.type==='cafe';if(f==='franchise')return c.type==='franchise';if(f==='roastery')return c.type==='roastery';if(f==='recommend')return c.recommend;return true}
+/* 띄어쓰기는 무시하고 이름·주소·메뉴·원두에서 찾아요 */
+function flat(v){return String(v||'').toLowerCase().replace(/\s+/g,'')}
 function matchQuery(c,q){
-  if(!q)return true;q=q.toLowerCase();
-  if(c.name.toLowerCase().indexOf(q)>-1)return true;
-  if(((c.beans||[]).map(beanText).join(' ')+' '+(c.flavor_notes||[]).join(' ')).toLowerCase().indexOf(q)>-1)return true;
-  return c.menus.some(function(m){return m.name.toLowerCase().indexOf(q)>-1});
+  q=flat(q);if(!q)return true;
+  return [c.name,c.address,(c.beans||[]).map(beanText).join(' '),(c.flavor_notes||[]).join(' ')].concat(c.menus.map(function(m){return m.name})).some(function(v){return flat(v).indexOf(q)>-1});
+}
+/* 위쪽 검색은 기록된 카페만 찾아서, 없는 카페는 카카오맵 검색으로 이어 줘요 */
+function paintFind(){
+  var q=state.query.trim(),n=visibleCafes().length,b=$('#findNew');b.hidden=q.length<2;if(b.hidden)return;
+  b.querySelector('span').textContent=n?'기록된 카페 '+n+'곳':'기록된 카페가 없어요';b.querySelector('button').textContent='카카오맵에서 찾기';
+}
+function findNew(){
+  var q=state.query.trim();if(!q)return;
+  OBTF_AUTH.require(function(){openEditor(null);$('#placeQuery').value=q;placeSearch()});
 }
 function visibleCafes(){
   var list=store.cafes.filter(function(c){return matchFilter(c,state.filter)&&matchQuery(c,state.query.trim())});
@@ -1224,6 +1238,7 @@ function renderTabs(){
   $('#sort').value=state.sort;
 }
 function renderList(anim){
+  paintFind();
   var list=visibleCafes(),el=$('#list');
   $('#clearSamples').hidden=!store.cafes.some(function(c){return c.is_sample});
   if(state.detailOpen&&!isMobile()&&cafeById(state.selectedId)){el.classList.add('has-detail');renderDetail(el);$('#paneFoot').hidden=true;return}
@@ -1446,29 +1461,34 @@ $$('[data-view]').forEach(function(b){b.addEventListener('click',function(){setV
 $('#toCompany').addEventListener('click',function(){if(mapReady){map.setLevel(4);map.panTo(LL(store.company))}});
 /* 주소·장소 검색 */
 function searchLocations(q,done){
-  var S=K.services.Status,addrRes=[],placeRes=[],pending=2,failed=0;
-  function finish(){if(--pending>0)return;var looksAddr=/(로|길|동|가)\s*\d|\d+-\d+|번지/.test(q);done((looksAddr?addrRes.concat(placeRes):placeRes.concat(addrRes)).slice(0,10),failed===2)}
+  var S=K.services.Status,addrRes=[],near=[],wide=[],pending=3,failed=0;
+  function finish(){if(--pending>0)return;
+    var looksAddr=/(로|길|동|가)\s*\d|\d+-\d+|번지/.test(q),seen={},placeRes=near.concat(wide).filter(function(p){var k=p.place_id||p.title+p.sub;if(seen[k])return false;seen[k]=1;return true});
+    done((looksAddr?addrRes.concat(placeRes):placeRes.concat(addrRes)).slice(0,15),failed>0)}
   new K.services.Geocoder().addressSearch(q,function(data,status){
     if(status===S.OK){addrRes=data.slice(0,5).map(function(a){var road=a.road_address&&a.road_address.address_name,jibun=a.address&&a.address.address_name,bld=a.road_address&&a.road_address.building_name;
       return {kind:'addr',title:road||jibun||a.address_name,sub:[bld,road&&jibun?'지번 '+jibun:''].filter(has).join(', '),lat:+a.y,lng:+a.x,address:road||jibun||a.address_name,name:'',place_id:'',place_url:'',category:''}})}
     else if(status!==S.ZERO_RESULT)failed++;
     finish();
   });
-  new K.services.Places().keywordSearch(q,function(data,status){
-    if(status===S.OK){placeRes=data.slice(0,8).map(function(p){return {kind:'place',title:p.place_name,sub:p.road_address_name||p.address_name,lat:+p.y,lng:+p.x,address:p.road_address_name||p.address_name||'',name:p.place_name,place_id:p.id||'',place_url:p.place_url||'',category:p.category_name||''}})}
-    else if(status!==S.ZERO_RESULT)failed++;
-    finish();
-  },{location:LL(store.company),radius:5000,sort:K.services.SortBy.ACCURACY});
+  function place(p){return {kind:'place',title:p.place_name,sub:p.road_address_name||p.address_name,lat:+p.y,lng:+p.x,address:p.road_address_name||p.address_name||'',name:p.place_name,place_id:p.id||'',place_url:p.place_url||'',category:p.category_name||''}}
+  /* 회사 근처 5km를 먼저, 그다음 전국 */
+  var ps=new K.services.Places();
+  ps.keywordSearch(q,function(data,status){if(status===S.OK)near=data.slice(0,5).map(place);else if(status!==S.ZERO_RESULT)failed++;finish()},{location:LL(store.company),radius:5000,sort:K.services.SortBy.ACCURACY});
+  ps.keywordSearch(q,function(data,status){if(status===S.OK)wide=data.slice(0,10).map(place);else if(status!==S.ZERO_RESULT)failed++;finish()});
 }
+var srN=0;
 function runSearch(q,box,bucket,showDist){
   if(!(mapReady&&K.services)){box.innerHTML='<li class="none">지도가 떠야 검색할 수 있어요.</li>';return}
   box.innerHTML='<li class="none">찾는 중…</li>';
-  searchLocations(q,function(list,allFailed){
+  var my=++srN;
+  searchLocations(q,function(list,err){
+    if(my!==srN)return;
     bucket.list=list;
     box.innerHTML=list.length?list.map(function(r,i){
       var sub=[r.sub,showDist?'회사에서 '+fmtDist(distM(store.company,{lat:r.lat,lng:r.lng})):''].filter(has).join(', ');
       return '<li><button type="button" data-r="'+i+'"><b>'+esc(r.title)+(r.kind==='addr'?' <span style="font-weight:400;color:#6B665E">(주소)</span>':'')+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</button></li>';
-    }).join(''):'<li class="none">'+(allFailed?'지금은 검색할 수 없어요. 지도를 직접 눌러 주세요.':'결과가 없어요. 도로명 주소(예: 테헤란로 521)나 건물 이름으로 검색해 보세요.')+'</li>';
+    }).join(''):'<li class="none">'+(err?'카카오맵 검색에 연결하지 못했어요. 잠시 뒤 다시 찾거나 지도를 눌러 주세요.':'결과가 없어요. 지점명까지 적거나 주소로 찾아 보세요.')+'</li>';
   });
 }
 
@@ -1476,6 +1496,8 @@ function runSearch(q,box,bucket,showDist){
 $('#tabs').addEventListener('click',function(e){var b=e.target.closest('[data-filter]');if(!b)return;state.filter=b.getAttribute('data-filter');state.detailOpen=false;state.selectedId=null;renderAll(true)});
 $('#sortRow').addEventListener('change',function(e){if(e.target.id==='sort'){state.sort=e.target.value;lsSet(UI_KEY,{sort:state.sort});renderAll(true)}});
 $('#tabs').addEventListener('change',function(e){if(e.target.id==='sort'){state.sort=e.target.value;lsSet(UI_KEY,{sort:state.sort});renderAll(true)}});
+$('#findNew button').addEventListener('click',findNew);
+$('#search').addEventListener('keydown',function(e){if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();state.query=this.value;if(this.value.trim().length>1&&!visibleCafes().length)findNew();else this.blur()});
 var qT;$('#search').addEventListener('input',function(e){state.query=e.target.value;clearTimeout(qT);qT=setTimeout(function(){state.detailOpen=false;renderAll(true)},120)});
 $$('[data-add]').forEach(function(b){b.addEventListener('click',function(){closeNav();OBTF_AUTH.require(function(){openEditor(null)})})});
 $$('[data-soon]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();closeNav();toast('준비 중인 페이지예요.')})});
