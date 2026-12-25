@@ -750,6 +750,11 @@ select.combo.ta-on{display:none!important}
 .vlist small{display:block;font-size:13px;color:var(--grey);margin-top:2px}
 .vlist .n{font-family:var(--en);font-variant-numeric:tabular-nums;white-space:nowrap}
 .vlist a{text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--rule)}
+.npl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:8px 0 0;padding:10px 12px;border:1px solid var(--rule);font-size:13.5px}
+.npl[hidden]{display:none}
+.npl>span{flex:1;min-width:0}
+.npl small{display:block;color:var(--grey);font-size:12.5px;margin-top:2px}
+.npl .results{width:100%;margin:0}
 </style>
 </head>
 <body>
@@ -918,6 +923,7 @@ select.combo.ta-on{display:none!important}
         <div class="field"><label for="s_place"><span>장소</span></label>
           <select id="s_place" class="combo" data-target="f_place"></select>
           <input class="in" id="f_place" placeholder="장소 직접 입력" hidden aria-label="장소 직접 입력" style="margin-top:6px">
+          <div class="npl" id="npl" hidden></div>
         </div>
         <label class="field"><span>날짜</span><input class="in" id="f_date" type="date"></label>
       </div>
@@ -935,7 +941,7 @@ select.combo.ta-on{display:none!important}
     </div>
     <details class="block fd" data-fk="items"><summary><h3>원두·장비</h3><small data-fs="items"></small></summary>
       <div class="ilines" id="itemLines"></div>
-      <div class="cfoot" style="flex-wrap:wrap"><span class="iadd"><button class="btn sm" type="button" id="addBean">+ 원두</button><button class="btn sm" type="button" id="addGear">+ 장비</button><select id="pickRv" aria-label="이미 있는 리뷰 연결"></select></span><span id="itemTotal" class="ctotal"></span></div>
+      <div class="cfoot" style="flex-wrap:wrap"><div class="field" style="width:100%;margin:0"><label for="pickRv"><span>등록된 원두·장비 검색</span></label><select id="pickRv" class="combo" data-target="pickQ"></select><input class="in" id="pickQ" autocomplete="off"></div><span class="iadd"><button class="btn sm" type="button" id="addBean">+ 새 원두 등록</button><button class="btn sm" type="button" id="addGear">+ 새 장비 등록</button></span><span id="itemTotal" class="ctotal"></span></div>
       <datalist id="originList"></datalist><datalist id="gtypeList"></datalist><datalist id="rvTitles"></datalist>
     </details>
     <details class="block fd" data-fk="body"><summary><h3>보고 내용</h3><small data-fs="body"></small></summary>
@@ -1364,7 +1370,7 @@ function loadRemote(silent){
     var m=$('#migrate');m.hidden=!localOnly.length;m.textContent='이 기기에만 있는 보고서 '+localOnly.length+'개 올리기';
   }).catch(function(){ONLINE=false;$('#syncState').textContent='서버에 연결하지 못해 이 기기 기록을 보여 줘요.';if(!silent)toast('서버에 연결하지 못했어요')});
 }
-function reportData(r){var d=JSON.parse(JSON.stringify(r));delete d.comments;delete d.owner;delete d.costs;delete d.cost;delete d.cost_note;return d}
+function reportData(r){var d=JSON.parse(JSON.stringify(r));delete d.newCafe;delete d.comments;delete d.owner;delete d.costs;delete d.cost;delete d.cost_note;return d}
 /* 활동 비용: 비공개. 회원·관리자 비밀번호로만 보기 */
 var COSTS=null,COST_PIN=null;
 function ssGet(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
@@ -1380,7 +1386,7 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 function byId(id){return store.reports.filter(function(r){return r.id===id})[0]}
 var CAFES=null;
 function spots(){if(CAFES)return CAFES;var s=lsGet(SPOT_KEY);return s&&Array.isArray(s.cafes)?s.cafes.filter(function(c){return c&&has(c.name)&&!c.is_sample}):[]}
-function loadCafes(){return DB.get('cafes?select=id,data,created_at&order=created_at.asc').then(function(rows){CAFES=rows.map(function(r){var d=r.data||{};return {id:r.id,name:String(d.name||'').trim(),visit_date:d.visit_date||'',
+function loadCafes(){return DB.get('cafes?select=id,data,created_at&order=created_at.asc').then(function(rows){CAFES=rows.map(function(r){var d=r.data||{};return {id:r.id,kakao_place_id:d.kakao_place_id||'',name:String(d.name||'').trim(),visit_date:d.visit_date||'',
   beans:(Array.isArray(d.beans)?d.beans:(has(d.bean_origin)?[{origin:d.bean_origin,region:d.bean_region}]:[])).map(function(b){var o=String(b&&b.origin||'').trim(),g=String(b&&b.region||'').trim();return {label:[o,g].filter(has).join(' '),origin:o,region:g}}).filter(function(b){return has(b.label)}),
   menus:(Array.isArray(d.menus)?d.menus:[]).filter(function(m){return m&&has(m.name)}).map(function(m){return {name:String(m.name).trim(),price:has(m.price)&&isFinite(+m.price)?+m.price:null}})}}).filter(function(c){return has(c.name)});syncNames()}).catch(function(){})}
 /* 카페 이름을 바꾸면 연결된 보고서와 평가에도 새 이름으로 보여요 */
@@ -1653,7 +1659,7 @@ function openEditor(id,plan){
   if(!src)editPin=null;
   renderCosts();loadMembers().then(function(){if(!draft)return;renderCosts();renderPeople()});
   loadCosts().then(function(){if(!draft)return;refreshItemAmounts()});
-  loadCafes().then(function(){if(draft){fillPlaceSelect(curPlace());renderCosts()}});
+  loadCafes().then(function(){if(draft){fillPlaceSelect(curPlace());renderCosts();nplPaint()}});
 
   fillPlanPick(draft.plan_id);fillPlaceSelect(draft.place);renderPhotos();initItems();draft.receipts=null;renderReceipts();
   if(src&&isMember())loadReceipts(src.id).then(function(){if(draft&&draft.id===src.id&&draft.receipts==null){draft.receipts=(RECEIPTS[src.id]||[]).slice();renderReceipts()}});else draft.receipts=[];renderReceipts();
@@ -1661,13 +1667,47 @@ function openEditor(id,plan){
   if(!src){var td=new Date(),ts=td.getFullYear()+'-'+('0'+(td.getMonth()+1)).slice(-2)+'-'+('0'+td.getDate()).slice(-2);
     $('#f_date').value=plan&&plan.ym&&plan.ym!==ts.slice(0,7)?'':ts;
     if(plan){fillPlanPick(plan.id);applyPlan(plan,true)}else planFromDate()}
-  foldMark();
+  foldMark();NPR=[];nplPaint();
   openModal($('#editModal'));$('#editBody').scrollTop=0;
 }
 function closeEditor(){closeModal($('#editModal'));draft=null}
 $$('#editModal [data-close]').forEach(function(b){b.addEventListener('click',closeEditor)});
 $('#backdrop').addEventListener('click',function(){if($('#confirmModal').classList.contains('show'))closeConfirm();else if($('#planModal').classList.contains('show'))closeModal($('#planModal'));else if($('#editModal').classList.contains('show'))closeEditor()});
 $('#s_place').addEventListener('change',function(){if(this.value===CUSTOM){$('#f_place').hidden=false;$('#f_place').value='';$('#f_place').focus()}else{$('#f_place').hidden=true;$('#f_place').value=this.value;var c=spotByName(this.value);if(c&&c.visit_date&&!$('#f_date').value){$('#f_date').value=c.visit_date;planFromDate()}}renderCosts()});
+/* 카페 지도에 없는 장소: 여기서 바로 등록. 보고서를 저장할 때 카페도 함께 저장돼요 */
+var KP=null,NPR=[];
+function flatN(v){return String(v||'').toLowerCase().replace(/\s+/g,'')}
+function cafeLike(n){return spots().filter(function(c){return flatN(c.name)===flatN(n)})[0]}
+function kakaoPlaces(){return KP||(KP=new Promise(function(ok,no){
+  var s=document.createElement('script'),t=setTimeout(no,9000);s.src='https://dapi.kakao.com/v2/maps/sdk.js?appkey=2505605b7c0aa7ffe754fee16c0badc2&libraries=services&autoload=false';
+  s.onerror=no;s.onload=function(){try{kakao.maps.load(function(){clearTimeout(t);ok(kakao.maps)})}catch(e){no(e)}};document.head.appendChild(s)}).catch(function(e){KP=null;throw e}))}
+function nplPaint(){
+  var el=$('#npl');if(!draft){el.hidden=true;return}
+  var n=curPlace(),nc=draft.newCafe;
+  if(!n||n===INHOUSE||cafeLike(n)){draft.newCafe=null;el.hidden=true;return}
+  el.hidden=false;
+  if(!nc){el.innerHTML='<span>카페 지도에 없는 장소예요</span><button type="button" class="btn sm" data-np="on">새 카페로 등록</button>';return}
+  nc.name=n;el.innerHTML='<span>저장하면 카페 지도에도 등록돼요<small>'+esc(nc.address||(nc.wait?'위치를 찾는 중…':NPR.length?'위치를 골라 주세요 (선택)':'위치는 나중에 지도에서 정할 수 있어요'))+'</small></span><button type="button" class="btn sm" data-np="off">취소</button>'+
+    (!nc.address&&NPR.length?'<ul class="results">'+NPR.map(function(p,i){return '<li><button type="button" data-npr="'+i+'"><b>'+esc(p.place_name)+'</b><small>'+esc(p.road_address_name||p.address_name||'')+'</small></button></li>'}).join('')+'</ul>':'');
+}
+function nplFind(){
+  var nc=draft.newCafe,q=curPlace();NPR=[];nc.wait=true;nplPaint();
+  kakaoPlaces().then(function(K){return new Promise(function(ok){new K.services.Places().keywordSearch(q,function(d,st){ok(st===K.services.Status.OK?d.slice(0,8):[])},{location:new K.LatLng(37.51266,127.05876)})})}).catch(function(){return []}).then(function(l){if(!draft||draft.newCafe!==nc)return;nc.wait=false;NPR=l;nplPaint()});
+}
+$('#npl').addEventListener('click',function(e){
+  var b=e.target.closest('[data-np]');if(b){if(b.getAttribute('data-np')==='on'){draft.newCafe={id:uid('c_')};nplFind()}else{draft.newCafe=null;nplPaint()}return}
+  var r=e.target.closest('[data-npr]');if(!r||!draft||!draft.newCafe)return;var p=NPR[+r.getAttribute('data-npr')];
+  var same=spots().filter(function(c){return c.kakao_place_id&&c.kakao_place_id===p.id})[0];
+  if(same){draft.newCafe=null;fillPlaceSelect(same.name);nplPaint();toast('이미 등록된 카페로 연결했어요');return}
+  Object.assign(draft.newCafe,{address:p.road_address_name||p.address_name||'',pin:{lat:+p.y,lng:+p.x},kakao_place_id:p.id||'',kakao_place_url:p.place_url||'',type:/로스터리|로스팅/.test(p.place_name+' '+(p.category_name||''))?'roastery':'cafe'});
+  fillPlaceSelect(p.place_name);nplPaint();
+});
+$('#f_place').addEventListener('input',function(){setTimeout(nplPaint,0)});
+function saveNewCafe(rep,au){
+  var nc=draft&&draft.newCafe;if(!nc||rep.spot_id)return Promise.resolve();
+  var now=new Date().toISOString(),d={id:nc.id,name:rep.place,type:nc.type||'cafe',address:nc.address||'',pin:nc.pin||null,kakao_place_id:nc.kakao_place_id||'',kakao_place_url:nc.kakao_place_url||'',menus:[],beans:[],visited:true,planned:false,visit_date:rep.date||'',author_id:au.id,author_name:au.name,is_sample:false,created_at:now,updated_at:now};
+  return DB.rpc('save_item',{p_tbl:'cafes',p_id:d.id,p_data:d,p_token:au.token}).then(function(){rep.spot_id=d.id;if(draft)draft.newCafe=null;(CAFES=CAFES||spots().slice()).push({id:d.id,name:d.name,kakao_place_id:d.kakao_place_id,visit_date:d.visit_date,beans:[],menus:[]})});
+}
 function curPlace(){return $('#s_place').value===CUSTOM?$('#f_place').value.trim():$('#s_place').value}
 
 /* ---------- 참여 회원 선택 + 참관인 ---------- */
@@ -1769,16 +1809,16 @@ function renderItems(){
     return '<div class="irow" data-ii="'+i+'">'+kind+'<span class="it"><a href="review.html#r-'+encodeURIComponent(it.rid)+'" target="_blank" rel="noopener">'+esc(it.title)+'</a>'+(has(it.sub)?'<small>'+esc(it.sub)+'</small>':'')+'</span><span class="it isub"><small>'+(it.reuse?'다른 활동에서도 사용':'리뷰에 연결됨')+'</small></span>'+(it.reuse?'<span class="ipay"></span>':amt)+x+'</div>';
   }).join(''):'<p class="iempty">아직 적은 원두·장비가 없어요.</p>';
   var list=REVIEWS.filter(function(v){return !its.some(function(it){return it.rid===v.id})});
-  var pk=$('#pickRv');pk.hidden=!list.length;
-  pk.innerHTML='<option value="">등록된 원두·장비 고르기</option>'+[['bean','원두'],['gear','장비']].map(function(k){var o=list.filter(function(v){return v.category===k[0]});return o.length?'<optgroup label="'+k[1]+'">'+o.map(function(v){return '<option value="'+esc(v.id)+'">'+esc(v.title)+(v.origin&&v.title.indexOf(v.origin)<0?' · '+esc(v.origin):'')+'</option>'}).join('')+'</optgroup>':''}).join('');
+  var pk=$('#pickRv');
+  pk.innerHTML='<option value="">이름으로 검색</option>'+[['bean','원두'],['gear','장비']].map(function(k){var o=list.filter(function(v){return v.category===k[0]});return o.length?'<optgroup label="'+k[1]+'">'+o.map(function(v){return '<option value="'+esc(v.id)+'">'+esc(v.title)+(v.origin&&v.title.indexOf(v.origin)<0?' · '+esc(v.origin):'')+' ('+k[1]+')</option>'}).join('')+'</optgroup>':''}).join('');
   $('#rvTitles').innerHTML=uniq(REVIEWS.map(function(v){return v.title})).map(function(t){return '<option value="'+esc(t)+'">'}).join('');
   updateItemTotal();foldMark();
 }
 function updateItemTotal(){var s=itemSum();$('#itemTotal').textContent=s?'합계 '+s.toLocaleString('ko-KR')+'원':'';if(draft&&draft.costs)updateCostTotal()}
-function addItem(cat){if(!draft)return;draft.items.push({rid:uid('rv_'),isNew:true,category:cat,title:'',sub:'',reg:'',amount:'',amount0:0,personal:false,touched:false,canEdit:true});renderItems();var t=$$('#itemLines [data-ik="title"]');if(t.length)t[t.length-1].focus()}
+function addItem(cat){if(!draft)return;var qv=$('#pickQ').value.trim();$('#pickQ').value='';draft.items.push({rid:uid('rv_'),isNew:true,category:cat,title:qv,sub:'',reg:'',amount:'',amount0:0,personal:false,touched:false,canEdit:true});renderItems();var t=$$('#itemLines [data-ik="title"]');if(t.length)t[t.length-1].focus()}
 $('#addBean').addEventListener('click',function(){addItem('bean')});
 $('#addGear').addEventListener('click',function(){addItem('gear')});
-$('#pickRv').addEventListener('change',function(){var v=rvById(this.value);if(v&&draft){draft.items.push(itemFromRv(v));renderItems()}});
+$('#pickRv').addEventListener('change',function(){var v=rvById(this.value);if(v&&draft){draft.items.push(itemFromRv(v));renderItems();setTimeout(function(){$('#pickQ').value=''},0)}});
 $('#itemLines').addEventListener('change',function(e){var row=e.target.closest('[data-ii]'),k=e.target.getAttribute('data-ik');if(!row||!draft||(k!=='sub'&&k!=='reg'&&k!=='payer'))return;var it=draft.items[+row.getAttribute('data-ii')];
   if(k==='payer'){it.personal=e.target.value==='1';it.amount=it.personal?0:(it.amount0||'');it.touched=true;renderItems();return}
   if(k==='sub'){it.sub=e.target.value;it.reg='';if(it.category==='bean')renderItems()}else it.reg=e.target.value});
@@ -1871,7 +1911,7 @@ $('#saveBtn').addEventListener('click',function(){
 });
 function saveDone(title,cost,pin){
   var placeVal=curPlace();
-  var spot=spotByName(placeVal);
+  var spot=spotByName(placeVal)||cafeLike(placeVal);if(spot)placeVal=spot.name;
   var data=normalize(Object.assign({},draft,{
     date:$('#f_date').value, plan_id:$('#f_plan').value, title:title, overview:$('#f_overview').value.trim(), content:$('#f_content').value.trim(),
     place:placeVal, spot_id:spot?spot.id:'', participants:ppOrdered().join(', '), observers:splitNames($('#f_observers').value).join(', '),
@@ -1883,7 +1923,7 @@ function saveDone(title,cost,pin){
   if(!pin){OBTF_AUTH.open('login');return}
   if(!wasEdit){data.created_at=new Date().toISOString();data.author_id=au.id;data.author_name=au.name}else{var old=byId(editingId);if(old){data.author_id=old.author_id;data.author_name=old.author_name}}
   $('#saveBtn').disabled=true;
-  DB.rpc('save_item',{p_tbl:'reports',p_id:data.id,p_data:reportData(data),p_token:pin}).then(function(){
+  saveNewCafe(data,au).then(function(){return DB.rpc('save_item',{p_tbl:'reports',p_id:data.id,p_data:reportData(data),p_token:pin})}).then(function(){
     return (wasEdit&&!COSTS&&!data.costs.length)?null:DB.rpc('save_costs',{p_report_id:data.id,p_data:data.costs,p_token:pin});
   }).then(function(){
     if(!draft||!draft.rcDirty||!draft.receipts)return;var rcs=draft.receipts.slice();

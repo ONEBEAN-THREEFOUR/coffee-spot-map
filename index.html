@@ -588,14 +588,20 @@ html,body{height:auto}
 .dash-n{display:flex;gap:22px;margin:0 0 6px;font-size:13px;color:var(--grey);flex-wrap:wrap}
 .dash-n a{color:inherit;text-decoration:none}
 .dash-n b{font-family:var(--en);font-weight:500;font-size:20px;color:var(--ink);margin-left:5px}
-.dash-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 40px}
-.dash h2{margin:14px 0 0;font-size:13px;font-weight:600;color:var(--grey);padding-bottom:8px;border-bottom:1px solid var(--rule)}
-.dash ul{list-style:none;margin:0 0 14px;padding:0}
-.dash li a{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:11px 0;border-bottom:1px solid var(--rule-2);color:inherit;text-decoration:none;font-size:15px;font-weight:600}
-.dash li:last-child a{border-bottom:0}
-.dash li a>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dash li small{flex:none;font-weight:400;font-size:13px;color:var(--grey);font-variant-numeric:tabular-nums}
-.dash .hot h2,.dash .hot small{color:var(--cherry)}
+.dash-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.dc{border:1px solid var(--rule);display:flex;flex-direction:column;min-height:138px;transition:border-color .15s}
+.dc:hover{border-color:var(--ink)}
+.dc>a:first-child{flex:1;display:flex;flex-direction:column;padding:14px;color:inherit;text-decoration:none}
+.dc .dk{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--grey);white-space:nowrap}
+.dc .ic{--ic:18px;--ic-c:#A8794F}
+.dc b{margin:12px 0 6px;font-size:15.5px;font-weight:600;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.dc small{margin-top:auto;font-size:12.5px;color:var(--grey);font-variant-numeric:tabular-nums}
+.dc .dm{padding:9px 14px;border-top:1px solid var(--rule);font-size:12.5px;color:var(--ink);text-decoration:none}
+.dc.hot{border-color:var(--cherry)}
+.dc.hot .dk,.dc.hot small{color:var(--cherry)}
+.dc.hot .ic{--ic-c:var(--cherry)}
+.dc.off b{color:var(--grey);font-weight:400}
+@media (max-width:860px){.dash-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 </style>
 </head>
 <body>
@@ -869,24 +875,25 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeNav()})
   function me(){return window.OBTF_AUTH&&OBTF_AUTH.get()}
   function plan(){var a=me();PL=null;if(!a)return Promise.resolve();
     return fetch(U+'rpc/obtf_get_plan',{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({p_token:a.token})}).then(function(r){return r.ok?r.json():[]}).then(function(l){PL=Array.isArray(l)?l:[]}).catch(function(){PL=[]})}
-  function li(href,t,s){return '<li><a href="'+href+'"><span>'+esc(t)+'</span><small>'+esc(s||'')+'</small></a></li>'}
-  function box(t,l,hot){return l.length?'<div'+(hot?' class="hot"':'')+'><h2>'+t+'</h2><ul>'+l.join('')+'</ul></div>':''}
+  /* 카드 하나 = 아이콘 + 이름 + 내용. 누르면 그 페이지로 */
+  function card(ic,k,href,t,s,cls,more){return '<div class="dc'+(cls?' '+cls:'')+'"><a href="'+href+'"><span class="dk"><svg class="ic" aria-hidden="true"><use href="#i-'+ic+'"></use></svg>'+k+'</span><b>'+esc(t)+'</b><small>'+esc(s||'')+'</small></a>'+(more||'')+'</div>'}
   function paintDash(){
     if(!me()){$('#dash').hidden=true;$('#dash').innerHTML='';return}
     if(!D)return;var a=me(),h='',ac=D.r.filter(function(r){return !has(r.kind)&&has(r.title)}).sort(function(x,y){return String(y.date||y.created_at).localeCompare(String(x.date||x.created_at))}),rv=D.r.filter(function(r){return r.kind==='review'});
     if(a){
       var d=new Date(),now=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2);
       var nx=(PL||[]).filter(function(p){return has(p.ym)&&p.ym>=now&&ac.filter(function(r){return r.plan_id===p.id}).length<(+p.runs||1)}).sort(function(x,y){return x.ym.localeCompare(y.ym)}).slice(0,1);
-      h+=box('다음 활동',nx.map(function(p){return li('report.html',p.title,[p.ym.replace('-','.'),p.place].filter(has).join(' · '))}));
+      h+=nx[0]?card('calendar','다음 활동','report.html',nx[0].title,[nx[0].ym.replace('-','.'),nx[0].place].filter(has).join(' · ')):card('calendar','다음 활동','report.html','예정 없음','','off');
       var done={};D.c.forEach(function(c){if(c.author_id===a.id)done[c.report_id]=1});
       var td=ac.filter(function(r){return String(r.participants||'').split(/[,，、\n]+/).map(function(x){return x.trim()}).indexOf(a.name)>-1&&!done[r.id]});
-      h+=box('미작성 평가 '+td.length,td.slice(0,3).map(function(r){return li('report.html?ev=1#r-'+e(r.id),r.title,'평가하기')}).concat(td.length>3?[li('members.html','모두 보기',(td.length-3)+'개 더')]:[]),true);
+h+=td[0]?card('square-pen','미작성 평가 '+td.length,'report.html?ev=1#r-'+e(td[0].id),td[0].title,'평가하기','hot',td.length>1?'<a class="dm" href="report.html?f=todo">외 '+(td.length-1)+'개 보기</a>':''):card('square-pen','미작성 평가','members.html','모두 작성했어요','','off');
     }
-    h+=box('최근 활동',ac.slice(0,a?2:3).map(function(r){return li('report.html#r-'+e(r.id),r.title,dt(r.date||r.created_at))}));
+    h+=ac[0]?card('clipboard-list','최근 활동','report.html#r-'+e(ac[0].id),ac[0].title,dt(ac[0].date||ac[0].created_at)):card('clipboard-list','최근 활동','report.html','아직 없어요','','off');
     /* 신규 리뷰: 새로 올린 제품과 개인 리뷰를 제품마다 한 줄로 */
     var last={},T={};rv.forEach(function(r){T[r.id]=r;last[r.id]=String(r.created_at||'')});
     D.c.forEach(function(c){if(T[c.report_id]&&String(c.created_at)>last[c.report_id])last[c.report_id]=String(c.created_at)});
-    h+=box('신규 리뷰',Object.keys(last).sort(function(x,y){return last[y].localeCompare(last[x])}).slice(0,a?2:3).map(function(id){return li('review.html#r-'+e(id),T[id].title,dt(last[id]))}));
+    var nv=Object.keys(last).sort(function(x,y){return last[y].localeCompare(last[x])})[0];
+    h+=nv?card('bean','신규 리뷰','review.html#r-'+e(nv),T[nv].title,dt(last[nv])):card('bean','신규 리뷰','review.html','아직 없어요','','off');
     var n=[['report.html','활동',ac.length],['map.html','카페',D.k.filter(function(c){return has(c.name)}).length],['review.html','리뷰',rv.length],['report.html','평가',D.c.length]];
     $('#dash').innerHTML='<p class="dash-n">'+n.map(function(x){return '<a href="'+x[0]+'">'+x[1]+'<b>'+x[2]+'</b></a>'}).join('')+'</p><div class="dash-g">'+h+'</div>';$('#dash').hidden=false;
   }
