@@ -583,7 +583,7 @@ html,body{height:auto}
   .sl-dots{padding:14px 0 6px}
 }
 /* 홈: 자동으로 모은 핵심 정보 */
-.dash{padding:18px 0 6px;border-bottom:1px solid var(--rule)}
+.dash{margin-top:28px;padding:20px 0 40px;border-top:1px solid var(--ink)}
 .dash[hidden]{display:none}
 .dash-n{display:flex;gap:22px;margin:0 0 6px;font-size:13px;color:var(--grey);flex-wrap:wrap}
 .dash-n a{color:inherit;text-decoration:none}
@@ -728,8 +728,6 @@ html,body{height:auto}
     </div>
   </section>
 
-  <section class="dash" id="dash" aria-label="모임 현황" hidden></section>
-
   <section class="slider" aria-label="페이지 소개">
     <div class="sl-wrap"><div class="sl-top"><p class="motif" id="motif" aria-live="polite"><svg class="ic" aria-hidden="true"><use href="#i-store"></use></svg><span>카페</span></p><span class="label sl-count" id="slCount">01 / 05</span></div>
   <nav class="idx" id="idx" aria-label="페이지 목록">
@@ -850,6 +848,8 @@ html,body{height:auto}
     <div class="sl-dots" id="slDots" aria-hidden="true"></div>
   </section>
 
+  <section class="dash" id="dash" aria-label="모임 현황" hidden></section>
+
 </main>
 <script>
 (function(){
@@ -872,6 +872,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeNav()})
   function li(href,t,s){return '<li><a href="'+href+'"><span>'+esc(t)+'</span><small>'+esc(s||'')+'</small></a></li>'}
   function box(t,l,hot){return l.length?'<div'+(hot?' class="hot"':'')+'><h2>'+t+'</h2><ul>'+l.join('')+'</ul></div>':''}
   function paintDash(){
+    if(!me()){$('#dash').hidden=true;$('#dash').innerHTML='';return}
     if(!D)return;var a=me(),h='',ac=D.r.filter(function(r){return !has(r.kind)&&has(r.title)}).sort(function(x,y){return String(y.date||y.created_at).localeCompare(String(x.date||x.created_at))}),rv=D.r.filter(function(r){return r.kind==='review'});
     if(a){
       var d=new Date(),now=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2);
@@ -889,8 +890,10 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeNav()})
     var n=[['report.html','활동',ac.length],['map.html','카페',D.k.filter(function(c){return has(c.name)}).length],['review.html','리뷰',rv.length],['report.html','평가',D.c.length]];
     $('#dash').innerHTML='<p class="dash-n">'+n.map(function(x){return '<a href="'+x[0]+'">'+x[1]+'<b>'+x[2]+'</b></a>'}).join('')+'</p><div class="dash-g">'+h+'</div>';$('#dash').hidden=false;
   }
-  Promise.all([pick('reports',['kind','title','date','place','plan_id','participants','origin']),pick('comments',['author_id'],'report_id'),pick('cafes',['name'])]).then(function(r){D={r:r[0],c:r[1],k:r[2]};return plan()}).then(paintDash).catch(function(){});
-  document.addEventListener('obtf-auth',function(){plan().then(paintDash)});
+  /* 회원만: 로그인하지 않으면 불러오지도 않아요 */
+  function load(){if(!me()){D=null;paintDash();return}
+    Promise.all([pick('reports',['kind','title','date','place','plan_id','participants','origin']),pick('comments',['author_id'],'report_id'),pick('cafes',['name'])]).then(function(r){D={r:r[0],c:r[1],k:r[2]};return plan()}).then(paintDash).catch(function(){})}
+  load();document.addEventListener('obtf-auth',load);
 })();
 /* 페이지 소개 슬라이드 */
 var idx=$('#idx'),cards=Array.prototype.slice.call(idx.querySelectorAll('.card2')),dots=$('#slDots');

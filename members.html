@@ -626,6 +626,7 @@ body>div>img{display:inline!important}
 .my-r .s{font-family:var(--en);font-weight:600;color:var(--cherry);margin-right:6px}
 .my-r .btn{text-decoration:none;flex:none}
 .my-r .a{flex:none;display:flex;gap:12px}
+.my-r .del{color:var(--cherry)}
 .my-dl{display:grid;grid-template-columns:76px minmax(0,1fr);gap:0;margin:0;font-size:15px}
 .my-dl dt,.my-dl dd{margin:0;padding:12px 0;border-bottom:1px solid var(--rule)}
 .my-dl dt{color:var(--grey);font-size:13.5px}
@@ -646,6 +647,25 @@ body>div>img{display:inline!important}
 .hdr-r{gap:6px}
 @media (max-width:1180px){.nav{gap:14px!important}}
 @media (max-width:860px){.hdr{padding:0 16px}.logo{font-size:14.5px;letter-spacing:.01em}.auth-btn{min-height:32px;padding:0 10px;font-size:12.5px}.burger{width:38px}.mnav a{font-size:23px;padding:12px 0}.mnav a>.ic{--ic:20px!important;margin-right:10px!important}}
+/* 탭·달을 바꿔도 자리가 움직이지 않게 */
+html{scrollbar-gutter:stable;overflow-anchor:none}
+#myPanel,#budgetPanel,#reportPanel,#memberPanel{min-height:100dvh}
+.mtabs{border-bottom:1px solid var(--rule)}
+.mtabs .tab[aria-pressed="true"]{font-weight:400;text-shadow:.4px 0 currentColor,-.1px 0 currentColor}
+.monthbar{border-top:0;position:relative;display:flex;flex-wrap:nowrap;height:58px;padding:0}
+/* ‘이번 달로’는 줄 위에 겹쳐 놓아서 나타나도 칸이 변하지 않아요 */
+#thisMonth,#rpThis{position:absolute;right:0;top:50%;margin-top:-20px;height:40px;white-space:nowrap}
+.mon-label{min-width:112px}
+.top .pubinfo{min-height:20px}
+.bud-acts{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:66px;border-bottom:1px solid var(--rule)}
+.bud-acts>span{display:flex;align-items:center;gap:8px}
+.bud-acts>span[hidden]{display:none}
+.bud-acts>span:last-child{gap:14px}
+.bud-acts .lnk{white-space:nowrap}
+@media (max-width:860px){.bud-acts .lnk .ic{display:none}.bud-acts .btn{padding:0 11px}.bud-acts>span{gap:6px}.bud-acts>span:last-child{gap:12px}html{scrollbar-gutter:auto}}
+#sum .big{white-space:nowrap}
+#filterNote{min-height:24px;line-height:24px}
+#payList,#rpList,#exp{min-height:76px}
 </style>
 </head>
 <body>
@@ -785,8 +805,6 @@ body>div>img{display:inline!important}
     </div>
     <div class="top-r">
       <span class="pubinfo" id="pubInfo" data-admin></span>
-      <button class="btn sm pri" type="button" id="addExp" data-admin>지출 기록</button>
-      <button class="btn sm" type="button" id="manage" data-admin>예산 설정</button>
     </div>
   </section>
   <div class="tabs mtabs" id="mtabs" role="group" aria-label="회원 메뉴">
@@ -804,7 +822,9 @@ body>div>img{display:inline!important}
       <span class="mon-label" id="monLabel"></span>
       <button type="button" id="nextM" aria-label="다음 달"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
-    <span style="display:flex;gap:16px;flex-wrap:wrap"><button type="button" class="lnk" id="thisMonth" hidden>이번 달로</button><button type="button" class="lnk" id="monthPrint">결재 보고서 다운로드</button><button type="button" class="lnk" id="csv">CSV로 내보내기</button></span>
+    <button type="button" class="lnk" id="thisMonth">이번 달로</button>
+  </div>
+  <div class="bud-acts"><span data-admin><button class="btn sm pri" type="button" id="addExp">지출 기록</button><button class="btn sm" type="button" id="manage">예산 설정</button></span><span><button type="button" class="lnk" id="monthPrint">결재 보고서</button><button type="button" class="lnk" id="csv">CSV</button></span>
   </div>
 
   <section class="sum" id="sum"></section>
@@ -822,11 +842,11 @@ body>div>img{display:inline!important}
 
   </div>
   <section id="reportPanel" hidden>
-    <div class="monthbar" style="margin-top:8px"><div class="mon-nav">
+    <div class="monthbar"><div class="mon-nav">
       <button type="button" id="rpPrev" aria-label="이전 달"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <span class="mon-label" id="rpMon"></span>
       <button type="button" id="rpNext" aria-label="다음 달"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-    </div></div>
+    </div><button type="button" class="lnk" id="rpThis">이번 달로</button></div>
     <div class="sec-h"><h2>Payment</h2><span class="label">결재</span></div>
     <ul class="exp" id="rpAppr"></ul>
     <div class="pay-add">
@@ -1113,8 +1133,7 @@ document.addEventListener('visibilitychange',function(){
 
 /* ===== 관리자 탭 ===== */
 var tabNow='my',ACCOUNTS=[];
-function setTab(t){tabNow=t;$$('#mtabs [data-mt]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-mt')===t)});$('#myPanel').hidden=t!=='my';$('#subBudget').hidden=t==='my';$('#budgetPanel').hidden=t!=='budget';$('#memberPanel').hidden=t!=='members';$('#reportPanel').hidden=t!=='reports';if(t==='reports')loadRpReceipts();
-  $('#addExp').hidden=MODE!=='admin'||t!=='budget';$('#manage').hidden=MODE!=='admin'||t!=='budget';
+function setTab(t){tabNow=t;$$('#mtabs [data-mt]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-mt')===t)});$('#myPanel').hidden=t!=='my';$('#budgetPanel').hidden=t!=='budget';$('#memberPanel').hidden=t!=='members';$('#reportPanel').hidden=t!=='reports';if(t==='reports')loadRpReceipts();
   if(t==='budget'&&MODE)renderChart();
   if(t==='my')renderMy();
   if(t==='members')loadPosts();
@@ -1256,7 +1275,7 @@ function renderRp(){
   var ap=(store.approvals||{})[cur]||{},B=budgetSum(),paid=paidSum(cur),pays=monthPay(cur),used=usedSum(cur);
   var row=function(k,v,neg,bold){return '<li><span class="ed" style="white-space:nowrap">'+k+'</span><span class="ei"'+(neg?' style="color:var(--cherry)"':'')+'>'+(bold?'<b>'+v+'</b>':v)+'</span><span></span><span></span></li>'};
   $('#rpAppr').innerHTML=row('예산',num(B)+'원 <small>회원 '+store.members.length+'명 × '+manwon(store.budget)+'</small>')+row('사용 금액',num(used)+'원')+
-    row('남은 금액',num(B-used)+'원',B-used<0,true)+row('결재 금액',num(paid)+'원'+(pays.length?' <small>'+pays.length+'건</small>':''))+row('다운로드',ap.printed_at?ap.printed_at.replace(/-/g,'.'):'전');
+    row('남은 금액',num(B-used)+'원',B-used<0,true)+row('결재 금액',num(paid)+'원'+' <small>'+pays.length+'건</small>')+row('다운로드',ap.printed_at?ap.printed_at.replace(/-/g,'.'):'전');
   if(!$('#payDate').value||ym($('#payDate').value)!==cur)$('#payDate').value=ym(today())===cur?today():cur+'-01';
   $('#payList').innerHTML=pays.length?pays.map(function(x){return '<li><span class="ed">'+md2(x.date)+'</span><span class="ei">결재'+(x.memo?'<small>'+esc(x.memo)+'</small>':'')+'</span><span class="ea">'+num(x.amount)+'</span><span class="eacts"><button type="button" data-pdel="'+esc(x.id)+'">삭제</button></span></li>'}).join(''):'<li class="none">이 달에 적은 결재가 없어요.</li>';
   var meta=store.report_meta||{},acts=REPORTS.filter(function(x){return x.kind!=='review'&&ym(reportDate(x))===cur}).sort(function(a,b){return reportDate(a).localeCompare(reportDate(b))});
@@ -1379,7 +1398,7 @@ function renderAll(){
   if(tabNow==='my')renderMy();
   if(typeof tabNow!=='undefined'&&tabNow==='reports')setTimeout(renderRp,0);
   $('#budgetLabel').textContent='최대 '+manwon(store.budget);
-  $('#monLabel').textContent=cur.replace('-','.');$('#thisMonth').hidden=cur===ym(today());
+  $('#monLabel').textContent=cur.replace('-','.');$('#thisMonth').style.visibility=$('#rpThis').style.visibility=cur===ym(today())?'hidden':'visible';
   
   var list=monthExp(cur),members=store.members;
   var spentBy=spentMap(list);
@@ -1396,7 +1415,7 @@ function renderAll(){
     '<dl class="sum-r"><div><dt>예산</dt><dd>'+num(totalBudget)+'</dd></div><div><dt>사용 금액</dt><dd>'+num(totalSpent)+'</dd></div>'+
       '<div><dt>남은 금액</dt><dd'+(totalRem<0?' style="color:var(--cherry)"':'')+'>'+num(totalRem)+'</dd></div><div><dt>결재 금액</dt><dd>'+num(paidM)+'</dd></div>'+
       '<div><dt>미정산 금액</dt><dd'+(totalSpent-paidM>0?' style="color:var(--cherry)"':'')+'>'+num(Math.max(0,totalSpent-paidM))+'</dd></div>'+
-      (pendSum?'<div><dt>정산 대기</dt><dd>'+num(pendSum)+'</dd></div>':'')+'</dl>';
+      '<div><dt>정산 대기</dt><dd>'+num(pendSum)+'</dd></div>'+'</dl>';
   if(!members.length){
     $('#mem').innerHTML='<li class="none">아직 회원이 없어요. ‘회원·예산 설정’에서 회원을 추가해 주세요.</li>';
   }else{
@@ -1586,7 +1605,7 @@ function taste(items){
 function myEdHtml(x){var K=x.k;return '<div class="my-ed" data-ed="'+esc(x.key)+'"><div class="ev-hd" hidden></div>'+evStars(K,'my',MYF.sc)+'<input class="in" id="myNote" maxlength="1000" placeholder="한 줄 소감 (선택)" aria-label="한 줄 소감" value="'+esc(MYF.note)+'"><div class="r"><a class="lnk" href="'+x.full+'" style="margin-right:auto">상세 수정</a><button type="button" class="btn sm" data-myx>취소</button><button type="button" class="btn sm pri" data-mys>저장하기</button></div></div>'}
 function myListHtml(all){
   var q=MYF.q.toLowerCase().replace(/\s+/g,''),l=all.filter(function(x){return (MYF.k==='all'||x.k===MYF.k)&&(!q||[x.t,x.n,x.src].some(function(v){return String(v||'').toLowerCase().replace(/\s+/g,'').indexOf(q)>-1}))}),ko={cafe:'카페',bean:'원두',gear:'장비',act:'활동'};
-  return (l.length?'<ul class="my-l">'+l.slice(0,MYN.rv).map(function(x){return '<li><div class="my-r"><span><a class="t" href="'+x.link+'">'+(x.s!=null?'<span class="s">★ '+(+x.s).toFixed(1)+'</span>':'')+esc(x.t)+'</a><small>'+[ko[x.k],fullD(x.at),x.src].filter(has).map(esc).join(' · ')+'</small>'+(has(x.n)&&MYF.ed!==x.key?'<span class="q">'+esc(x.n.length>90?x.n.slice(0,90)+'…':x.n)+'</span>':'')+'</span><span class="a">'+(MYF.ed===x.key?'':x.quick?'<button type="button" class="lnk" data-mye="'+esc(x.key)+'">수정</button>':'<a class="lnk" href="'+x.full+'">수정</a>')+'</span></div>'+(MYF.ed===x.key?myEdHtml(x):'')+'</li>'}).join('')+'</ul>'+(l.length>MYN.rv?'<button type="button" class="lnk" data-more="rv">'+(l.length-MYN.rv)+'개 더 보기</button>':''):'<p class="none">'+(all.length?'맞는 기록이 없어요.':'아직 작성한 리뷰가 없어요.')+'</p>');
+  return (l.length?'<ul class="my-l">'+l.slice(0,MYN.rv).map(function(x){return '<li><div class="my-r"><span><a class="t" href="'+x.link+'">'+(x.s!=null?'<span class="s">★ '+(+x.s).toFixed(1)+'</span>':'')+esc(x.t)+'</a><small>'+[ko[x.k],fullD(x.at),x.src].filter(has).map(esc).join(' · ')+'</small>'+(has(x.n)&&MYF.ed!==x.key?'<span class="q">'+esc(x.n.length>90?x.n.slice(0,90)+'…':x.n)+'</span>':'')+'</span><span class="a">'+(MYF.ed===x.key?'':(x.quick?'<button type="button" class="lnk" data-mye="'+esc(x.key)+'">수정</button>':'<a class="lnk" href="'+x.full+'">수정</a>')+'<button type="button" class="lnk del" data-myd="'+esc(x.key)+'">삭제</button>')+'</span></div>'+(MYF.ed===x.key?myEdHtml(x):'')+'</li>'}).join('')+'</ul>'+(l.length>MYN.rv?'<button type="button" class="lnk" data-more="rv">'+(l.length-MYN.rv)+'개 더 보기</button>':''):'<p class="none">'+(all.length?'맞는 기록이 없어요.':'아직 작성한 리뷰가 없어요.')+'</p>');
 }
 function renderMy(){
   var el=$('#myPanel');if(!MODE)return;if(!MY){el.innerHTML='<p class="none">불러오는 중…</p>';return}
@@ -1613,10 +1632,33 @@ $('#myPanel').addEventListener('click',function(e){
   var m=e.target.closest('[data-more]');if(m){if(m.getAttribute('data-more')==='act'){MYN.act+=20;renderMy()}else{MYN.rv+=20;myPaintList()}return}
   var k=e.target.closest('[data-mk]');if(k){MYF.k=k.getAttribute('data-mk');MYF.ed='';$$('#myChips [data-mk]').forEach(function(b){b.setAttribute('aria-pressed',b===k)});myPaintList();return}
   var ed=e.target.closest('[data-mye]');if(ed){var x=myItems().filter(function(y){return y.key===ed.getAttribute('data-mye')})[0];if(!x)return;MYF.ed=x.key;MYF.sc=Object.assign({},x.sc);MYF.note=x.n;MYF.kind=x.k;myPaintList();return}
+  var dl=e.target.closest('[data-myd]');if(dl){askMine(dl.getAttribute('data-myd'));return}
   if(e.target.closest('[data-myx]')){MYF.ed='';myPaintList();return}
   var s=e.target.closest('[data-evq]');if(s){evTapStar(MYF.kind,MYF.sc,+s.getAttribute('data-n'));evPaint($('#myPanel'),MYF.kind,'my',MYF.sc);return}
   var sv=e.target.closest('[data-mys]');if(sv)saveMine(sv)
 });
+/* 삭제: 활동 평가는 고른 대상(카페·원두·장비·활동)만 빼고, 남은 평가가 없으면 평가 전체를 지워요 */
+function askMine(key){
+  var x=myItems().filter(function(y){return y.key===key})[0];if(!x)return;
+  var post=x.part==='post',others=post?MY.cms.filter(function(c){return c.rid===x.c.id||(c.d.v===2&&[].concat(c.d.beans||[],c.d.gear||[]).some(function(b){return b&&b.review_id===x.c.id}))}).length:0;
+  confirmDialog(post?'등록한 제품을 지울까요?':'리뷰를 지울까요?','‘'+x.t+'’ '+(post?'제품 기록과 연결된 비용을 지워요.'+(others?' 다른 평가 '+others+'개도 제품과 연결이 끊겨요.':''):'평가를 지워요. 연결된 페이지의 평점에서도 빠져요.')+' 되돌릴 수 없어요.',function(){delMine(x)});
+}
+function delMine(x){
+  var id=x.c.id,gone=function(){return DB.rpc('delete_item',{p_tbl:'comments',p_id:id,p_token:PIN}).then(function(){MY.cms=MY.cms.filter(function(c){return c.id!==id})})},job;
+  if(x.part==='post')job=DB.rpc('delete_item',{p_tbl:'reports',p_id:id,p_token:PIN}).then(function(){REPORTS=REPORTS.filter(function(r){return r.id!==id});return DB.rpc('save_costs',{p_report_id:id,p_data:[],p_token:PIN}).catch(function(){})});
+  else if(x.part===''||x.part==='old')job=gone();
+  else job=DB.get('comments?select=id,data&id=eq.'+encodeURIComponent(id)).then(function(l){
+    var row=(l||[]).filter(function(y){return y.id===id})[0];if(!row)throw new Error('찾을 수 없는 평가예요');
+    var d=JSON.parse(JSON.stringify(row.data||{})),p=x.part.split('.');
+    if(p[0]==='act'){d.act={scores:{},avg:null,note:''};d.total=null}else if(p[0]==='cafe'){d.cafe=null;d.menu=''}
+    else{var a=d[p[0]]||[],o=a[+p[1]],w=(x.c.d[p[0]]||[])[+p[1]]||{};if(!o||(o.review_id||o.label||o.title)!==(w.review_id||w.label||w.title))throw new Error('찾을 수 없는 평가예요');a.splice(+p[1],1);if(p[0]==='beans'){var b0=a[0]||{};d.bean=b0.label||'';d.bean_origin=b0.origin||'';d.bean_region=b0.region||''}}
+    function on(k,o){return !!o&&(evAvg(k,o.scores)!=null||has(o.note))}
+    if(!(on('act',d.act)||on('cafe',d.cafe)||(d.beans||[]).some(function(b){return on('bean',b)})||(d.gear||[]).some(function(b){return on('gear',b)})))return gone();
+    d.text=[d.cafe&&d.cafe.note].concat((d.beans||[]).map(function(b){return b.note}),(d.gear||[]).map(function(b){return b.note}),[d.act&&d.act.note]).filter(has)[0]||'';d.updated_at=new Date().toISOString();
+    return DB.rpc('save_item',{p_tbl:'comments',p_id:id,p_data:d,p_token:PIN,p_report_id:x.c.rid}).then(function(){x.c.d=d});
+  });
+  job.then(function(){MYF.ed='';renderAll();toast('삭제했어요')},function(er){toast(dbErr(er))});
+}
 /* 원본 평가를 그대로 고쳐요. 그래서 보고서·지도·리뷰·세계 지도에도 바로 같은 내용으로 보여요 */
 function saveMine(btn){
   var x=myItems().filter(function(y){return y.key===MYF.ed})[0];if(!x)return;
@@ -1710,6 +1752,7 @@ $('#confirmYes').addEventListener('click',function(){var cb=confirmCb;confirmCb=
 /* 위쪽 로그인 버튼으로 로그인·로그아웃하면 이 페이지도 따라 바뀌어요 */
 document.addEventListener('obtf-auth',function(e){var a=e.detail;if(a&&a.token!==PIN)boot();else if(!a&&MODE)showGate()});
 $('#thisMonth').addEventListener('click',function(){cur=ym(today());focusMember=null;renderAll()});
+$('#rpThis').addEventListener('click',function(){cur=ym(today());renderAll()});
 
 /* header */
 function closeNav(){document.body.classList.remove('nav-open');$('#burger').setAttribute('aria-expanded','false')}
