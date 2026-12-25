@@ -631,10 +631,6 @@ body>div>img{display:inline!important}
 .my-dl dt,.my-dl dd{margin:0;padding:12px 0;border-bottom:1px solid var(--rule)}
 .my-dl dt{color:var(--grey);font-size:13.5px}
 .my-dl em{font-style:normal;font-family:var(--en);color:var(--cherry);margin-left:4px}
-.my-c{width:100%;border-collapse:collapse;font-size:14px}
-.my-c th,.my-c td{padding:12px 0;border-bottom:1px solid var(--rule);text-align:right;font-weight:400;font-variant-numeric:tabular-nums}
-.my-c th{font-size:12.5px;color:var(--grey)}.my-c th:first-child,.my-c td:first-child{text-align:left}
-.my-c .neg{color:var(--cherry)}
 .my-ed{margin-top:8px}
 .my-ed .r{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:12px}
 @media (max-width:860px){.mtabs{gap:18px}.mtabs .adm{gap:16px}}
@@ -681,7 +677,6 @@ html{scrollbar-gutter:stable;overflow-anchor:none}
 #app .lnk.del,#app .eacts [data-rm],#app .eacts [data-no],#app .eacts [data-del],#app .eacts [data-rdel],#app .eacts [data-pdel],#app .eacts [data-posts]{color:var(--cherry)}
 #app .ei,#app .my-r .t{font-size:15.5px}
 #app .ei small,#app .my-r small{font-size:13px;margin-top:3px}
-#app .my-c th,#app .my-c td{height:46px;padding:0}
 @media (max-width:860px){#app .btn,#app .btn.sm{padding:0 11px}#app .exp .eacts{margin-top:-6px;flex-wrap:wrap}}
 .sort.mon-f{display:block;margin:10px 0 0;min-height:44px;font-family:var(--ko)}
 .sort.mon-f[hidden]{display:none}
@@ -1682,16 +1677,13 @@ function renderMy(){
   var me=meA(),mid=myId(),items=myItems(),ac=myActs(),td=myTodo(),ts=taste(items),e=encodeURIComponent;
   var log=acts().filter(function(r){return ac.indexOf(r)>-1||r.author_id===me.id}).map(function(r){return {t:r.title,d:reportDate(r),s:[r.place,r.author_id===me.id?'보고서 작성':''].filter(has).join(' · '),l:'report.html#r-'+e(r.id)}})
     .concat(Object.keys(MY.cafes).map(function(k){return MY.cafes[k]}).filter(function(c){return c.author_id===me.id&&has(c.name)}).map(function(c){return {t:c.name,d:c.visit_date||String(c.created_at||'').slice(0,10),s:'카페 등록',l:'map.html#c-'+e(c.id)}})).sort(function(a,b){return String(b.d).localeCompare(String(a.d))});
-  /* 활동비: 최근에 쓴 달부터 */
-  var now=ym(today()),ms={};ms[now]=1;allExp().forEach(function(x){var m=ym(x.date);if(m<=now&&shareOf(x,mid)&&!x.pending)ms[m]=1});
   var mo=monthOpts(log.map(function(x){return x.d}).concat(items.map(function(x){return x.day})),MYF.m),allN=items.length;log=myMon(log,'d');items=myMon(items,'day');
-  var cost=(MYF.m?[MYF.m]:Object.keys(ms).sort().reverse().slice(0,4)).map(function(m){var u=settle(monthExp(m).filter(function(x){return !x.pending}))[mid]||0,tot=usedSum(m),pd=paidSum(m);return '<tr><td>'+m.replace('-','.')+'</td><td>'+num(u)+'</td><td'+(store.budget-u<0?' class="neg"':'')+'>'+num(store.budget-u)+'</td><td>'+(!tot?'–':pd>=tot?'정산 완료':pd>0?'일부 정산':'정산 전')+'</td></tr>'}).join('');
   el.innerHTML='<div class="sec-h" style="margin-top:20px;border:0;padding-bottom:4px"><h2>My <em>Page</em></h2><span class="label" style="text-transform:none;letter-spacing:0">'+esc(me.name||'')+'</span></div>'+
     '<div class="my-st"><button type="button" data-go="log"><b>'+ac.length+'</b>참여 활동</button><button type="button" data-go="rv"><b>'+allN+'</b>작성 리뷰</button><button type="button" data-go="'+(td.length?'todo':'rv')+'"'+(td.length?' class="hot"':'')+'><b>'+td.length+'</b>미작성 평가</button></div>'+
     (td.length?'<h3 class="my-h" id="my-todo">미작성 평가</h3><ul class="my-l">'+td.map(function(r){return '<li class="my-r"><span><span class="t">'+esc(r.title)+'</span><small>'+[fullD(reportDate(r)),r.place].filter(has).map(esc).join(' · ')+'</small></span><a class="btn sm pri" href="report.html?ev=1#r-'+e(r.id)+'">평가하기</a></li>'}).join('')+'</ul>':'')+
     '<h3 class="my-h" id="my-taste">나의 커피 취향</h3>'+(ts.o.length||ts.f.length||ts.r.length?'<dl class="my-dl">'+(ts.o.length?'<dt>원산지</dt><dd>'+ts.o.map(function(x){return esc(x.k)+'<em>'+x.a.toFixed(1)+'</em>'}).join(', ')+'</dd>':'')+(ts.f.length?'<dt>향미</dt><dd>'+esc(ts.f.join(', '))+'</dd>':'')+(ts.r.length?'<dt>로스팅</dt><dd>'+esc(ts.r.join(', '))+'</dd>':'')+'</dl>':'<p class="none">원두를 평가하면 취향이 모여요.</p>')+
+    '<button type="button" class="btn sm" data-mybud style="margin-top:28px">예산 보기</button>'+
     '<select class="sort mon-f" id="myMon" aria-label="월별 조회" style="margin-top:32px;margin-bottom:-20px">'+mo+'</select>'+
-    '<h3 class="my-h" id="my-cost">나의 활동비 <small>월 예산 '+num(store.budget)+'원</small></h3><table class="my-c"><thead><tr><th scope="col">월</th><th scope="col">사용 금액</th><th scope="col">남은 예산</th><th scope="col">정산</th></tr></thead><tbody>'+cost+'</tbody></table>'+
     '<h3 class="my-h" id="my-log">나의 활동 기록 <small>'+log.length+'</small></h3>'+(log.length?'<ul class="my-l">'+log.slice(0,MYN.act).map(function(x){return '<li class="my-r"><span><a class="t" href="'+x.l+'">'+esc(x.t)+'</a><small>'+[fullD(x.d),x.s].filter(has).map(esc).join(' · ')+'</small></span></li>'}).join('')+'</ul>'+(log.length>MYN.act?'<button type="button" class="lnk" data-more="act">'+(log.length-MYN.act)+'개 더 보기</button>':''):'<p class="none">아직 활동 기록이 없어요.</p>')+
     '<h3 class="my-h" id="my-rv">나의 리뷰 <small>'+items.length+'</small></h3>'+
     '<div class="fchips" id="myChips" role="group" aria-label="리뷰 종류">'+MK.map(function(k){return '<button type="button" data-mk="'+k[0]+'" aria-pressed="'+(MYF.k===k[0])+'">'+k[1]+'<small>'+(k[0]==='all'?items.length:items.filter(function(x){return x.k===k[0]}).length)+'</small></button>'}).join('')+'</div>'+
@@ -1701,6 +1693,7 @@ function myPaintList(){$('#myList').innerHTML=myListHtml(myMon(myItems(),'day'))
 $('#myPanel').addEventListener('change',function(e){if(e.target.id!=='myMon')return;MYF.m=e.target.value;MYF.ed='';MYN={act:5,rv:10};renderMy();$('#myMon').focus({preventScroll:true})});
 $('#myPanel').addEventListener('input',function(e){if(e.target.id==='myQ'){MYF.q=e.target.value;MYF.ed='';myPaintList()}else if(e.target.id==='myNote')MYF.note=e.target.value});
 $('#myPanel').addEventListener('click',function(e){
+  if(e.target.closest('[data-mybud]')){setTab('budget');window.scrollTo(0,0);return}
   var g=e.target.closest('[data-go]');if(g){var t=$('#my-'+g.getAttribute('data-go'));if(t)t.scrollIntoView({behavior:'smooth',block:'start'});return}
   var m=e.target.closest('[data-more]');if(m){if(m.getAttribute('data-more')==='act'){MYN.act+=20;renderMy()}else{MYN.rv+=20;myPaintList()}return}
   var k=e.target.closest('[data-mk]');if(k){MYF.k=k.getAttribute('data-mk');MYF.ed='';$$('#myChips [data-mk]').forEach(function(b){b.setAttribute('aria-pressed',b===k)});myPaintList();return}
@@ -1712,7 +1705,8 @@ $('#myPanel').addEventListener('click',function(e){
 });
 /* 삭제: 활동 평가는 고른 대상(카페·원두·장비·활동)만 빼고, 남은 평가가 없으면 평가 전체를 지워요 */
 function askMine(key){
-  var x=myItems().filter(function(y){return y.key===key})[0];if(!x)return;
+  var L=myItems(),x=L.filter(function(y){return y.key===key})[0];if(!x)return;
+  if(x.part==='act'&&actNeed(x)&&L.some(function(y){return y!==x&&y.c.id===x.c.id})){toast('총평은 필수라 따로 지울 수 없어요. 다른 평가를 먼저 지우거나 수정해 주세요');return}
   var post=x.part==='post',others=post?MY.cms.filter(function(c){return c.rid===x.c.id||(c.d.v===2&&[].concat(c.d.beans||[],c.d.gear||[]).some(function(b){return b&&b.review_id===x.c.id}))}).length:0;
   confirmDialog(post?'등록한 제품을 지울까요?':'리뷰를 지울까요?','‘'+x.t+'’ '+(post?'제품 기록과 연결된 비용을 지워요.'+(others?' 다른 평가 '+others+'개도 제품과 연결이 끊겨요.':''):'평가를 지워요. 연결된 페이지의 평점에서도 빠져요.')+' 되돌릴 수 없어요.',function(){delMine(x)});
 }
@@ -1733,9 +1727,11 @@ function delMine(x){
   job.then(function(){MYF.ed='';renderAll();toast('삭제했어요')},function(er){toast(dbErr(er))});
 }
 /* 원본 평가를 그대로 고쳐요. 그래서 보고서·지도·리뷰·세계 지도에도 바로 같은 내용으로 보여요 */
+function actNeed(x){var r=reportById(x.c.rid);return !!r&&namesOf(r.participants).indexOf(meA().name)>-1}
 function saveMine(btn){
   var x=myItems().filter(function(y){return y.key===MYF.ed})[0];if(!x)return;
   var note=String(MYF.note||'').trim(),a=evAvg(x.k,MYF.sc);if(a==null&&!note){toast('별점이나 소감을 남겨 주세요');return}
+  if(x.part==='act'&&!note&&actNeed(x)){$('#myNote').focus();toast('참가한 활동은 총평을 꼭 써 주세요');return}
   btn.disabled=true;
   DB.get('comments?select=id,data&id=eq.'+encodeURIComponent(x.c.id)).then(function(r){
     var row=(r||[]).filter(function(y){return y.id===x.c.id})[0];if(!row)throw new Error('찾을 수 없는 평가예요');
