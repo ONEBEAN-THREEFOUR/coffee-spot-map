@@ -1432,6 +1432,10 @@ function renderAll(){
       '<div><dt>남은 금액</dt><dd'+(totalRem<0?' style="color:var(--cherry)"':'')+'>'+num(totalRem)+'</dd></div><div><dt>결재 금액</dt><dd>'+num(paidM)+'</dd></div>'+
       '<div><dt>미정산 금액</dt><dd'+(totalSpent-paidM>0?' style="color:var(--cherry)"':'')+'>'+num(Math.max(0,totalSpent-paidM))+'</dd></div>'+
       '<div><dt>정산 대기</dt><dd>'+num(pendSum)+'</dd></div>'+'</dl>';
+  if(MODE!=='admin'){var mu=spentBy[myId()]||0,mb0=budgetOf(myId()),mr=mb0-mu,mp=mb0?Math.round(Math.max(0,mr)/mb0*100):0;
+    $('#sum').innerHTML='<div class="sum-l"><span class="label">'+cur.replace('-','.')+' 내 남은 예산</span><div class="big'+(mr<0?' neg':'')+'">'+num(mr)+'<small>원</small></div>'+
+      '<div class="meter" aria-hidden="true"><b class="'+(mr<0?'over':'')+'" style="width:'+(mr<0?100:mp)+'%"></b></div><div style="display:flex;justify-content:space-between;margin-top:8px;font-size:12.5px;color:var(--grey)"><span>남은 예산</span><span>'+mp+'%</span></div></div>'+
+      '<dl class="sum-r"><div><dt>내 예산</dt><dd>'+num(mb0)+'</dd></div><div><dt>내 사용 금액</dt><dd>'+num(mu)+'</dd></div><div><dt>내 남은 금액</dt><dd'+(mr<0?' style="color:var(--cherry)"':'')+'>'+num(mr)+'</dd></div><div><dt>정산</dt><dd style="font-family:var(--ko);font-size:17px">'+(!totalSpent?'–':paidM>=totalSpent?'정산 완료':paidM>0?'일부 정산':'정산 전')+'</dd></div></dl>'}
   if(!members.length){
     $('#mem').innerHTML='<li class="none">아직 회원이 없어요. ‘회원·예산 설정’에서 회원을 추가해 주세요.</li>';
   }else{
@@ -1442,7 +1446,7 @@ function renderAll(){
     }).join('');
   }
   if(selfOnly())focusMember=myId();
-  $('#csv').hidden=selfOnly();$('#monthPrint').hidden=selfOnly()||MODE==='admin';
+  $('#csv').hidden=selfOnly();$('#monthPrint').hidden=MODE==='admin';
   var shown=focusMember?list.filter(function(x){return !x.pending&&(x.member===focusMember||(x.member===TEAM&&sharers(x).indexOf(focusMember)>-1))}):list;
   $('#filterNote').innerHTML=selfOnly()?'<span class="label">'+cur.replace('-','.')+' 내 사용 내역</span>':focusMember?esc(memberName(focusMember))+' 님 지출과 팀 공동 지출을 보는 중<button type="button" id="clearF">전체 보기</button>':'<span class="label">'+cur.replace('-','.')+' 사용 내역</span>';
   $('#exp').innerHTML=shown.length?shown.map(function(x){
@@ -1559,29 +1563,34 @@ function actBlocks(r,i,n,rc){
 function payReport(rcm){
   var m=cur,md=m.replace('-','.'),all=monthExp(m).slice().sort(function(a,b){return a.date.localeCompare(b.date)});
   /* 화면의 사용 금액과 같은 지출 전부 */
-  var list=all;
+  var mine=MODE!=='admin',mid=myId();
+  /* 회원은 자기 사용분만: 공동 비용은 나눈 금액으로 */
+  var list=mine?all.filter(function(x){return !x.pending&&shareOf(x,mid)>0}):all;
   var acts=REPORTS.filter(function(x){return x.kind!=='review'&&ym(reportDate(x))===m}).sort(function(a,b){return reportDate(a).localeCompare(reportDate(b))});
-  var fd=list.filter(function(x){return !x.pending}),sp=settle(fd),used=list.reduce(function(s,x){return s+x.amount},0),wait=used-fd.reduce(function(s,x){return s+x.amount},0);
-  var people=Object.keys(sp).map(function(id){var m=store.members.filter(function(p){return p.id===id})[0],x=list.filter(function(y){return y.member===id})[0];return {id:id,name:m?m.name:x?whoName(x):'(지운 회원)'}});
+  var fd=list.filter(function(x){return !x.pending}),sp=settle(fd),used=list.reduce(function(s,x){return s+(mine?shareOf(x,mid):x.amount)},0),wait=mine?0:used-fd.reduce(function(s,x){return s+x.amount},0);
+  var people=Object.keys(sp).map(function(id){var m=store.members.filter(function(p){return p.id===id})[0],x=list.filter(function(y){return y.member===id})[0];return {id:id,name:m?m.name:x?whoName(x):'(지운 회원)',gone:!m}});
+  people=store.members.map(function(p){return {id:p.id,name:p.name}}).concat(people.filter(function(p){return p.gone}));
   var rows=list.map(function(x){
     var act=x.act||x.activity||'',item=String(x.item||'').replace(/^(활동|리뷰): /,''),who=x.member!==TEAM?whoName(x):x.pending?'팀 공동 (활동 미연결)':(function(s){return '팀 공동 ('+(s.length===store.members.length?'전체 회원':s.map(memberName).join(', '))+')'})(sharers(x));
     var what=x.memo||(item&&item!==act?item:'')||'활동 비용';if(x.memo&&x.source!=='report'&&item&&item!==act&&item!==x.memo)what=item+' ('+x.memo+')';
-    var lr=x.report_id?reportById(x.report_id):null;return {d:x.actDate||(lr&&reportDate(lr))||x.date,act:act||'–',who:who,what:what,a:x.amount}}).sort(function(a,b){return a.d.localeCompare(b.d)||a.act.localeCompare(b.act)});
-  var pays=monthPay(m),paid=paidSum(m);
+    var lr=x.report_id?reportById(x.report_id):null;return {d:x.actDate||(lr&&reportDate(lr))||x.date,act:act||'–',who:who,what:what,a:mine?shareOf(x,mid):x.amount}}).sort(function(a,b){return a.d.localeCompare(b.d)||a.act.localeCompare(b.act)});
+  var pays=monthPay(m),paid=paidSum(m),tb=budgetSum();
   var blocks=[
     {html:'<div class="pdf-top"><span class="pdf-brand">ONE BEAN, THREE FOUR</span><span class="pdf-doc">Monthly Report</span></div><h1 class="pdf-title">원두쓰리포 '+md+' 월별 보고서</h1>'},
-    {cls:'kvt',rows:['<tr><th>총 사용 금액</th><td><b style="font-size:17px">'+won(used)+'</b></td></tr>','<tr><th>지출 건수</th><td>'+rows.length+'건</td></tr>','<tr><th>결재 금액</th><td>'+won(paid)+(used-paid>0?' (미정산 '+won(used-paid)+')':'')+'</td></tr>',
-      '<tr><th>활동</th><td>'+(acts.length?acts.length+'회<br>'+acts.map(function(x){return reportDate(x).replace(/-/g,'.')+' '+esc(x.title||'')}).join('<br>'):'없음')+'</td></tr>']},
-    {h:'사용 내역'},
+    {cls:'kvt',rows:(function(B){return ['<tr><th>'+(mine?'내 예산':'전체 예산')+'</th><td>'+won(B)+(mine?'':' ('+store.members.length+'명 × '+won(store.budget)+')')+'</td></tr>','<tr><th>'+(mine?'내 사용 금액':'총 사용 금액')+'</th><td><b style="font-size:17px">'+won(used)+'</b></td></tr>','<tr><th>'+(mine?'내 남은 예산':'남은 예산')+'</th><td>'+won(B-used)+'</td></tr>']})(mine?budgetOf(mid):budgetSum()).concat(['<tr><th>지출 건수</th><td>'+rows.length+'건</td></tr>'],mine?[]:['<tr><th>결재 금액</th><td>'+won(paid)+(used-paid>0?' (미정산 '+won(used-paid)+')':'')+'</td></tr>'],[
+      '<tr><th>활동</th><td>'+(acts.length?acts.length+'회<br>'+acts.map(function(x){return reportDate(x).replace(/-/g,'.')+' '+esc(x.title||'')}).join('<br>'):'없음')+'</td></tr>'])},
+    {h:mine?'내 사용 내역':'사용 내역'},
     {head:'<tr><th style="width:84px">활동일</th><th style="width:150px">활동명</th><th style="width:150px">사용자</th><th>지출 항목</th><th class="n" style="width:88px">금액(원)</th></tr>',
       rows:rows.map(function(x){return '<tr><td>'+esc(x.d.replace(/-/g,'.'))+'</td><td>'+esc(x.act)+'</td><td>'+esc(x.who)+'</td><td>'+esc(x.what)+'</td><td class="n">'+num(x.a)+'</td></tr>'}).concat(['<tr class="tot"><td colspan="4">합계</td><td class="n">'+num(used)+'</td></tr>'])},
     {h:'사용자별 사용 금액'},
-    {head:'<tr><th>이름</th><th class="n">사용 금액(원)</th></tr>',
-      rows:people.map(function(p){return '<tr><td>'+esc(p.name)+'</td><td class="n">'+num(sp[p.id])+'</td></tr>'}).concat(wait?['<tr><td>활동 미연결</td><td class="n">'+num(wait)+'</td></tr>']:[],['<tr class="tot"><td>합계</td><td class="n">'+num(used)+'</td></tr>'])},
+    {head:'<tr><th style="width:34%">이름</th><th class="n">예산(원)</th><th class="n">사용 금액(원)</th><th class="n">남은 예산(원)</th></tr>',
+      rows:people.map(function(p){return '<tr><td>'+esc(p.name)+'</td><td class="n">'+(p.gone?'–':num(store.budget))+'</td><td class="n">'+num(sp[p.id]||0)+'</td><td class="n">'+(p.gone?'–':num(store.budget-(sp[p.id]||0)))+'</td></tr>'}).concat(wait?['<tr><td>활동 미연결</td><td class="n">–</td><td class="n">'+num(wait)+'</td><td class="n">–</td></tr>']:[],['<tr class="tot"><td>합계</td><td class="n">'+num(tb)+'</td><td class="n">'+num(used)+'</td><td class="n">'+num(tb-used)+'</td></tr>'])},
     {h:'결재 내역'},
     {head:'<tr><th>결재일</th><th class="n">결재 금액(원)</th></tr>',rows:pays.length?pays.map(function(x){return '<tr><td>'+esc(x.date.replace(/-/g,'.'))+(x.memo?' '+esc(x.memo):'')+'</td><td class="n">'+num(x.amount)+'</td></tr>'}).concat(['<tr class="tot"><td>합계</td><td class="n">'+num(paid)+'</td></tr>']):['<tr><td colspan="2">결재 내역 없음</td></tr>']}
   ];
   /* 활동마다 새 쪽에서: 활동 기록 → 사진 → 회원 평가 → 영수증 */
+  /* 전체 회원 표와 결재 내역은 관리자용에만 */
+  if(mine)blocks=blocks.slice(0,4);
   acts.forEach(function(x,i){blocks=blocks.concat(actBlocks(x,i,acts.length,rcm[x.id]||[]))});
   return OBTF_PDF(blocks,'원두쓰리포_월별보고서_'+md).then(function(){
     if(MODE==='admin'){store.approvals=store.approvals||{};store.approvals[m]=Object.assign({},store.approvals[m]||{},{printed_at:today()});persist();renderRp()}
