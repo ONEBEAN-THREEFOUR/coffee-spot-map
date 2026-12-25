@@ -719,6 +719,8 @@ select.combo.ta-on{display:none!important}
 .rfil .btn{grid-column:1/-1}
 .rfil [hidden]{display:none}
 @media (min-width:861px){.rfil{grid-template-columns:repeat(4,1fr)}}
+.sort.mon-f{display:block;margin:10px 0 0;min-height:44px;font-family:var(--ko)}
+.sort.mon-f[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -862,6 +864,7 @@ select.combo.ta-on{display:none!important}
   </div>
   <div class="srcf" id="srcf" role="group" aria-label="활동 또는 개인"><button type="button" data-src="all">전체<small></small></button><button type="button" data-src="act">활동<small></small></button><button type="button" data-src="me">개인<small></small></button></div>
   <div class="rq"><input class="in" type="search" id="rq" placeholder="이름, 원산지, 향미, 브랜드 검색" autocomplete="off" aria-label="리뷰 검색"></div>
+  <select class="sort mon-f" id="rmon" aria-label="월별 조회"></select>
   <details class="fd" id="rfd"><summary>필터 <small id="rfn"></small></summary><div class="rfil" id="rfil">
     <label class="field" data-for="bean"><span>원산지</span><select data-rf="origin"></select></label>
     <label class="field" data-for="bean"><span>향미</span><select data-rf="flavor"></select></label>
@@ -1146,7 +1149,7 @@ function dbErr(e){var m=String(e&&e.message||'');return /비밀번호|너무|찾
 var ONLINE=false,COSTS=null;
 function loadRemote(silent){
   return Promise.all([DB.get('reports?select=id,data,created_at&order=created_at.asc'),DB.get('comments?select=id,report_id,data,created_at&order=created_at.asc')]).then(function(res){
-    var cm={};res[1].forEach(function(c){var d=c.data||{};d.id=c.id;(cm[c.report_id]=cm[c.report_id]||[]).push(d)});
+    var cm={};res[1].forEach(function(c){var d=c.data||{};d.id=c.id;d.created_at=d.created_at||c.created_at;(cm[c.report_id]=cm[c.report_id]||[]).push(d)});
     var rv=[],acts=[];
     /* 활동 보고서에서 남긴 원두·장비 평가를 그 리뷰의 회원 평가로 */
     var titles={};res[0].forEach(function(r){var d=r.data||{};if(!d.kind)titles[r.id]=String(d.title||'활동 보고서')});
@@ -1156,7 +1159,7 @@ function loadRemote(silent){
     Object.keys(cm).forEach(function(k){cm[k].sort(function(a,b){return String(a.created_at).localeCompare(String(b.created_at))})});
     res[0].forEach(function(r){var d=r.data||{};d.id=r.id;d.created_at=d.created_at||r.created_at;
       if(d.kind==='review'){d.comments=cm[r.id]||[];rv.push(normalize(d))}
-      else if(!d.kind&&has(d.title))acts.push({id:r.id,title:String(d.title),date:d.date||'',review_ids:Array.isArray(d.review_ids)?d.review_ids:[]});
+      else if(!d.kind&&has(d.title))acts.push({id:r.id,title:String(d.title),date:d.date||'',at:d.created_at||'',review_ids:Array.isArray(d.review_ids)?d.review_ids:[]});
     });
     store.reviews=rv;ACTS=acts.sort(function(a,b){return String(b.date).localeCompare(String(a.date))});ONLINE=true;attachCosts();
     renderAll();$('#syncState').textContent='';
@@ -1193,7 +1196,21 @@ function srcOf(r){var l=!!linkedAct(r);return {act:l||r.comments.some(function(c
 function srcTags(r){var s=srcOf(r);return (s.act?'<span class="srct on">활동</span>':'')+(s.me?'<span class="srct">개인</span>':'')}
 var RF={q:'',origin:'',flavor:'',gtype:'',rate:''};
 function flatR(v){return String(v||'').toLowerCase().replace(/\s+/g,'')}
+/* 월별 조회: 기록이 있는 달만 */
+function monthOpts(ds,cur){var m={};ds.forEach(function(d){d=String(d||'').slice(0,7).replace('.','-');if(/^\d{4}-\d\d$/.test(d))m[d]=(m[d]||0)+1});if(cur&&!m[cur])m[cur]=0;
+  return '<option value="">전체 기간</option>'+Object.keys(m).sort().reverse().map(function(k){return '<option value="'+k+'"'+(k===cur?' selected':'')+'>'+k.replace('-','.')+' ('+m[k]+')</option>'}).join('')}
+function rDays(r){
+  var ids={},act=[],me=[];function loc(v){return fmtStamp(v).replace(/\./g,'-')}
+  ACTS.forEach(function(a){if((a.review_ids&&a.review_ids.indexOf(r.id)>-1)||a.id===r.report_id)ids[a.id]=1});
+  r.comments.forEach(function(c){if(c.src)ids[c.src.rid]=1;else me.push(loc(c.created_at))});
+  Object.keys(ids).forEach(function(id){var a=actById(id);if(a&&(has(a.date)||has(a.at)))act.push(String(a.date||a.at).slice(0,10))});
+  if(!act.length&&(has(r.content)||!me.length))me.push(loc(r.created_at));
+  return {act:act,me:me};
+}
+function inMonth(r,k){var d=rDays(r);return (k?d[k]:d.act.concat(d.me)).filter(function(x){return x.slice(0,7)===RF.month}).sort().reverse()}
+function srcHit(r,k){return RF.month?inMonth(r,k).length>0:srcOf(r)[k]}
 function rfMatch(r){
+  if(RF.month&&!inMonth(r).length)return false;
   var q=flatR(RF.q);if(q&&![r.title,r.brand,r.origin,r.region,r.gear_type,r.size,r.author_name,r.roast,r.process].concat(r.flavor_notes).some(function(x){return flatR(x).indexOf(q)>-1}))return false;
   if(RF.origin&&r.origin!==RF.origin)return false;if(RF.flavor&&r.flavor_notes.indexOf(RF.flavor)<0)return false;if(RF.gtype&&r.gear_type!==RF.gtype)return false;
   if(RF.rate){var a=scoreOf(r).avg;if(RF.rate==='none'?a!=null:(a==null||a<+RF.rate))return false}return true;
@@ -1208,12 +1225,13 @@ function rfPaint(all){
 }
 $('#rfil').addEventListener('change',function(e){var k=e.target.getAttribute('data-rf');if(k){RF[k]=e.target.value;renderList(true)}});
 $('#rfx').addEventListener('click',function(){RF.origin=RF.flavor=RF.gtype=RF.rate='';renderList(true)});
+$('#rmon').addEventListener('change',function(){RF.month=this.value;renderList(true)});
 $('#rq').addEventListener('input',function(){RF.q=this.value;renderList()});
 function renderList(anim){
   var all=sorted(),list=state.cat==='all'?all:all.filter(function(r){return r.category===state.cat});
-  rfPaint(all);list=list.filter(rfMatch);
-  $$('#srcf [data-src]').forEach(function(b){var k=b.getAttribute('data-src');b.setAttribute('aria-pressed',k===state.src);b.querySelector('small').textContent=k==='all'?list.length:list.filter(function(r){return srcOf(r)[k]}).length});
-  if(state.src!=='all')list=list.filter(function(r){return srcOf(r)[state.src]});
+  $('#rmon').innerHTML=monthOpts([].concat.apply([],list.map(function(r){var d=rDays(r),m={};d.act.concat(d.me).forEach(function(x){m[x.slice(0,7)]=1});return Object.keys(m)})),RF.month);rfPaint(all);list=list.filter(rfMatch);
+  $$('#srcf [data-src]').forEach(function(b){var k=b.getAttribute('data-src');b.setAttribute('aria-pressed',k===state.src);b.querySelector('small').textContent=k==='all'?list.length:list.filter(function(r){return srcHit(r,k)}).length});
+  if(state.src!=='all')list=list.filter(function(r){return srcHit(r,state.src)});
   $('#n_all').textContent=all.length;$('#n_bean').textContent=all.filter(function(r){return r.category==='bean'}).length;$('#n_gear').textContent=all.filter(function(r){return r.category==='gear'}).length;
   $$('#tabs [data-cat]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-cat')===state.cat)});
   var spent=costsVisible()?all.filter(function(r){return rDate(r).slice(0,7)===new Date().toISOString().slice(0,7)}).reduce(function(s,r){return s+costTotal(r)},0):0;
@@ -1224,7 +1242,7 @@ function renderList(anim){
     else tl.innerHTML='<li class="cm-empty" style="padding:48px 0"><span style="display:block;font-family:var(--serif);font-size:30px;color:var(--ink);margin-bottom:6px">First <em>review</em></span>‘개인 리뷰 쓰기’로 첫 리뷰를 남겨 보세요.</li>';
   }else{
     tl.innerHTML=list.map(function(r){
-      var d=fmtDate(rDate(r)),sc=scoreOf(r),sub=subLabel(r);
+      var d=fmtDate(RF.month?inMonth(r,state.src==='all'?'':state.src)[0]:rDate(r)),sc=scoreOf(r),sub=subLabel(r);
       return '<li><button type="button" class="row-a" data-id="'+r.id+'">'+
         '<span class="mon">'+esc(d.slice(0,7))+'<small class="label">'+esc(d.slice(8)?d.slice(8)+'일':'')+'</small></span>'+
         '<span class="rcol" style="min-width:0"><span class="kline"><span class="kind '+r.category+'">'+catLabel(r)+'</span>'+srcTags(r)+(sub?'<span>'+esc(sub)+'</span>':'')+'</span>'+

@@ -731,6 +731,8 @@ select.combo.ta-on{display:none!important}
 .npl>span{flex:1;min-width:0}
 .npl small{display:block;color:var(--grey);font-size:12.5px;margin-top:2px}
 .npl .results{width:100%;margin:0}
+.sort.mon-f{display:block;margin:10px 0 0;min-height:44px;font-family:var(--ko)}
+.sort.mon-f[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -878,6 +880,7 @@ select.combo.ta-on{display:none!important}
     <div id="planList"><p class="plan-empty">불러오는 중…</p></div>
   </section>
   <div class="fchips" id="rflt" role="group" aria-label="활동 고르기" hidden></div>
+  <select class="sort mon-f" id="rmon" aria-label="월별 조회" hidden></select>
   <ol class="tl" id="timeline"></ol>
   <p style="margin:40px 0 0;font-size:12.5px;color:var(--grey)"><span id="syncState"></span> <button type="button" class="lnk" id="migrate" hidden></button></p>
 </main>
@@ -1298,14 +1301,21 @@ function menuGroups(){
 
 /* ---------- list ---------- */
 function sorted(){return store.reports.slice().sort(function(a,b){return (b.date||b.created_at.slice(0,10)).localeCompare(a.date||a.created_at.slice(0,10))||b.created_at.localeCompare(a.created_at)})}
+/* 월별 조회: 기록이 있는 달만 */
+function monthOpts(ds,cur){var m={};ds.forEach(function(d){d=String(d||'').slice(0,7).replace('.','-');if(/^\d{4}-\d\d$/.test(d))m[d]=(m[d]||0)+1});if(cur&&!m[cur])m[cur]=0;
+  return '<option value="">전체 기간</option>'+Object.keys(m).sort().reverse().map(function(k){return '<option value="'+k+'"'+(k===cur?' selected':'')+'>'+k.replace('-','.')+' ('+m[k]+')</option>'}).join('')}
+var LM='';
+function rMon(r){return String(r.date||r.created_at||'').slice(0,7)}
 function renderList(anim){
-  var list=sorted(),me=meP(),nd=list.filter(needEval).length;
+  var list=sorted(),me=meP();$('#rmon').hidden=!list.length;$('#rmon').innerHTML=monthOpts(list.map(rMon),LM);
+  if(LM)list=list.filter(function(r){return rMon(r)===LM});
+  var nd=list.filter(needEval).length;
   if(!me)LF='all';
-  $('#rflt').hidden=!me||!list.length;
+  $('#rflt').hidden=!me||!store.reports.length;
   $('#rflt').innerHTML=[['all','전체',list.length],['mine','참여한 활동',list.filter(joined).length],['todo','미작성 평가',nd]].map(function(x){return '<button type="button" data-lf="'+x[0]+'" aria-pressed="'+(LF===x[0])+'">'+x[1]+'<small>'+x[2]+'</small></button>'}).join('');
   $('#progress').innerHTML='<b>'+list.length+'</b>개의 활동 기록';
   var tl=$('#timeline');
-  if(!list.length){
+  if(!list.length&&!LM){
     tl.innerHTML='<li class="cm-empty" style="padding:48px 0"><span style="display:block;font-family:var(--serif);font-size:30px;color:var(--ink);margin-bottom:6px">First <em>report</em></span>‘보고서 쓰기’로 첫 활동을 기록해 보세요.</li>';
   }else{
     if(LF!=='all')list=list.filter(LF==='todo'?needEval:joined);
@@ -1323,6 +1333,7 @@ function renderList(anim){
   if(anim){tl.classList.remove('swap');void tl.offsetWidth;tl.classList.add('swap')}
 }
 function renderAll(anim){renderList(anim);if(state.openId)renderView();if(typeof renderPlan==='function'&&PLAN)renderPlan()}
+$('#rmon').addEventListener('change',function(){LM=this.value;renderList(true)});
 $('#rflt').addEventListener('click',function(e){var b=e.target.closest('[data-lf]');if(b){LF=b.getAttribute('data-lf');renderList(true)}});
 $('#timeline').addEventListener('click',function(e){var b=e.target.closest('.row-a');if(b)openView(b.getAttribute('data-id'))});
 
@@ -1997,7 +2008,7 @@ function setRT(t){
   var mem=isMember();if(!mem)t='report';RT=t;
   $$('#rtabs [data-rt]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-rt')===t)});
   $('#rtabs [data-rt="plan"]').hidden=!mem;$('#rtabs').hidden=!mem;
-  $('#planSec').hidden=t!=='plan';$('#timeline').hidden=t==='plan';$('#rflt').style.display=t==='plan'?'none':'';
+  $('#planSec').hidden=t!=='plan';$('#timeline').hidden=t==='plan';$('#rflt').style.display=$('#rmon').style.display=t==='plan'?'none':'';
   $('.intro-r [data-new]').hidden=t==='plan';$('#progress').hidden=t==='plan';$('#planProg').hidden=t!=='plan';
   var pa=$('#planAdd');pa.hidden=t!=='plan';pa.style.visibility=isAdminP()?'':'hidden';
 }
