@@ -899,7 +899,7 @@ h+=td[0]?card('square-pen','미작성 평가 '+td.length,'report.html?ev=1#r-'+e
     D.c.forEach(function(c){if(T[c.report_id]&&String(c.created_at)>last[c.report_id])last[c.report_id]=String(c.created_at)});
     var nv=Object.keys(last).sort(function(x,y){return last[y].localeCompare(last[x])})[0];
     h+=nv?card('bean','신규 리뷰','review.html#r-'+e(nv),T[nv].title,dt(last[nv])):card('bean','신규 리뷰','review.html','아직 없어요','','off');
-    var n=[['report.html','활동',ac.length],['map.html','카페',D.k.filter(function(c){return has(c.name)}).length],['review.html','리뷰',rv.length],['report.html','평가',D.c.length]];
+    var n=[['report.html','활동',ac.length],['map.html','카페',D.k.filter(function(c){return has(c.name)}).length],['review.html','리뷰',rv.length],['report.html','평가',D.c.filter(function(c){return D.r.some(function(r){return r.id===c.report_id})}).length]];
     $('#dash').innerHTML='<p class="dash-n">'+n.map(function(x){return '<a href="'+x[0]+'">'+x[1]+'<b>'+x[2]+'</b></a>'}).join('')+'</p><div class="dash-g">'+h+'</div>';$('#dash').hidden=false;
   }
   /* 회원만: 로그인하지 않으면 불러오지도 않아요 */
