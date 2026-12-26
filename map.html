@@ -1186,32 +1186,41 @@ function cafeScore(c){var a=scored(c).map(function(x){return x.score});return a.
 function scoreCount(c){return scored(c).length}
 /* 활동 리뷰(활동 보고서에서 온 평가)와 개인 리뷰(여기서 직접 쓴 평가) */
 var cmOpen=false,cmEdit='';
-var cmM='',cmMT=0,cmMC='',CMC='__cm__';
-/* 개인 리뷰와 연결되는 활동: 작성일까지의 가장 최근 참가 활동 하나 */
-function cmAct(c,aid,name,at){var d=new Date(at||Date.now()),t=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
-  return (VIS[c.id]||[]).filter(function(v){return v.date&&v.date<=t&&(v.p.indexOf(name)>-1||cmList(c).some(function(x){return x.src&&x.src.rid===v.rid&&x.author_id===aid}))})[0]}
+/* 메뉴 여러 개는 지금 칸에 'A, B'처럼 이어서 저장해요 */
+function splitM(v){var o=[];String(v||'').split(',').forEach(function(x){x=x.trim();if(x&&o.indexOf(x)<0)o.push(x)});return o}
+var cmM='',cmMT=0,cmMC='';
+/* 개인 리뷰와 연결되는 활동: 회원이 직접 고른 활동 ID만. 고르지 않으면 개인 방문 */
+var cmA='';
+function cmAct(c,id){return id?(VIS[c.id]||[]).filter(function(v){return v.rid===id})[0]:null}
 function cmEval(c,aid,v){return v?latestBy(cmList(c).filter(function(x){return x.src&&x.src.rid===v.rid&&x.author_id===aid}))[0]:null}
-function cmMenus(c){var l=c.menus.map(function(m){return m.name});cmList(c).forEach(function(x){l.push(x.src?x.src.menu:String(x.raw&&x.raw.menu||''))});return l.filter(function(v,i){return has(v)&&l.indexOf(v)===i})}
-/* 처음 열 때 활동에서 고른 메뉴를 채워요: 활동 평가 → 활동 비용의 내 메뉴 */
-function cmMenuInit(x){
-  var c=cafeById(state.selectedId),a=OBTF_AUTH.get();if(!c||!a)return;var aid=x?x.author_id:a.id,v=cmAct(c,aid,x?x.name:a.name,x&&x.created_at),ev=cmEval(c,aid,v);
-  cmMT=0;cmMC='';cmM=x&&x.raw.menu!=null?String(x.raw.menu):ev?ev.src.menu:'';
-  if(cmM||!v||(x&&x.raw.menu!=null))return;
-  DB.rpc('get_costs',{p_token:a.token}).then(function(m){var ms=cmMenus(c),k=((m||{})[v.rid]||[]).filter(function(y){return y.member===aid&&ms.indexOf(y.memo)>-1})[0],s=$('#cmMenu');if(k&&s&&!cmMT&&!cmM&&state.selectedId===c.id){cmM=k.memo;s.value='m|'+cmM}}).catch(function(){});
+function cmMenus(c){var l=c.menus.map(function(m){return m.name});cmList(c).forEach(function(x){l=l.concat(splitM(x.src?x.src.menu:x.raw&&x.raw.menu))});return l.filter(function(v,i){return has(v)&&l.indexOf(v)===i})}
+function cmMenuInit(x){cmMT=0;cmMC='';cmA=x&&x.raw.act_id?String(x.raw.act_id):'';cmM=x?String(x.raw.menu||''):''}
+/* 활동을 연결하면 그 활동에서 고른 내 메뉴를 채워요: 활동 평가 → 활동 비용 */
+function cmLink(id){
+  cmA=id;var c=cafeById(state.selectedId),a=OBTF_AUTH.get(),v=c&&cmAct(c,id);if(!v||!a||cmMT||cmM)return;
+  var x=cmEdit?cmList(c).filter(function(y){return y.id===cmEdit})[0]:null,aid=x?x.author_id:a.id,ev=cmEval(c,aid,v);
+  function set(m){var s=$('#cmMenu');if(!s||!has(m)||cmMT||cmM||cmA!==id||state.selectedId!==c.id)return;cmM=m;s.innerHTML=cmChips()}
+  if(ev&&has(ev.src.menu)){set(ev.src.menu);return}
+  DB.rpc('get_costs',{p_token:a.token}).then(function(m){var ms=cmMenus(c),k=((m||{})[id]||[]).filter(function(y){return y.member===aid&&ms.indexOf(y.memo)>-1}).map(function(y){return y.memo});set(splitM(k.join(',')).join(', '))}).catch(function(){});
 }
-function cmMenuHtml(){var c=cafeById(state.selectedId),l=c?cmMenus(c):[];if(cmM&&cmM!==CMC&&l.indexOf(cmM)<0)l.push(cmM);
-  return '<label class="field" style="margin:10px 0 0"><span>마신 메뉴</span><select id="cmMenu"><option value="">선택 안 함</option>'+l.map(function(n){return '<option value="m|'+esc(n)+'"'+(n===cmM?' selected':'')+'>'+esc(n)+'</option>'}).join('')+'<option value="'+CMC+'"'+(cmM===CMC?' selected':'')+'>직접 입력…</option></select></label>'+
-    '<input class="in" id="cmMenuC" maxlength="60" placeholder="예: 아인슈페너" aria-label="메뉴 이름" value="'+esc(cmMC)+'"'+(cmM===CMC?'':' hidden')+' style="margin-top:6px">'}
-document.addEventListener('change',function(e){if(!e.target||e.target.id!=='cmMenu')return;var v=e.target.value,i=$('#cmMenuC');cmMT=1;cmM=v===CMC?CMC:v.slice(2);i.hidden=v!==CMC;if(!i.hidden)i.focus()});
+function cmActHtml(){var c=cafeById(state.selectedId),a=OBTF_AUTH.get(),x=c&&cmEdit?cmList(c).filter(function(y){return y.id===cmEdit})[0]:null;if(!c||!a)return '';
+  var aid=x?x.author_id:a.id,nm=x?x.name:a.name,l=(VIS[c.id]||[]).filter(function(v){return v.rid===cmA||v.p.indexOf(nm)>-1||cmEval(c,aid,v)});if(!l.length)return '';
+  return '<label class="field" style="margin:10px 0 0"><span>연결할 활동</span><select id="cmActS"><option value="">연결 안 함 (개인 방문)</option>'+l.map(function(v){return '<option value="'+esc(v.rid)+'"'+(v.rid===cmA?' selected':'')+'>'+esc([fmtDate(v.date),v.title].filter(has).join(' '))+'</option>'}).join('')+'</select></label>'}
+document.addEventListener('change',function(e){if(e.target&&e.target.id==='cmActS')cmLink(e.target.value)});
+function cmChips(){var c=cafeById(state.selectedId),sel=splitM(cmM),l=(c?cmMenus(c):[]).concat(sel);
+  return l.filter(function(v,i){return l.indexOf(v)===i}).map(function(n){return '<button type="button" class="flv" data-cmm="'+esc(n)+'" aria-pressed="'+(sel.indexOf(n)>-1)+'">'+esc(n)+'</button>'}).join('')}
+function cmMenuHtml(){return '<div class="field" style="margin:10px 0 0"><span>마신 메뉴 <small>여러 개 선택</small></span><div class="flavors" id="cmMenu" role="group" aria-label="마신 메뉴">'+cmChips()+'</div>'+
+    '<input class="in" id="cmMenuC" maxlength="60" placeholder="직접 입력 (쉼표로 여러 개)" aria-label="메뉴 직접 입력" value="'+esc(cmMC)+'"></div>'}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cmm]');if(!b)return;var l=splitM(cmM),n=b.getAttribute('data-cmm'),i=l.indexOf(n);if(i>-1)l.splice(i,1);else l.push(n);cmM=l.join(', ');cmMT=1;b.setAttribute('aria-pressed',String(i<0))});
 document.addEventListener('input',function(e){if(e.target&&e.target.id==='cmMenuC')cmMC=e.target.value});
 /* 개인 리뷰에서 고친 메뉴를 연결된 활동 평가에도 (메뉴 칸만) */
 function cmMenuSync(c,d,token){
-  var ev=cmEval(c,d.author_id,cmAct(c,d.author_id,d.author_name||d.name,d.created_at));if(!ev||ev.raw.v!==2||!ev.raw.cafe||String(ev.raw.cafe.menu||'')===d.menu)return Promise.resolve();
+  var ev=cmEval(c,d.author_id,cmAct(c,d.act_id));if(!ev||ev.raw.v!==2||!ev.raw.cafe||String(ev.raw.cafe.menu||'')===d.menu)return Promise.resolve();
   return DB.get('comments?select=id,data&id=eq.'+encodeURIComponent(ev.id)).then(function(l){var r=(l||[]).filter(function(y){return y.id===ev.id})[0];if(!r||!r.data.cafe)return;
     var n=Object.assign({},r.data,{menu:d.menu,cafe:Object.assign({},r.data.cafe,{menu:d.menu})});
     return DB.rpc('save_item',{p_tbl:'comments',p_id:ev.id,p_data:n,p_token:token,p_report_id:ev.src.rid}).then(function(){ev.raw=n;ev.src.menu=d.menu;refreshDetail()})}).catch(function(){toast('리뷰는 저장했지만 활동 보고서의 메뉴는 바꾸지 못했어요')});
 }
-function cmReset(){cmM='';cmMC='';cmMT=0;cmS={};cmNote='';cmOpen=false;cmEdit=''}
+function cmReset(){cmA='';cmM='';cmMC='';cmMT=0;cmS={};cmNote='';cmOpen=false;cmEdit=''}
 function cmGroups(list,li){
   var act=list.filter(function(x){return x.src}),me=list.filter(function(x){return !x.src});
   function ul(a){return '<ul class="cm-list">'+a.map(li).join('')+'</ul>'}
@@ -1224,7 +1233,7 @@ function myPersonal(list){var a=OBTF_AUTH.get();return a?list.filter(function(x)
 function cmFormHtml(){var K='cafe',a=evAvg(K,cmS);
   return '<div class="cm-form" id="cmForm"><div class="ev-sec" style="border:0;padding:0"><div class="ev-hd"><h4>개인 리뷰 '+(cmEdit?'수정':'쓰기')+'</h4><span class="ev-avg" data-evavg="cafe">'+(a==null?'':'<b>'+evFx(a)+'</b> / 5')+'</span></div>'+evStars(K,'cafe',cmS)+
     '<textarea class="ta" id="cmText" maxlength="1000" style="min-height:76px" placeholder="한 줄 소감 (선택)" aria-label="개인 리뷰 내용">'+esc(cmNote)+'</textarea>'+
-    '<details class="fd"'+(cmFd?' open':'')+' id="cmFd"><summary>상세 평가 <small>선택</small></summary>'+cmMenuHtml()+evRows(K,'cafe',cmS)+'</details></div>'+
+    '<details class="fd"'+(cmFd?' open':'')+' id="cmFd"><summary>상세 평가 <small>선택</small></summary>'+cmActHtml()+cmMenuHtml()+evRows(K,'cafe',cmS)+'</details></div>'+
     '<div class="r"><button type="button" class="btn sm" data-cmcancel>취소</button><button type="button" class="btn sm pri" id="cmAdd">'+(cmEdit?'수정 저장':'저장하기')+'</button></div></div>';
 }
 function cmShow(){var f=$('#cmForm');if(f)f.scrollIntoView({behavior:'smooth',block:'start'})}
@@ -1245,7 +1254,7 @@ function addComment(){
   if(!ONLINE||c.is_sample){toast('서버에 저장된 카페에만 코멘트를 남길 수 있어요');return}
   var old=cmEdit?cmList(c).filter(function(x){return x.id===cmEdit})[0]:null;
   if(cmEdit&&!old){cmReset();refreshDetail();toast('지워진 리뷰예요');return}
-  var now=new Date().toISOString(),part={v:2,scores:scs,score:avg,text:text,menu:cmM===CMC?cmMC.trim():cmM},tid='ct_'+c.id;
+  var now=new Date().toISOString(),part={v:2,scores:scs,score:avg,text:text,menu:splitM(cmM+','+cmMC).join(', '),act_id:cmA},tid='ct_'+c.id;
   var d=old?Object.assign({},old.raw,part,{updated_at:now}):Object.assign({id:'cm_'+c.id+'_'+au.id,author_id:au.id,author_name:au.name,name:au.name,created_at:now},part);
   $('#cmAdd').disabled=true;
   (THREADS[c.id]?Promise.resolve():DB.rpc('save_item',{p_tbl:'reports',p_id:tid,p_data:{kind:'cafe_thread',cafe_id:c.id,cafe_name:c.name,created_at:now},p_token:au.token}).then(function(){THREADS[c.id]=1}))

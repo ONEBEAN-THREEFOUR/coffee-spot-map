@@ -738,6 +738,12 @@ select.combo.ta-on{display:none!important}
 .clines .crow .cm{grid-column:auto}
 .ccalc{font-size:13px;color:var(--grey);font-variant-numeric:tabular-nums}
 .ccalc:empty{display:none}
+.cqs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 18px}
+.cq{display:inline-flex;align-items:center;gap:4px;font-size:14px}
+.cq b{font-weight:500;margin-right:4px}
+.cq button{width:40px;height:40px;border:1px solid var(--rule);background:var(--paper);font-size:17px;padding:0}
+.cq button:disabled{opacity:.35}
+.cq>span{min-width:26px;text-align:center;font-family:var(--en);font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -1073,7 +1079,10 @@ function evTapStar(kind,s,n){var k=kind==='act'?'overall':'q';if(s[k]===n)delete
 
 /* ---------- 회원 평가: 카페·원두·장비·활동 평가를 보고서에서 한 번에 ----------
    남긴 평가는 맛지도 카페 점수, 원두·장비 리뷰, 세계 원두 지도에 함께 연결돼요. */
-var EVD=null,CM='__cm__';
+var EVD=null;
+/* 메뉴 여러 개는 지금 칸에 'A, B'처럼 이어서 저장해요 */
+function splitM(v){var o=[];String(v||'').split(',').forEach(function(x){x=x.trim();if(x&&o.indexOf(x)<0)o.push(x)});return o}
+
 function uniq(a){var s={};return a.filter(function(x){if(!has(x)||s[x])return false;s[x]=1;return true})}
 /* 원두 목록: 산지(나라)가 적힌 원두만. 맛지도 카페 원두와 리뷰 원두에서 모아요 */
 var BEANS={};
@@ -1086,16 +1095,14 @@ function beanList(r){
   REVIEWS.filter(function(v){return v.category==='bean'}).forEach(function(v){add('원두 리뷰',v.title,v.origin,v.region,v.id)});
   return out;
 }
-/* 카페 지도의 개인 리뷰(CTM)와 활동 평가의 메뉴 선택을 이어요. 개인 리뷰는 작성일까지의 가장 최근 활동 하나와 연결 */
+/* 카페 지도의 개인 리뷰(CTM)와 활동 평가의 메뉴 선택을 이어요. 개인 리뷰에 이 활동 ID가 연결된 경우에만 */
 var CTM=[];
-function atCafe(r,cid){var c=spots().filter(function(x){return x.id===cid})[0];return r.spot_id?r.spot_id===cid:!!c&&r.place===c.name}
-function ctRep(t){var d=fmtStamp(t.at).replace(/\./g,'-');return store.reports.filter(function(r){return r.date&&r.date<=d&&atCafe(r,t.cafe)&&(splitNames(r.participants).indexOf(t.name)>-1||r.comments.some(function(c){return c.author_id===t.aid}))}).sort(function(a,b){return b.date.localeCompare(a.date)||b.created_at.localeCompare(a.created_at)})[0]}
-function ctOf(rid,aid){return CTM.filter(function(t){if(t.aid!==aid)return false;var r=ctRep(t);return !!r&&r.id===rid})[0]}
+function ctOf(rid,aid){return CTM.filter(function(t){return t.aid===aid&&t.act===rid})[0]}
 function cafeMenus(c){if(!c)return [];var n=c.menus.map(function(m){return m.name});
-  store.reports.forEach(function(r){r.comments.forEach(function(x){if(x.cafe&&x.cafe.id===c.id&&has(x.cafe.menu))n.push(x.cafe.menu)})});CTM.forEach(function(t){if(t.cafe===c.id&&has(t.menu))n.push(t.menu)});return uniq(n)}
+  store.reports.forEach(function(r){r.comments.forEach(function(x){if(x.cafe&&x.cafe.id===c.id&&has(x.cafe.menu))n=n.concat(splitM(x.cafe.menu))})});CTM.forEach(function(t){if(t.cafe===c.id)n=n.concat(splitM(t.menu))});return uniq(n)}
 /* 회원이 이 활동에서 고른 메뉴: 활동 평가 → 연결된 카페 리뷰 */
 function menuPick(rid,aid){var r=byId(rid),e=r&&latestBy(r.comments).filter(function(c){return c.author_id===aid&&c.cafe&&has(c.cafe.menu)})[0],t=!e&&ctOf(rid,aid);return e?e.cafe.menu:t?t.menu:''}
-function menuHint(r){var a=meP();if(!a)return '';var ms=cafeMenus(spotByName(r.place)),k=r.costs.filter(function(c){return c.member===a.id&&ms.indexOf(c.memo)>-1})[0];return k?k.memo:menuPick(r.id,a.id)}
+function menuHint(r){var a=meP();if(!a)return '';var ms=cafeMenus(spotByName(r.place));return menuPick(r.id,a.id)||splitM(r.costs.filter(function(c){return c.member===a.id&&ms.indexOf(c.memo)>-1}).map(function(c){return c.memo}).join(',')).join(', ')}
 /* 활동 평가에서 고친 메뉴를 연결된 카페 리뷰에도 (메뉴 칸만) */
 function syncCafeMenu(r,c,token){
   var t=c.cafe&&ctOf(r.id,c.author_id);if(!t||t.menu===c.cafe.menu)return Promise.resolve();
@@ -1112,7 +1119,7 @@ function evInit(r){
   if(!EVD||EVD.rid!==r.id)EVD={rid:r.id,act:{s:{},note:''},cafe:null,beans:[],gear:[]};
   if(c&&(!EVD.cafe||(!EVD.editId&&EVD.cafe.id!==c.id)))EVD.cafe={id:c.id,name:c.name,s:{},note:'',menu:'',custom:'',origin:'',region:''};
   if(!c&&!EVD.editId)EVD.cafe=null;
-  if(EVD.cafe&&!EVD.editId&&!EVD.cafe.menu&&!EVD.cafe.mt){var mh=menuHint(r);if(has(mh))EVD.cafe.menu='m|'+mh}
+  if(EVD.cafe&&!EVD.editId&&!EVD.cafe.menu&&!EVD.cafe.mt){var mh=menuHint(r);if(has(mh))EVD.cafe.menu=mh}
   linkedRv(r,'bean').forEach(function(v){if(!EVD.beans.some(function(b){return b.review_id===v.id||b.label===v.title}))EVD.beans.push({label:v.title,origin:v.origin,region:v.region,review_id:v.id,linked:true,s:{},note:''})});
   linkedRv(r,'gear').forEach(function(v){if(!EVD.gear.some(function(g){return g.review_id===v.id}))EVD.gear.push({review_id:v.id,title:v.title,s:{},note:''})});
 }
@@ -1132,11 +1139,9 @@ function evSecHtml(kind,sec,st,sub,extra,rm){
 function evFormHtml(r){
   evInit(r);var h='';
   if(EVD.cafe){
-    var ml=menuList(r),mv=EVD.cafe.menu;
-    var menu='<label class="field" style="margin:10px 0 0"><span>마신 메뉴</span><select data-evmenu aria-label="마신 메뉴"><option value="">선택 안 함</option>'+
-      ml.map(function(g){return '<optgroup label="'+esc(g.grp)+'">'+g.items.map(function(t){return '<option value="'+esc('m|'+t)+'"'+(mv==='m|'+t?' selected':'')+'>'+esc(t)+'</option>'}).join('')+'</optgroup>'}).join('')+
-      (/^m\|/.test(mv)&&!ml.some(function(g){return g.items.indexOf(mv.slice(2))>-1})?'<option value="'+esc(mv)+'" selected>'+esc(mv.slice(2))+'</option>':'')+'<option value="'+CM+'"'+(mv===CM?' selected':'')+'>직접 입력…</option></select></label>'+
-      '<input class="in" data-evmenuc maxlength="60" placeholder="예: 아인슈페너" aria-label="메뉴 이름" value="'+esc(EVD.cafe.custom)+'"'+(mv===CM?'':' hidden')+' style="margin-top:6px">';
+    var sel=splitM(EVD.cafe.menu),ml=uniq([].concat.apply([],menuList(r).map(function(g){return g.items})).concat(sel));
+    var menu='<div class="field" style="margin:10px 0 0"><span>마신 메뉴 <small>여러 개 선택</small></span><div class="flavors" role="group" aria-label="마신 메뉴">'+ml.map(function(t){return '<button type="button" class="flv" data-evm="'+esc(t)+'" aria-pressed="'+(sel.indexOf(t)>-1)+'">'+esc(t)+'</button>'}).join('')+'</div>'+
+      '<input class="in" data-evmenuc maxlength="60" placeholder="직접 입력 (쉼표로 여러 개)" aria-label="메뉴 직접 입력" value="'+esc(EVD.cafe.custom)+'"></div>';
     h+=evSecHtml('cafe','cafe',EVD.cafe,EVD.cafe.name,menu+orgPick('cafe',EVD.cafe,'마신 원두 산지'));
   }
   EVD.beans.forEach(function(b,i){h+=evSecHtml('bean','b'+i,b,b.label+(has(b.origin)&&b.label.indexOf(b.origin)<0?' · '+b.origin:''),b.review_id?'':orgPick('b'+i,b,'산지'),!b.linked)});
@@ -1188,7 +1193,7 @@ function evSummaryHtml(r){
 }
 /* 활동에서 마신 것: 평가에 적은 원두·메뉴 */
 function drankOf(r){
-  var b=[],m=[];r.comments.forEach(function(c){if(c.v===2){c.beans.forEach(function(x){b.push(x.label)});if(c.cafe&&c.cafe.menu)m.push(c.cafe.menu)}else{if(c.bean)b.push(c.bean);if(c.menu)m.push(c.menu)}});
+  var b=[],m=[];r.comments.forEach(function(c){if(c.v===2){c.beans.forEach(function(x){b.push(x.label)});if(c.cafe)m=m.concat(splitM(c.cafe.menu))}else{if(c.bean)b.push(c.bean);m=m.concat(splitM(c.menu))}});
   return {beans:uniq(b),menus:uniq(m)};
 }
 /* 회원 평가 비교: 대상(줄) × 회원(칸) */
@@ -1275,7 +1280,7 @@ var ONLINE=false,editPin=null,localOnly=[];
 function loadRemote(silent){
   return Promise.all([DB.get('reports?select=id,data,created_at&order=created_at.asc'),DB.get('comments?select=id,report_id,data,created_at&order=created_at.asc')]).then(function(res){
     var cm={};res[1].forEach(function(c){var d=c.data||{};d.id=c.id;(cm[c.report_id]=cm[c.report_id]||[]).push(d)});
-    CTM=res[1].filter(function(c){return String(c.report_id).indexOf('ct_')===0&&c.data&&c.data.v===2&&c.data.author_id}).map(function(c){var d=c.data;return {id:c.id,cafe:String(c.report_id).slice(3),aid:d.author_id,name:String(d.author_name||d.name||''),menu:String(d.menu||''),at:d.created_at||c.created_at}});
+    CTM=res[1].filter(function(c){return String(c.report_id).indexOf('ct_')===0&&c.data&&c.data.v===2&&c.data.author_id}).map(function(c){var d=c.data;return {id:c.id,cafe:String(c.report_id).slice(3),aid:d.author_id,name:String(d.author_name||d.name||''),menu:String(d.menu||''),act:String(d.act_id||'')}});
     REVIEWS=res[0].filter(function(r){return r.data&&r.data.kind==='review'}).map(function(r){var d=r.data||{};return {id:r.id,raw:d,personal:!!d.personal,title:String(d.title||''),category:d.category==='gear'?'gear':'bean',origin:String(d.origin||'').trim(),region:String(d.region||'').trim(),gear_type:String(d.gear_type||''),author_id:d.author_id||'',report_id:d.report_id||'',date:d.date||String(r.created_at||'').slice(0,10)}}).sort(function(a,b){return String(b.date).localeCompare(String(a.date))});
     var server=res[0].filter(function(r){return !(r.data&&r.data.kind)}).map(function(r){var d=r.data||{};d.id=r.id;d.created_at=d.created_at||r.created_at;d.comments=cm[r.id]||[];return normalize(d)});
     var ids={};server.forEach(function(r){ids[r.id]=1});
@@ -1416,7 +1421,7 @@ function primaryRv(r,v){return v.report_id===r.id||!store.reports.some(function(
 function costSec(r){
   var a=meP();if(!a||!COSTS)return '';
   var l=r.costs.slice();r.review_ids.map(rvById).filter(Boolean).forEach(function(v){if(primaryRv(r,v)&&COSTS[v.id])l=l.concat(normCosts({costs:COSTS[v.id]}).map(function(c){return Object.assign({},c,{memo:c.memo||v.title})}))});
-  if(!l.length)return '';
+  if(!l.length)return '';l=mergeCosts(l);
   var hid=0,rows=l.filter(function(c){if(c.member===TEAM||c.member===a.id||a.role==='admin')return true;hid+=c.amount;return false}).map(function(c){return '<li><span>'+esc(c.memo||'활동 비용')+'<small>'+esc(c.member===TEAM?'팀 공동':c.name)+'</small></span><span class="n">'+c.amount.toLocaleString('ko-KR')+'원</span></li>'}).join('')+(hid?'<li><span>다른 회원 개인 지출</span><span class="n">'+hid.toLocaleString('ko-KR')+'원</span></li>':'');
   return '<section class="sec"><h3>활동 비용</h3><details class="fd"><summary>합계 '+l.reduce(function(s,c){return s+c.amount},0).toLocaleString('ko-KR')+'원</summary><ul class="vlist">'+rows+'</ul></details></section>';
 }
@@ -1437,7 +1442,6 @@ function renderView(){
 }
 $('#view').addEventListener('change',function(e){
   var t=e.target;
-  if(t.hasAttribute('data-evmenu')&&EVD&&EVD.cafe){EVD.cafe.menu=t.value;EVD.cafe.mt=1;var ci=$('[data-evmenuc]');if(ci){ci.hidden=t.value!==CM;if(!ci.hidden)ci.focus()}return}
   if(t.hasAttribute('data-evorg')||t.hasAttribute('data-evreg')){var sec=t.getAttribute('data-evorg')||t.getAttribute('data-evreg'),st=evState(sec);if(!st)return;
     if(t.hasAttribute('data-evorg')){st.origin=t.value;st.region=''}else st.region=t.value;
     if(sec!=='cafe')st.label=[st.origin,st.region].filter(has).join(' ')||st.label;evRedraw();return}
@@ -1450,6 +1454,8 @@ $('#view').addEventListener('click',function(e){
     var al=$('[data-evavg="'+sec+'"]');if(al)al.innerHTML=evAvgLabel(evKindOf(sec),st.s);return}
   var sq=e.target.closest('[data-evq]');
   if(sq){var qs=sq.getAttribute('data-evq'),qt=evState(qs),qk=evKindOf(qs);if(!qt)return;evTapStar(qk,qt.s,+sq.getAttribute('data-n'));evPaint($('#view'),qk,qs,qt.s);var ql=$('[data-evavg="'+qs+'"]');if(ql)ql.innerHTML=evAvgLabel(qk,qt.s);return}
+  var em=e.target.closest('[data-evm]');
+  if(em&&EVD&&EVD.cafe){var ms=splitM(EVD.cafe.menu),mn=em.getAttribute('data-evm'),mi=ms.indexOf(mn);if(mi>-1)ms.splice(mi,1);else ms.push(mn);EVD.cafe.menu=ms.join(', ');EVD.cafe.mt=1;em.setAttribute('aria-pressed',String(mi<0));return}
   if(e.target.closest('#evOpen')){EVOPEN=state.openId;renderView();var ef=$('#cmForm');if(ef)ef.scrollIntoView({behavior:'smooth',block:'start'});return}
   var er=e.target.closest('[data-evrm]');
   if(er&&EVD){var i=+er.getAttribute('data-evrm').slice(1);EVD.beans.splice(i,1);evRedraw();return}
@@ -1479,7 +1485,7 @@ function startEdit(cid){
     function cp(s){return Object.assign({},s)}
     var cf=c.cafe,rv={};linkedRv(r,'bean').forEach(function(v){rv[v.id]=1});
     EVD={rid:r.id,editId:cid,act:{s:cp(c.act.scores),note:c.act.note},
-      cafe:cf?{id:cf.id,name:cf.name,s:cp(cf.scores),note:cf.note,menu:cf.menu?'m|'+cf.menu:'',custom:'',origin:cf.origin,region:cf.region}:null,
+      cafe:cf?{id:cf.id,name:cf.name,s:cp(cf.scores),note:cf.note,menu:cf.menu,custom:'',origin:cf.origin,region:cf.region}:null,
       /* 카페 산지에서 저절로 만들어진 원두는 저장할 때 다시 만들어져요 */
       beans:c.beans.filter(function(b){return !(cf&&!b.review_id&&b.avg==null&&!has(b.note)&&b.origin===cf.origin&&b.region===cf.region)}).map(function(b){return {label:b.label,origin:b.origin,region:b.region,review_id:b.review_id,linked:!!rv[b.review_id],s:cp(b.scores),note:b.note}}),
       gear:c.gear.map(function(g){return {review_id:g.review_id,title:g.title,s:cp(g.scores),note:g.note}})};
@@ -1493,7 +1499,7 @@ function addEval(){
   function pack(kind,st){var sc=evScores(kind,st.s);return {scores:sc,avg:evAvg(kind,sc),note:String(st.note||'').trim()}}
   var act=pack('act',EVD.act),cafe=null;
   if(needNote()&&!act.note){var nt=$('[data-evnote="act"]');if(nt){nt.scrollIntoView({block:'center'});nt.focus()}toast('참가한 활동은 총평을 꼭 써 주세요');return}
-  if(EVD.cafe){var cp=pack('cafe',EVD.cafe),mv=EVD.cafe.menu,menu=mv===CM?String(EVD.cafe.custom||'').trim():(mv?mv.slice(2):'');
+  if(EVD.cafe){var cp=pack('cafe',EVD.cafe),menu=splitM(EVD.cafe.menu+','+EVD.cafe.custom).join(', ');
     var co=String(EVD.cafe.origin||''),cr=String(EVD.cafe.region||'');
     if(cp.avg!=null||cp.note||menu||co)cafe=Object.assign({id:EVD.cafe.id,name:EVD.cafe.name,menu:menu,origin:co,region:cr},cp)}
   /* 목록에서 더한 원두는 점수가 없어도 ‘마신 원두’로 남겨요 */
@@ -1802,11 +1808,12 @@ $('#saveBtn').addEventListener('click',function(){
   draft.items=(draft.items||[]).filter(function(it){return !it.isNew||has(it.title)||+it.amount>0});
   var bad=draft.items.filter(function(it){return it.isNew&&!has(it.title)})[0];
   if(bad){renderItems();$('[data-fk="items"]').open=true;var bi=$('#itemLines [data-ii="'+draft.items.indexOf(bad)+'"] [data-ik="title"]');if(bi)bi.focus();toast('원두·장비 이름을 적어 주세요');return}
+  if(draft.costs.some(function(c){return +c.amount>0&&!rowQty(c)})){$('[data-fk="cost"]').open=true;$('#costLines').scrollIntoView({block:'center'});toast('활동 비용에서 주문한 회원을 골라 주세요');return}
   /* 이미 등록된 원두·장비와 이름이 같으면 새로 만들지 않고 연결. 금액은 활동 비용으로 */
   var flatT=function(s){return String(s).toLowerCase().replace(/[\s·\-_()]/g,'')};
   draft.items=draft.items.map(function(it){if(!it.isNew)return it;
     var v=REVIEWS.filter(function(x){return x.category===it.category&&flatT(x.title)===flatT(it.title)})[0];if(!v)return it;
-    var am=it.personal?0:Math.round(+it.amount||0);if(am>0)draft.costs.push({id:uid('k_'),members:[],ids:{},names:{},amount:am,memo:it.title.trim()});
+    var am=it.personal?0:Math.round(+it.amount||0);if(am>0)draft.costs.push(Object.assign(newCost(),{team:true,amount:am,memo:it.title.trim()}));
     return itemFromRv(v)}).filter(function(it,i,a){return a.map(function(x){return x.rid}).indexOf(it.rid)===i});
   draft.review_ids=draft.items.map(function(it){return it.rid});
   saveDone(title,null,editingId?editPin:null);
@@ -1825,7 +1832,7 @@ function saveDone(title,cost,pin){
   if(!pin){OBTF_AUTH.open('login');return}
   if(!wasEdit){data.created_at=new Date().toISOString();data.author_id=au.id;data.author_name=au.name}else{var old=byId(editingId);if(old){data.author_id=old.author_id;data.author_name=old.author_name}}
   $('#saveBtn').disabled=true;
-  saveNewCafe(data,au).then(function(){return DB.rpc('save_item',{p_tbl:'reports',p_id:data.id,p_data:reportData(data),p_token:pin})}).then(function(){
+  budgetDup(data,draft.items,pin).then(function(d){if(d)throw {dup:'예산에 이미 등록된 지출이에요: '+d};return saveNewCafe(data,au)}).then(function(){return DB.rpc('save_item',{p_tbl:'reports',p_id:data.id,p_data:reportData(data),p_token:pin})}).then(function(){
     return (wasEdit&&!COSTS&&!data.costs.length)?null:DB.rpc('save_costs',{p_report_id:data.id,p_data:data.costs,p_token:pin});
   }).then(function(){
     if(!draft||!draft.rcDirty||!draft.receipts)return;var rcs=draft.receipts.slice();
@@ -1836,7 +1843,24 @@ function saveDone(title,cost,pin){
     $('#saveBtn').disabled=false;if(COSTS)COSTS[data.id]=data.costs;
     if(wasEdit)store.reports=store.reports.map(function(r){return r.id===editingId?data:r});else store.reports.push(data);
     persist();afterSave(data,wasEdit);
-  },function(e){$('#saveBtn').disabled=false;toast(dbErr(e))});
+  },function(e){$('#saveBtn').disabled=false;toast(e&&e.dup||dbErr(e))});
+}
+function flatM(v){return String(v||'').toLowerCase().replace(/\s*×\s*\d+$/,'').replace(/[\s·\-_()]/g,'')}
+function budgetDup(data,items,token){
+  var old=byId(data.id),had={};(old&&old.costs||[]).forEach(function(c){var k=c.member+'|'+c.amount+'|'+c.memo;had[k]=(had[k]||0)+1});
+  var now={};data.costs.forEach(function(c){var k=c.member+'|'+c.amount+'|'+c.memo;now[k]=(now[k]||0)+1});
+  var changed={};data.costs.forEach(function(c){var k=c.member+'|'+c.amount+'|'+c.memo;if(now[k]!==(had[k]||0))changed[c.memo]=1});
+  var raw=data.costs.filter(function(c){return changed[c.memo]}),l=raw.concat(raw.length?mergeCosts(raw):[]),sums={};
+  raw.forEach(function(c){if(c.member!==TEAM)sums[c.memo]=(sums[c.memo]||0)+c.amount});Object.keys(sums).forEach(function(k){l.push({member:TEAM,amount:sums[k],memo:k})});
+  (items||[]).forEach(function(it){if(it.isNew&&!it.personal&&+it.amount>0)l.push({member:TEAM,amount:Math.round(+it.amount),memo:it.title})});
+  if(!l.length)return Promise.resolve('');
+  return DB.rpc('get_budget',{p_token:token}).then(function(r){
+    var x=((r&&r.data&&r.data.expenses)||[]).filter(function(x){
+      if(!x||x.source==='report'||(x.report_id?x.report_id!==data.id:x.date!==data.date))return false;
+      var nm=[x.item,x.memo].map(flatM).filter(function(v){return v&&v!==flatM(data.title)});
+      return l.some(function(c){var m=flatM(c.memo);return c.member===x.member&&c.amount===Math.round(+x.amount)&&(m&&nm.length?nm.indexOf(m)>-1:!!x.report_id)});
+    })[0];return x?(x.memo||x.item||'지출')+' '+Math.round(+x.amount).toLocaleString('ko-KR')+'원':'';
+  },function(){return ''});
 }
 function afterSave(data,wasEdit){
   closeEditor();renderAll(true);openView(data.id);
@@ -1877,23 +1901,28 @@ function requireOwner(tbl,id,what,cb){
 
 /* ---------- 활동 비용 항목 ---------- */
 function picked(){return MEMBERS.filter(function(m){return PSEL.indexOf(m.name)>-1})}
-/* 같은 내역·금액의 회원 줄은 화면에서만 한 줄로 묶어요 */
+/* 화면에서는 메뉴 한 줄에 회원·수량을 모으고, 저장은 지금 구조 그대로 회원마다 한 개당 한 줄 */
+function newCost(){return {id:uid('k_'),team:false,members:[],qty:{},ids:{},names:{},amount:'',memo:''}}
 function groupCosts(l){var out=[];l.forEach(function(c){
-  if(c.member===TEAM||!c.member){out.push({id:c.id,members:[],ids:{},names:{},amount:c.amount,memo:c.memo||''});return}
-  var g=has(c.memo)&&out.filter(function(x){return x.members.length&&x.memo===c.memo&&+x.amount===+c.amount&&x.members.indexOf(c.member)<0})[0];
-  if(!g)out.push(g={id:c.id,members:[],ids:{},names:{},amount:c.amount,memo:c.memo||''});
-  g.members.push(c.member);g.ids[c.member]=c.id;g.names[c.member]=c.name});return out}
-function splitCosts(l){var out=[];l.forEach(function(c){var a=+c.amount||0,memo=c.memo||'';if(!(a>0))return;
-  if(!c.members.length){out.push({id:c.id,member:TEAM,name:'팀 공동',amount:a,memo:memo});return}
-  c.members.forEach(function(id){out.push({id:c.ids[id]||uid('k_'),member:id,name:mName(c,id),amount:a,memo:memo})})});return out}
+  var g;if(c.member===TEAM||!c.member){g=newCost();g.id=c.id;g.team=true;g.amount=c.amount;g.memo=c.memo||'';out.push(g);return}
+  g=out.filter(function(x){return !x.team&&x.memo===(c.memo||'')&&+x.amount===+c.amount})[0];
+  if(!g){g=newCost();g.amount=c.amount;g.memo=c.memo||'';out.push(g)}
+  if(g.members.indexOf(c.member)<0){g.members.push(c.member);g.qty[c.member]=0;g.ids[c.member]=[]}
+  g.qty[c.member]++;g.ids[c.member].push(c.id);g.names[c.member]=c.name});return out}
+function splitCosts(l){var out=[];l.forEach(function(c){var a=Math.round(+c.amount||0),memo=String(c.memo||'').trim();if(!(a>0))return;
+  if(c.team){out.push({id:c.id,member:TEAM,name:'팀 공동',amount:a,memo:memo});return}
+  c.members.forEach(function(id){for(var i=0;i<c.qty[id];i++)out.push({id:(c.ids[id]||[])[i]||uid('k_'),member:id,name:mName(c,id),amount:a,memo:memo})})});return out}
+/* 한 회원이 여러 개 산 줄은 보여 줄 때 합쳐요 */
+function mergeCosts(l){var out=[];l.forEach(function(c){var g=c.member!==TEAM&&out.filter(function(x){return x.member===c.member&&x.memo===c.memo&&x._u===c.amount})[0];if(g){g._n++;g.amount+=c.amount}else out.push(Object.assign({},c,{_u:c.amount,_n:1}))});
+  return out.map(function(c){return c._n>1?Object.assign(c,{memo:(c.memo||'활동 비용')+' × '+c._n}):c})}
 function mName(c,id){var m=MEMBERS.filter(function(x){return x.id===id})[0];return m?m.name:(c.names[id]||'(지운 회원)')}
-function rowSum(c){return (+c.amount||0)*(c.members.length||1)}
+function rowQty(c){return c.team?1:c.members.reduce(function(a,id){return a+c.qty[id]},0)}
+function rowSum(c){return Math.round(+c.amount||0)*rowQty(c)}
 function whoChips(c){var l=picked().map(function(m){return m.id});c.members.forEach(function(id){if(l.indexOf(id)<0)l.push(id)});
-  return '<div class="flavors cwho" role="group" aria-label="누가"><button type="button" class="flv" data-cwho="'+TEAM+'" aria-pressed="'+!c.members.length+'">팀 공동</button>'+l.map(function(id){return '<button type="button" class="flv" data-cwho="'+esc(id)+'" aria-pressed="'+(c.members.indexOf(id)>-1)+'">'+esc(mName(c,id))+'</button>'}).join('')+'</div>'}
-function calcText(c){return c.members.length>1&&+c.amount>0?won0(c.amount)+' × '+c.members.length+'명 = '+won0(rowSum(c)):''}
+  return '<div class="flavors cwho" role="group" aria-label="누가"><button type="button" class="flv" data-cwho="'+TEAM+'" aria-pressed="'+!!c.team+'">팀 공동</button>'+l.map(function(id){return '<button type="button" class="flv" data-cwho="'+esc(id)+'" aria-pressed="'+(c.members.indexOf(id)>-1)+'">'+esc(mName(c,id))+'</button>'}).join('')+'</div>'}
+function calcText(c){var n=rowQty(c);return !(+c.amount>0)||c.team?'':!n?'주문한 회원을 골라 주세요':won0(c.amount)+' × '+n+'개 = '+won0(rowSum(c))}
+function qtyHtml(c){return c.members.length?'<div class="cqs">'+c.members.map(function(id){var n=esc(mName(c,id));return '<span class="cq"><b>'+n+'</b><button type="button" data-cq="-1" data-cm="'+esc(id)+'" aria-label="'+n+' 수량 줄이기"'+(c.qty[id]<2?' disabled':'')+'>−</button><span aria-live="polite">'+c.qty[id]+'</span><button type="button" data-cq="1" data-cm="'+esc(id)+'" aria-label="'+n+' 수량 늘리기">+</button></span>'}).join('')+'</div>':''}
 function won0(n){return (+n).toLocaleString('ko-KR')+'원'}
-/* 같은 메뉴를 다른 줄에서 이미 낸 회원 */
-function paidElse(c,id){return has(c.memo)&&draft.costs.some(function(x){return x!==c&&x.memo===c.memo&&x.members.indexOf(id)>-1})}
 
 function memoCell(c){
   var inp=function(cls){return '<input class="in'+cls+'" data-k="memo" maxlength="40" placeholder="내역 (예: 핸드드립)" value="'+esc(c.memo||'')+'" aria-label="내역">'};
@@ -1907,11 +1936,11 @@ function memoCell(c){
 }
 function renderCosts(){
   if(!draft)return;
-  if(!draft.costs.length)draft.costs=[{id:uid('k_'),members:[],ids:{},names:{},amount:'',memo:''}];
+  if(!draft.costs.length)draft.costs=[newCost()];
   $('#costLines').innerHTML=draft.costs.map(function(c,i){
     return '<div class="crow" data-i="'+i+'">'+whoChips(c)+memoCell(c)+
-      '<input class="in" data-k="amount" type="number" min="0" step="100" inputmode="numeric" placeholder="'+(c.members.length?'1인 금액(원)':'금액(원)')+'" value="'+(c.amount===''||c.amount==null?'':c.amount)+'" aria-label="'+(c.members.length?'1인 금액':'금액')+'">'+
-      '<button type="button" class="xbtn" data-crm aria-label="항목 삭제"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="ccalc">'+calcText(c)+'</span></div>';
+      '<input class="in" data-k="amount" type="number" min="0" step="100" inputmode="numeric" placeholder="'+(c.team?'금액(원)':'1개 금액(원)')+'" value="'+(c.amount===''||c.amount==null?'':c.amount)+'" aria-label="'+(c.team?'금액':'1개 금액')+'">'+
+      '<button type="button" class="xbtn" data-crm aria-label="항목 삭제"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'+qtyHtml(c)+'<span class="ccalc">'+calcText(c)+'</span></div>';
   }).join('');
   $('#memberHint').hidden=picked().length>0;
   updateCostTotal();
@@ -1921,10 +1950,8 @@ function costInput(e){
   var row=e.target.closest('[data-i]');if(!row||!draft)return;var c=draft.costs[+row.getAttribute('data-i')],k=e.target.getAttribute('data-k');if(!k)return;
   if(k==='menu'){if(e.type!=='change')return;var i=+row.getAttribute('data-i');
     if(e.target.value===CUSTOM){c._custom=true;c.memo='';renderCosts();var mi=$('#costLines [data-i="'+i+'"] [data-k="memo"]');if(mi)mi.focus();return}
-    var mm=MENU_FLAT[+String(e.target.value).slice(1)],pv=MENU_FLAT.filter(function(x){return x.name===c.memo})[0],fresh=!has(c.memo)&&!c.amount&&!c.members.length;c._custom=false;c.memo=mm?mm.name:'';
+    var mm=MENU_FLAT[+String(e.target.value).slice(1)],pv=MENU_FLAT.filter(function(x){return x.name===c.memo})[0];c._custom=false;c.memo=mm?mm.name:'';
     if(mm&&mm.price!=null&&(!c.amount||(pv&&pv.price===c.amount)))c.amount=mm.price;
-    /* 이 활동이나 카페 리뷰에서 이 메뉴를 골라 둔 회원을 미리 선택 (이미 낸 회원은 빼고) */
-    if(mm&&fresh)c.members=picked().map(function(m){return m.id}).filter(function(id){return menuPick(draft.id,id)===mm.name&&!paidElse(c,id)});
     renderCosts();return}
   if(k==='amount')c.amount=e.target.value===''?'':+e.target.value;else c.memo=e.target.value;
   row.querySelector('.ccalc').textContent=calcText(c);updateCostTotal();
@@ -1933,10 +1960,12 @@ $('#costLines').addEventListener('input',costInput);
 $('#costLines').addEventListener('change',costInput);
 $('#costLines').addEventListener('click',function(e){var w=e.target.closest('[data-cwho]');
   if(w&&draft){var ri=+w.closest('[data-i]').getAttribute('data-i'),c=draft.costs[ri],id=w.getAttribute('data-cwho'),k=c.members.indexOf(id);
-    if(id===TEAM)c.members=[];else if(k>-1)c.members.splice(k,1);else if(paidElse(c,id)){toast('이 메뉴에 이미 입력한 회원이에요');return}else c.members.push(id);
+    if(id===TEAM){c.team=!c.team;c.members=[]}else if(k>-1)c.members.splice(k,1);else{c.team=false;c.members.push(id);c.qty[id]=1}
     renderCosts();var nb=$('#costLines [data-i="'+ri+'"] [data-cwho="'+id+'"]');if(nb)nb.focus();return}
+  var q=e.target.closest('[data-cq]');
+  if(q&&draft){var qi=+q.closest('[data-i]').getAttribute('data-i'),qc=draft.costs[qi],qm=q.getAttribute('data-cm'),qd=q.getAttribute('data-cq');qc.qty[qm]=Math.max(1,Math.min(99,qc.qty[qm]+(+qd)));renderCosts();var qb=$('#costLines [data-i="'+qi+'"] [data-cm="'+qm+'"][data-cq="'+qd+'"]');if(qb)qb.focus();return}
   var b=e.target.closest('[data-crm]');if(!b)return;draft.costs.splice(+b.closest('[data-i]').getAttribute('data-i'),1);renderCosts()});
-$('#addCost').addEventListener('click',function(){draft.costs.push({id:uid('k_'),members:[],ids:{},names:{},amount:'',memo:''});renderCosts()});
+$('#addCost').addEventListener('click',function(){draft.costs.push(newCost());renderCosts()});
 function loadMembers(){return DB.rpc('get_members',{}).then(function(m){MEMBERS=Array.isArray(m)?m.filter(function(x){return x&&x.id&&x.name}):[]}).catch(function(){MEMBERS=[]})}
 
 /* ---------- confirm ---------- */
