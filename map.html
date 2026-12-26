@@ -679,6 +679,8 @@ select.combo.ta-on{display:none!important}
 .fw-n button[aria-pressed="true"]{color:var(--c)!important;border-color:var(--c)!important;background:color-mix(in srgb,var(--c) 12%,var(--paper))!important}.fw-q{display:flex;gap:8px;align-items:flex-end}.fw-q .in{flex:1;min-width:0;height:44px}.fw-q .btn{min-height:44px}
 .gone{font-size:12px;font-weight:400;color:var(--grey);margin-left:4px;white-space:nowrap}
 .mn-x{display:inline-block;min-height:44px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.mn .mn-d{margin-top:14px}
+#menuPresets{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}#addMenu[hidden]{display:none}
 </style>
 </head>
 <body class="view-map">
@@ -922,31 +924,30 @@ select.combo.ta-on{display:none!important}
     <div class="panel" data-step="1" hidden>
       <div class="block">
         <h3>대표 메뉴</h3>
+        <div id="menuPresets"></div>
         <div class="menus" id="menus"></div>
-        <button class="btn sm" type="button" id="addMenu">메뉴 추가</button>
-        <div class="field" style="margin-top:18px"><span>자주 쓰는 커피 메뉴</span><div class="flavors" id="menuPresets"></div></div>
-        <datalist id="menuList"></datalist>
+        <button class="btn sm" type="button" id="addMenu" hidden>메뉴 추가</button>
       </div>
       <div class="block">
         <h3>원두</h3>
         <div class="bean-list" id="beanList" hidden></div>
         <div class="row">
           <div class="field"><label for="s_origin"><span>산지</span></label>
-            <select id="s_origin" class="combo" data-target="f_origin"></select>
+            <select id="s_origin" data-target="f_origin"></select>
             <input class="in" id="f_origin" placeholder="산지 직접 입력" autocomplete="off" hidden aria-label="산지 직접 입력">
           </div>
           <div class="field"><label for="s_region"><span>세부 산지</span></label>
-            <select id="s_region" class="combo" data-target="f_region"></select>
+            <select id="s_region" data-target="f_region"></select>
             <input class="in" id="f_region" placeholder="세부 산지 직접 입력" autocomplete="off" hidden aria-label="세부 산지 직접 입력">
           </div>
         </div>
         <div class="row">
           <div class="field"><label for="s_bean"><span>싱글 오리진 / 블렌드</span></label>
-            <select id="s_bean" class="combo" data-target="f_bean"></select>
+            <select id="s_bean" data-target="f_bean"></select>
             <input class="in" id="f_bean" placeholder="직접 입력" autocomplete="off" hidden aria-label="원두 종류 직접 입력">
           </div>
           <div class="field"><label for="s_roast"><span>로스팅 정도</span></label>
-            <select id="s_roast" class="combo" data-target="f_roast"></select>
+            <select id="s_roast" data-target="f_roast"></select>
             <input class="in" id="f_roast" placeholder="직접 입력" autocomplete="off" hidden aria-label="로스팅 정도 직접 입력">
           </div>
         </div>
@@ -1364,13 +1365,13 @@ function btCard(b,i){var og=btTwin(b)||[b.origin,b.region].filter(has).join(' ')
     '<details class="fd" data-btd="'+i+'"'+(b.open?' open':'')+'><summary>상세 평가 <small>'+(b.label===BUNK?'선택':'산지·로스팅·향·산미')+'</small></summary>'+btFields(b,i)+evRows('bean','b'+i,b.s).replace(/data-evs/g,'data-bts')+
     '<div class="bt-more">'+btSel('brew','추출 방식',BMORE[2][2],b.brew,'선택 안 함',i)+'</div></details></div>'}
 /* 목록에서 고르거나 직접 입력 */
-function btCb(k,lab,l,b,i,ph){var id='dl_'+k+i;return '<label class="field"><span>'+lab+'</span><input class="in" maxlength="40" autocomplete="off" list="'+id+'" data-btk="'+k+'" data-bi="'+i+'" placeholder="'+ph+'" value="'+esc(b[k])+'"><datalist id="'+id+'">'+l.map(function(x){return '<option value="'+esc(x)+'">'}).join('')+'</datalist></label>'}
+function btCb(k,lab,l,b,i,ph){var c=!!b['c_'+k]||(has(b[k])&&l.indexOf(b[k])<0);return '<div class="field"><label><span>'+lab+'</span><select data-btk="'+k+'" data-bi="'+i+'"><option value="">'+ph+'</option><option value="__custom__"'+(c?' selected':'')+'>직접 입력…</option>'+l.map(function(x){return '<option'+(!c&&x===b[k]?' selected':'')+'>'+esc(x)+'</option>'}).join('')+'</select></label>'+(c?'<input class="in" maxlength="40" autocomplete="off" data-btk="'+k+'" data-bi="'+i+'" placeholder="'+lab+' 입력" aria-label="'+lab+' 직접 입력" value="'+esc(b[k])+'">':'')+'</div>'}
 /* 원두 리뷰와 같은 정보 칸. 이미 등록된 내용은 위에 보여 주고, 비어 있는 것만 물어봐요 */
-function btFields(b,i){if(b.label===BUNK)return '';var d=b.review_id&&BX.raw(b.review_id)||{},ph='고르거나 직접 입력',h='';
+function btFields(b,i){if(b.label===BUNK)return '';var d=b.review_id&&BX.raw(b.review_id)||{},ph='선택',h='';
   if(!has(d.origin))h+=btCb('origin','산지',Object.keys(ORIGINS),b,i,ph);
-  if(!has(d.region))h+=btCb('region','세부 산지',ORIGINS[d.origin||b.origin]||[],b,i,ph);
-  if(!has(d.brand))h+=btTxt(['brand','로스터리',''],b,i);
-  if(!has(d.variety))h+=btTxt(['variety','품종','예: 게이샤'],b,i);
+  if(!has(d.region))h+=btCb('region','세부 산지',ORIGINS[d.origin||b.origin]||[],b,i,has(d.origin||b.origin)?ph:'산지를 먼저');
+  if(!has(d.brand))h+=btCb('brand','로스터리',ROASTERS,b,i,ph);
+  if(!has(d.variety))h+=btCb('variety','품종',VARIETIES,b,i,ph);
   if(!has(d.roast))h+=btSel('roast','로스팅',BMORE[0][2],b.roast,'선택',i);
   if(!has(d.process))h+=btSel('process','가공',BMORE[1][2],b.process,'선택',i);
   if(!b.review_id)h+=btTxt(['notes','제품 컵노트','쉼표로 구분'],b,i);
@@ -1420,7 +1421,7 @@ document.addEventListener('input',function(e){var t=e.target;if(!t||!t.closest||
   else if(t.hasAttribute('data-btk')&&t.tagName==='INPUT'){var bx=BX.list[+t.getAttribute('data-bi')];if(bx)bx[t.getAttribute('data-btk')]=t.value}
   else if(t.hasAttribute('data-bttx')){var bt=BX.list[+t.getAttribute('data-bttx')];if(bt)bt.tx=t.value}
   else if(t.hasAttribute('data-btnote')){var b=BX.list[+t.getAttribute('data-btnote')];if(b)b.note=t.value}});
-document.addEventListener('change',function(e){var t=e.target,k=t&&t.getAttribute&&t.getAttribute('data-btk');if(!k)return;var b=BX.list[+t.getAttribute('data-bi')];if(!b)return;b[k]=t.value;if(k==='origin'){b.region='';b.open=true;btDraw()}});
+document.addEventListener('change',function(e){var t=e.target,k=t&&t.getAttribute&&t.getAttribute('data-btk');if(!k)return;var b=BX.list[+t.getAttribute('data-bi')];if(!b)return;var bi=t.getAttribute('data-bi'),cu=t.value==='__custom__';b[k]=cu?'':t.value;if(t.tagName==='SELECT'){var was=b['c_'+k];b['c_'+k]=cu;if(k==='origin'){b.region='';b.c_region=false}if(cu||was||k==='origin'||k==='brand'||k==='variety'||k==='region'){b.open=true;btDraw();if(cu){var ci=document.querySelector('input[data-btk="'+k+'"][data-bi="'+bi+'"]');if(ci)ci.focus()}}}});
 document.addEventListener('change',function(e){var t=e.target;if(!t||!t.hasAttribute||!t.hasAttribute('data-btsel')||!t.value)return;var v=t.value;t.value='';
   if(v==='new'){BX.d=true;btDraw();var q=document.getElementById('btQ');if(q)q.focus()}else if(v==='unk')btPut({label:BUNK});else btPut(BX.shown[+v])});
 /* 이름만 적고 추가를 누르지 않아도 저장할 때 함께 담아요 */
@@ -1448,29 +1449,35 @@ function mcItems(){return MC.names().map(function(n){var o=MC.old.filter(functio
   return {name:n,price:p===''||p==null||!isFinite(+p)?null:Math.round(+p),free:MC.free[n]!=null?MC.free[n]:!!(o&&o.free)}})}
 /* ===== 마신 메뉴 (활동 평가·카페 기록 공통): 목록에서 고르거나 직접 입력 =====
    활동일 때만 결제 금액 칸이 보여요. 등록 가격을 불러오고, 고친 금액은 이 기록에만 남아요 (카페 메뉴 가격은 그대로) */
+/* 드롭다운 목록 (여기에 이름을 더하면 목록에 바로 나와요) */
+var CMENU=['아메리카노','에스프레소','카페라떼','카푸치노','플랫화이트','바닐라라떼','카라멜마키아토','카페모카','핸드드립','싱글 오리진','콜드브루','콜드브루 라떼','아인슈페너','크림라떼','아포가토','말차라떼','초코라떼','밀크티','에이드','티','디카페인 아메리카노'];
+var DMENU=['치즈케이크','티라미수','초코케이크','생크림케이크','당근케이크','소금빵','크루아상','스콘','휘낭시에','마들렌','쿠키','브라우니','까눌레','마카롱','에그타르트','베이글','도넛','와플','샌드위치','아이스크림'];
+var ROASTERS=['프릳츠','모모스커피','커피리브레','테라로사','앤트러사이트','센터커피','나무사이로','펠트커피','챔프커피','커피그래피티','502커피로스터스','베르크 로스터스','로우키','블루보틀','스타벅스'];
+var VARIETIES=['게이샤','버번','핑크 버번','티피카','카투라','카투아이','문도노보','파카마라','SL28','SL34','카스티요','토착종(에어룸)','로부스타'];
 var MN={d:false,n:'',p:''};
 function mnPay(){return MC.on()&&!MC.note}
 function mnHtml(){return '<div class="mn" id="mnBox">'+mnInner()+'</div>'}
 function mnDraw(){var e=document.getElementById('mnBox');if(e)e.innerHTML=mnInner()}
 function mnInner(){
-  var sel=splitM(MC.get()),pay=mnPay(),all=MC.opts(),l=all.filter(function(v){return sel.indexOf(v)<0}),it=pay?mcItems():[],pr={},d=MN.d||has(MN.n)||(!all.length&&!sel.length);
+  var sel=splitM(MC.get()),pay=mnPay(),all=MC.opts(),it=pay?mcItems():[],pr={},fl=function(v){return String(v).toLowerCase().replace(/\s/g,'')},own=all.map(fl),no=function(v){return sel.indexOf(v)<0};
   MC.menus().forEach(function(m){if(m.price!=null)pr[m.name]=m.price});
-  return '<label class="field"><span>마신 메뉴 <small>여러 개 선택</small></span><select data-mnsel><option value="">'+(sel.length?'메뉴 더 고르기':MC.none()?'주문 안 함':'메뉴 선택')+'</option>'+l.map(function(v){return '<option value="m:'+esc(v)+'">'+esc(v)+(pay&&pr[v]!=null?' · '+Number(pr[v]).toLocaleString('ko-KR')+'원':'')+'</option>'}).join('')+'<option value="new">직접 입력</option>'+''+'</select></label>'+
-    (d?'<div class="bt-add"><input class="in" data-mnn maxlength="60" enterkeyhint="done" placeholder="메뉴·디저트 이름" aria-label="메뉴 이름 직접 입력" value="'+esc(MN.n)+'">'+(pay?'<input class="in won" data-mnp type="number" min="0" step="100" inputmode="numeric" placeholder="결제 금액" aria-label="결제 금액(원)" value="'+esc(MN.p)+'">':'')+'<button type="button" class="btn sm" data-mnadd>추가</button></div>':'')+
-    (d?'':'<button type="button" class="lnk mn-x" data-mnx>+ 디저트·추가 메뉴 직접 입력</button>')+
+  function gp(t,l){l=l.filter(no);return l.length?'<optgroup label="'+t+'">'+l.map(function(v){return '<option value="m:'+esc(v)+'">'+esc(v)+(pay&&pr[v]!=null?' · '+Number(pr[v]).toLocaleString('ko-KR')+'원':'')+'</option>'}).join('')+'</optgroup>':''}
+  function rest(l){return l.filter(function(v){return own.indexOf(fl(v))<0})}
+  function row(k,ph){return MN.d===k?'<div class="bt-add"><input class="in" data-mnn maxlength="60" enterkeyhint="done" placeholder="'+ph+'" aria-label="'+ph+'" value="'+esc(MN.n)+'">'+(pay?'<input class="in won" data-mnp type="number" min="0" step="100" inputmode="numeric" placeholder="결제 금액" aria-label="결제 금액(원)" value="'+esc(MN.p)+'">':'')+'<button type="button" class="btn sm" data-mnadd>추가</button></div>':''}
+  return '<label class="field"><span>마신 메뉴 <small>여러 개 선택</small></span><select data-mnsel="menu"><option value="">'+(MC.none()?'주문 안 함':'메뉴 선택')+'</option><option value="new">직접 입력…</option>'+(pay&&!MC.none()?'<option value="none">주문 안 함</option>':'')+gp('이 카페 메뉴',all)+gp('대표 메뉴',rest(CMENU))+'</select></label>'+row('menu','메뉴 이름')+
+    '<label class="field mn-d"><span>디저트 <small>선택</small></span><select data-mnsel="dessert"><option value="">디저트 선택</option><option value="new">직접 입력…</option>'+gp('대표 디저트',rest(DMENU))+'</select></label>'+row('dessert','디저트 이름')+
     (sel.length?'<ul class="mn-l">'+sel.map(function(v){var x=it.filter(function(i){return i.name===v})[0]||{};return '<li><b>'+esc(v)+'</b>'+(pay?'<span class="w"><input class="in won" type="number" min="0" step="100" inputmode="numeric" data-mnprice="'+esc(v)+'" placeholder="'+(x.free?'결제 안 함':'결제 금액')+'" aria-label="'+esc(v)+' 실제 결제 금액(원)" value="'+(x.free||x.price==null?'':x.price)+'">원</span>':'')+'<button type="button" class="bt-x" data-mnrm="'+esc(v)+'" aria-label="'+esc(v)+' 빼기">빼기</button></li>'}).join('')+'</ul>':'')+
     (pay&&sel.length?'<p class="bt-help">실제 낸 금액이 다르면 고쳐 주세요. 이 활동에만 적용돼요.</p>':MC.on()&&MC.note?'<p class="bt-help">'+esc(MC.note)+'</p>':'')}
 function mnPut(v){var l=splitM(MC.get());splitM(v).forEach(function(x){if(l.indexOf(x)<0)l.push(x)});MC.set(l.join(', '));btOpen(v)}
 /* 추가를 누르지 않고 저장해도 적은 내용은 빠지지 않아요 */
 function mnAdd(){var l=splitM(MN.n);if(!l.length)return;if(MN.p!==''&&l.length===1){MC.price[l[0]]=MN.p;MC.free[l[0]]=false}mnPut(MN.n);MN={d:false,n:'',p:''}}
 document.addEventListener('change',function(e){var t=e.target;if(!t||!t.hasAttribute||!t.hasAttribute('data-mnsel'))return;var v=t.value;if(!v)return;
-  if(v==='none')MC.none(true);else if(v==='new')MN.d=true;else mnPut(v.slice(2));
+  if(v==='none')MC.none(true);else if(v==='new'){if(has(MN.n))mnAdd();MN={d:t.getAttribute('data-mnsel'),n:'',p:''}}else mnPut(v.slice(2));
   mnDraw();if(v==='new'){var n=document.querySelector('[data-mnn]');if(n)n.focus()}});
 document.addEventListener('input',function(e){var t=e.target;if(!t||!t.closest||!t.closest('#mnBox'))return;
   if(t.hasAttribute('data-mnn'))MN.n=t.value;else if(t.hasAttribute('data-mnp'))MN.p=t.value===''?'':String(Math.max(0,+t.value||0));
   else if(t.hasAttribute('data-mnprice')){var n=t.getAttribute('data-mnprice');MC.price[n]=t.value===''?'':Math.max(0,+t.value||0);MC.free[n]=false}});
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#mnBox button');if(!b)return;
-  if(b.hasAttribute('data-mnx')){MN.d=true;mnDraw();var q=document.querySelector('[data-mnn]');if(q)q.focus();return}
   if(b.hasAttribute('data-mnadd')){if(!splitM(MN.n).length){var n=document.querySelector('[data-mnn]');if(n)n.focus();return}mnAdd()}
   else if(b.hasAttribute('data-mnrm')){var v=b.getAttribute('data-mnrm');MC.set(splitM(MC.get()).filter(function(x){return x!==v}).join(', '));delete MC.price[v];delete MC.free[v]}
   mnDraw()});
@@ -2026,18 +2033,16 @@ $('#placeResults').addEventListener('click',function(e){
 function renderPhoto(){$('#photoPrev').innerHTML=draft.photo?'<img src="'+draft.photo+'" alt="">':IC.photo;$('#photoLabel').textContent=draft.photo?'다른 사진으로 바꾸기':'사진 올리기';$('#photoRemove').hidden=!draft.photo}
 $('#f_photo').addEventListener('change',function(e){var f=e.target.files[0];e.target.value='';if(!f)return;compressImage(f,900,0.76,function(s){if(!s){toast('사진을 읽지 못했어요. 다른 파일을 골라 주세요.');return}if(draft){draft.photo=s;renderPhoto()}})});
 $('#photoRemove').addEventListener('click',function(){draft.photo='';renderPhoto()});
-var COFFEE_MENUS=['아메리카노','카페라떼','카푸치노','플랫화이트','에스프레소','핸드드립','콜드브루','바닐라라떼','카페모카','카라멜마키아토','아인슈페너','크림라떼','아포가토','디카페인 아메리카노'];
-$('#menuList').innerHTML=COFFEE_MENUS.map(function(m){return '<option value="'+m+'">'}).join('');
+/* 대표 메뉴와 디저트: 고르면 아래 목록에 들어가요. 직접 입력은 빈 줄을 하나 열어요 */
 function renderMenuPresets(){var have=draft?draft.menus.map(function(m){return String(m.name||'').trim()}):[];
-  $('#menuPresets').innerHTML=COFFEE_MENUS.map(function(m){return '<button type="button" class="flv" data-mp="'+m+'" aria-pressed="'+(have.indexOf(m)>-1)+'">'+m+'</button>'}).join('')}
-$('#menuPresets').addEventListener('click',function(e){var b=e.target.closest('[data-mp]');if(!b||!draft)return;var n=b.getAttribute('data-mp');
-  var i=draft.menus.map(function(m){return String(m.name||'').trim()}).indexOf(n);
-  if(i>-1){draft.menus.splice(i,1);if(!draft.menus.length)draft.menus.push({id:uid(),name:'',price:null,recommended:false})}
-  else{var empty=draft.menus.filter(function(m){return !String(m.name||'').trim()})[0];if(empty)empty.name=n;else draft.menus.push({id:uid(),name:n,price:null,recommended:false})}
-  renderMenus()});
+  $('#menuPresets').innerHTML=[['메뉴',CMENU],['디저트',DMENU]].map(function(g){return '<label class="field"><span>'+g[0]+'</span><select data-mp><option value="">'+g[0]+' 선택</option><option value="__custom__">직접 입력…</option>'+g[1].filter(function(v){return have.indexOf(v)<0}).map(function(v){return '<option>'+esc(v)+'</option>'}).join('')+'</select></label>'}).join('')}
+$('#menuPresets').addEventListener('change',function(e){var n=e.target.value;if(!n||!draft)return;if(n==='__custom__')n='';
+  var i=draft.menus.map(function(m){return String(m.name||'').trim()}).indexOf('');
+  if(i<0){draft.menus.push({id:uid(),name:'',price:null,recommended:false});i=draft.menus.length-1}draft.menus[i].name=n;renderMenus();
+  var q=$('#menus [data-i="'+i+'"] [data-k="'+(n?'price':'name')+'"]');if(q)q.focus()});
 function renderMenus(){
   $('#menus').innerHTML=draft.menus.map(function(m,i){
-    return '<div class="mrow" data-i="'+i+'"><input class="in" data-k="name" list="menuList" autocomplete="off" placeholder="'+(i===0?'대표 메뉴 이름':'메뉴 이름')+'" value="'+esc(m.name)+'" aria-label="메뉴 이름">'+
+    return '<div class="mrow" data-i="'+i+'"><input class="in" data-k="name" autocomplete="off" placeholder="'+(i===0?'대표 메뉴 이름':'메뉴 이름')+'" value="'+esc(m.name)+'" aria-label="메뉴 이름">'+
       '<input class="in" data-k="price" type="number" min="0" step="100" inputmode="numeric" placeholder="가격(원)" value="'+(m.price==null?'':m.price)+'" aria-label="가격">'+
       '<label class="chk"><input type="checkbox" data-k="recommended"'+(m.recommended?' checked':'')+'>추천</label>'+
       '<button type="button" class="xbtn" data-rm aria-label="메뉴 삭제">'+IC.x+'</button></div>';

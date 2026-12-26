@@ -856,6 +856,7 @@ select.combo.ta-on{display:none!important}
 .fw-n button[aria-pressed="true"]{color:var(--c)!important;border-color:var(--c)!important;background:color-mix(in srgb,var(--c) 12%,var(--paper))!important}.fw-q{display:flex;gap:8px;align-items:flex-end}.fw-q .in{flex:1;min-width:0;height:44px}.fw-q .btn{min-height:44px}
 .gone{font-size:12px;font-weight:400;color:var(--grey);margin-left:4px;white-space:nowrap}
 .srow[hidden]{display:none}#f_kind{margin:0 0 14px}
+.field select+.in{margin-top:6px}
 </style>
 </head>
 <body>
@@ -1042,15 +1043,15 @@ select.combo.ta-on{display:none!important}
       <ul class="results" id="f_sim" aria-label="이미 등록된 제품"></ul>
       <div id="f_info">
       <div id="beanFields">
-        <div class="row"><div class="field"><label for="s_origin"><span>산지</span></label><select id="s_origin" class="combo" data-target="f_origin"></select><input class="in" id="f_origin" maxlength="40" placeholder="산지 직접 입력" autocomplete="off" hidden aria-label="산지 직접 입력"></div><div class="field"><label for="s_region"><span>세부 산지</span></label><select id="s_region" class="combo" data-target="f_region"></select><input class="in" id="f_region" maxlength="40" placeholder="세부 산지 직접 입력" autocomplete="off" hidden aria-label="세부 산지 직접 입력"></div></div>
-        <div class="row"><div class="field"><label for="s_btype"><span>싱글 오리진 / 블렌드</span></label><select id="s_btype" class="combo" data-target="f_btype"></select><input class="in" id="f_btype" maxlength="40" placeholder="직접 입력" autocomplete="off" hidden aria-label="직접 입력"></div><label class="field"><span>로스팅</span><select id="f_roast"></select></label></div>
-        <div class="row"><label class="field"><span>가공</span><select id="f_process"></select></label><label class="field"><span>품종</span><input class="in" id="f_variety" maxlength="40" placeholder="예: 게이샤, 버번"></label></div>
-        <label class="field" id="roasteryField"><span>로스터리</span><input class="in" id="f_brand" maxlength="40"></label>
+        <div class="row"><div class="field"><label for="s_origin"><span>산지</span></label><select id="s_origin" data-target="f_origin"></select><input class="in" id="f_origin" maxlength="40" placeholder="산지 직접 입력" autocomplete="off" hidden aria-label="산지 직접 입력"></div><div class="field"><label for="s_region"><span>세부 산지</span></label><select id="s_region" data-target="f_region"></select><input class="in" id="f_region" maxlength="40" placeholder="세부 산지 직접 입력" autocomplete="off" hidden aria-label="세부 산지 직접 입력"></div></div>
+        <div class="row"><div class="field"><label for="s_btype"><span>싱글 오리진 / 블렌드</span></label><select id="s_btype" data-target="f_btype"></select><input class="in" id="f_btype" maxlength="40" placeholder="직접 입력" autocomplete="off" hidden aria-label="직접 입력"></div><label class="field"><span>로스팅</span><select id="f_roast"></select></label></div>
+        <div class="row"><label class="field"><span>가공</span><select id="f_process"></select></label><div class="field"><label for="s_variety"><span>품종</span></label><select id="s_variety"></select><input class="in" id="f_variety" maxlength="40" placeholder="품종 직접 입력" hidden aria-label="품종 직접 입력"></div></div>
+        <div class="field" id="roasteryField"><label for="s_brand"><span>로스터리</span></label><select id="s_brand"></select><input class="in" id="f_brand" maxlength="40" placeholder="로스터리 직접 입력" hidden aria-label="로스터리 직접 입력"></div>
         <details class="fd"><summary>제품 컵노트 <small>봉투에 적힌 향미</small></summary><div class="flavors" id="flavors"></div>
           <div class="srow" hidden><input class="in" id="flavorCustom" maxlength="20" aria-label="맛 노트 직접 입력"><button class="btn sm" type="button" id="flavorAdd">추가</button></div></details>
       </div>
       <div id="gearFields" hidden>
-        <div class="row"><div class="field"><label for="s_gtype"><span>장비 종류</span></label><select id="s_gtype" class="combo" data-target="f_gtype"></select><input class="in" id="f_gtype" maxlength="40" placeholder="장비 종류 직접 입력" autocomplete="off" hidden aria-label="장비 종류 직접 입력"></div><div class="field"><label for="s_gbrand"><span>브랜드</span></label><select id="s_gbrand" class="combo" data-target="f_gbrand"></select><input class="in" id="f_gbrand" maxlength="40" placeholder="브랜드 직접 입력" autocomplete="off" hidden aria-label="브랜드 직접 입력"></div></div>
+        <div class="row"><div class="field"><label for="s_gtype"><span>장비 종류</span></label><select id="s_gtype" data-target="f_gtype"></select><input class="in" id="f_gtype" maxlength="40" placeholder="장비 종류 직접 입력" autocomplete="off" hidden aria-label="장비 종류 직접 입력"></div><div class="field"><label for="s_gbrand"><span>브랜드</span></label><select id="s_gbrand" data-target="f_gbrand"></select><input class="in" id="f_gbrand" maxlength="40" placeholder="브랜드 직접 입력" autocomplete="off" hidden aria-label="브랜드 직접 입력"></div></div>
       </div>
       </div>
       <div id="edEv" style="margin:14px 0 12px"></div>
@@ -1108,19 +1109,27 @@ var IC={
   back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'
 };
 var GEAR_BRANDS={
-  '드리퍼':['하리오','칼리타','오리가미','멜리타','케맥스','키노토','펠로우','클레버','타임모어'],
-  '그라인더':['코만단테','타임모어','1Zpresso','바라짜','펠로우','말코닉','하리오','칼리타','브레빌'],
-  '드립 케틀':['펠로우','하리오','칼리타','타카히로','브루이스타','타임모어','보나비타'],
-  '서버':['하리오','칼리타','키노토','오리가미','타임모어'],
-  '저울':['아카이아','타임모어','하리오','브루이스타'],
-  '필터':['하리오','칼리타','케맥스','멜리타','카페크','시바리스트'],
-  '에스프레소 머신':['브레빌','드롱기','라마르조코','가찌아','란실리오','로켓'],
-  '모카포트':['비알레띠','알레시'],
-  '프렌치프레스':['보덤','하리오','펠로우'],
-  '콜드브루':['하리오','토디','키노토'],
+  '드리퍼':['하리오','칼리타','오리가미','멜리타','케멕스','킨토','펠로우','클레버','타임모어','카펙','에이프릴','오레아'],
+  '그라인더':['코만단테','타임모어','1Zpresso','바라짜','펠로우','말코닉','메저','유레카','하리오','칼리타','브레빌','윌파'],
+  '드립 케틀':['펠로우','하리오','칼리타','타카히로','브루이스타','타임모어','보나비타','발뮤다'],
+  '서버':['하리오','칼리타','킨토','오리가미','타임모어','케멕스'],
+  '저울':['아카이아','타임모어','하리오','브루이스타','펠로우'],
+  '필터':['하리오','칼리타','케멕스','멜리타','카펙','시바리스트','오리가미'],
+  '커피 메이커':['모카마스터','드롱기','브레빌','발뮤다','필립스','윌파','멜리타'],
+  '에스프레소 머신':['브레빌','드롱기','라마르조코','가찌아','란실리오','로켓','필립스','유라','플레어'],
+  '캡슐 머신':['네스프레소','돌체구스토','일리','라바짜'],
+  '에어로프레스':['에어로프레스'],
+  '모카포트':['비알레띠','알레시','일사'],
+  '프렌치프레스':['보덤','하리오','펠로우','에스프로'],
+  '사이폰':['하리오','보덤','야마'],
+  '콜드브루':['하리오','토디','킨토','오지'],
+  '우유 거품기':['브레빌','네스프레소','드롱기','나노포머'],
   '보관 용기':['펠로우','에어스케이프','하리오','킨토'],
-  '컵·잔':['킨토','하리오','오리가미','이딸라','로열 코펜하겐']
+  '컵·잔':['킨토','하리오','오리가미','이딸라','로열 코펜하겐','듀라렉스','로브라믹스']
 };
+var ROASTERS=['프릳츠','모모스커피','커피리브레','테라로사','앤트러사이트','센터커피','나무사이로','펠트커피','챔프커피','커피그래피티','502커피로스터스','베르크 로스터스','로우키','블루보틀','스타벅스'];
+var VARIETIES=['게이샤','버번','핑크 버번','티피카','카투라','카투아이','문도노보','파카마라','SL28','SL34','카스티요','토착종(에어룸)','로부스타'];
+var ALL_BRANDS=[].concat.apply([],Object.keys(GEAR_BRANDS).map(function(k){return GEAR_BRANDS[k]})).filter(function(v,i,a){return a.indexOf(v)===i});
 var GEAR_TYPES=Object.keys(GEAR_BRANDS);
 var ORIGINS={
   '에티오피아':['예가체프','시다모','구지','하라','리무','짐마','카파','벤치 마지','웨스트 아르시','콩가','게뎁'],
@@ -1575,7 +1584,7 @@ function comboSet(id,val){
 function comboChange(id){var sel=$('#s_'+id),inp=$('#f_'+id);if(sel.value===CUSTOM){inp.hidden=false;inp.value='';inp.focus()}else{inp.hidden=true;inp.value=sel.value}}
 function comboVal(id){return $('#f_'+id).value.trim()}
 function fillRegions(keep){var o=comboVal('origin'),list=ORIGINS[o]||[];fillSel($('#s_region'),list,list.length?'세부 산지 선택':(has(o)?'직접 입력해 주세요':'산지를 먼저 고르세요'));comboSet('region',keep)}
-function fillBrands(keep){var t=comboVal('gtype'),list=GEAR_BRANDS[t]||[];fillSel($('#s_gbrand'),list,list.length?'브랜드 선택':(has(t)?'직접 입력해 주세요':'장비 종류를 먼저 고르세요'));comboSet('gbrand',keep)}
+function fillBrands(keep){var t=comboVal('gtype'),list=GEAR_BRANDS[t]||ALL_BRANDS;fillSel($('#s_gbrand'),list,'브랜드 선택');comboSet('gbrand',keep)}
 fillSel($('#s_origin'),Object.keys(ORIGINS),'산지 선택');fillSel($('#s_btype'),BEAN_TYPES,'선택 안 함');fillSel($('#s_gtype'),GEAR_TYPES,'장비 종류 선택');
 $('#s_origin').addEventListener('change',function(){comboChange('origin');fillRegions('')});
 $('#f_origin').addEventListener('input',function(){fillRegions(comboVal('region'))});
@@ -1584,6 +1593,7 @@ $('#s_btype').addEventListener('change',function(){comboChange('btype')});
 $('#s_gtype').addEventListener('change',function(){comboChange('gtype');fillBrands('')});
 $('#f_gtype').addEventListener('input',function(){fillBrands(comboVal('gbrand'))});
 $('#s_gbrand').addEventListener('change',function(){comboChange('gbrand')});
+fillSel($('#s_brand'),ROASTERS,'로스터리 선택');fillSel($('#s_variety'),VARIETIES,'품종 선택');['brand','variety'].forEach(function(k){$('#s_'+k).addEventListener('change',function(){comboChange(k)})});
 function renderFlavors(){
   $('#flavors').innerHTML=tagHtml('pf',draft.flavor_notes);
 }
@@ -1622,9 +1632,9 @@ function openEditor(id){
   setCat(draft.category);
   comboSet('gtype',draft.category==='gear'?draft.gear_type:'');fillBrands(draft.category==='gear'?draft.brand:'');
   comboSet('origin',draft.origin);fillRegions(draft.region);comboSet('btype',draft.bean_type);renderFlavors();$('#flavorCustom').value='';
-  $('#f_title').value=draft.title;$('#f_brand').value=draft.category==='bean'?draft.brand:'';$('#f_size').value=draft.category==='gear'?draft.size:'';$('#f_grams').value=draft.grams||'';
+  $('#f_title').value=draft.title;comboSet('brand',draft.category==='bean'?draft.brand:'');$('#f_size').value=draft.category==='gear'?draft.size:'';$('#f_grams').value=draft.grams||'';
   $('#f_process').innerHTML=opts(PROCESS,draft.process,'선택');$('#f_roast').innerHTML=opts(ROASTS,draft.roast,'선택');
-  fillActs(draft.report_id);$('#f_variety').value=draft.variety;$('#f_sim').innerHTML='';$('#f_contentL').closest('.field').hidden=!!src&&!has(draft.content);$('#f_date').value=draft.date||'';edNew='';$('#f_shop').value=draft.shop;
+  fillActs(draft.report_id);comboSet('variety',draft.variety);$('#f_sim').innerHTML='';$('#f_contentL').closest('.field').hidden=!!src&&!has(draft.content);$('#f_date').value=draft.date||'';edNew='';$('#f_shop').value=draft.shop;
   $('#f_content').value=draft.content;
   renderCosts();loadMembers().then(function(){if(draft)renderCosts()});
   draft.kindOn=!src||draft.buy||(!linkedAct(draft)&&!normCosts(draft).length);$('#kindBox').hidden=!draft.kindOn;$('#pickBox').hidden=!!src;setKind(draft.buy?'buy':'me');
