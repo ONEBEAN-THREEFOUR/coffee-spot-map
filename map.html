@@ -1360,16 +1360,18 @@ function btAvg(b){var a=evAvg('bean',b.s);return a==null?'':'<b>'+evFx(a)+'</b> 
 function btCard(b,i){var og=btTwin(b)||[b.origin,b.region].filter(has).join(' ');
   return '<div class="bt-card" data-btc="'+i+'"><div class="bt-t"><b>'+esc(b.label)+(og&&og!==b.label?'<small>'+esc(og)+'</small>':'')+'</b><button type="button" class="bt-x" data-btrm="'+i+'" aria-label="'+esc(b.label)+' 빼기">빼기</button></div>'+
     (b.review_id&&btInfo(BX.raw(b.review_id))?'<p class="bt-help">'+esc(btInfo(BX.raw(b.review_id)))+'</p>':'')+
-    evStars('bean','b'+i,b.s).replace(/data-evq/g,'data-btq')+'<p class="bt-lb">컵노트</p>'+tagHtml('b'+i,b.tags)+
+    btOrg(b,i)+evStars('bean','b'+i,b.s).replace(/data-evq/g,'data-btq')+'<p class="bt-lb">컵노트</p>'+tagHtml('b'+i,b.tags)+
     '<input class="in" data-btnote="'+i+'" maxlength="120" placeholder="코멘트 (선택)" aria-label="'+esc(b.label)+' 코멘트" value="'+esc(b.note)+'">'+
-    '<details class="fd" data-btd="'+i+'"'+(b.open?' open':'')+'><summary>상세 평가 <small>'+(b.label===BUNK?'선택':'산지·로스팅·향·산미')+'</small></summary>'+btFields(b,i)+evRows('bean','b'+i,b.s).replace(/data-evs/g,'data-bts')+
+    '<details class="fd" data-btd="'+i+'"'+(b.open?' open':'')+'><summary>상세 평가 <small>'+(b.label===BUNK?'선택':'로스팅·향·산미')+'</small></summary>'+btFields(b,i)+evRows('bean','b'+i,b.s).replace(/data-evs/g,'data-bts')+
     '<div class="bt-more">'+btSel('brew','추출 방식',BMORE[2][2],b.brew,'선택 안 함',i)+'</div></details></div>'}
 /* 목록에서 고르거나 직접 입력 */
 function btCb(k,lab,l,b,i,ph){var c=!!b['c_'+k]||(has(b[k])&&l.indexOf(b[k])<0);return '<div class="field"><label><span>'+lab+'</span><select data-btk="'+k+'" data-bi="'+i+'"><option value="">'+ph+'</option><option value="__custom__"'+(c?' selected':'')+'>직접 입력…</option>'+l.map(function(x){return '<option'+(!c&&x===b[k]?' selected':'')+'>'+esc(x)+'</option>'}).join('')+'</select></label>'+(c?'<input class="in" maxlength="40" autocomplete="off" data-btk="'+k+'" data-bi="'+i+'" placeholder="'+lab+' 입력" aria-label="'+lab+' 직접 입력" value="'+esc(b[k])+'">':'')+'</div>'}
 /* 원두 리뷰와 같은 정보 칸. 이미 등록된 내용은 위에 보여 주고, 비어 있는 것만 물어봐요 */
-function btFields(b,i){if(b.label===BUNK)return '';var d=b.review_id&&BX.raw(b.review_id)||{},ph='선택',h='';
+function btOrg(b,i){if(b.label===BUNK)return '';var d=b.review_id&&BX.raw(b.review_id)||{},ph='선택',h='';
   if(!has(d.origin))h+=btCb('origin','산지',Object.keys(ORIGINS),b,i,ph);
   if(!has(d.region))h+=btCb('region','세부 산지',ORIGINS[d.origin||b.origin]||[],b,i,has(d.origin||b.origin)?ph:'산지를 먼저');
+  return h?'<div class="bt-more">'+h+'</div>':''}
+function btFields(b,i){if(b.label===BUNK)return '';var d=b.review_id&&BX.raw(b.review_id)||{},ph='선택',h='';
   if(!has(d.brand))h+=btCb('brand','로스터리',ROASTERS,b,i,ph);
   if(!has(d.variety))h+=btCb('variety','품종',VARIETIES,b,i,ph);
   if(!has(d.roast))h+=btSel('roast','로스팅',BMORE[0][2],b.roast,'선택',i);
@@ -1421,7 +1423,7 @@ document.addEventListener('input',function(e){var t=e.target;if(!t||!t.closest||
   else if(t.hasAttribute('data-btk')&&t.tagName==='INPUT'){var bx=BX.list[+t.getAttribute('data-bi')];if(bx)bx[t.getAttribute('data-btk')]=t.value}
   else if(t.hasAttribute('data-bttx')){var bt=BX.list[+t.getAttribute('data-bttx')];if(bt)bt.tx=t.value}
   else if(t.hasAttribute('data-btnote')){var b=BX.list[+t.getAttribute('data-btnote')];if(b)b.note=t.value}});
-document.addEventListener('change',function(e){var t=e.target,k=t&&t.getAttribute&&t.getAttribute('data-btk');if(!k)return;var b=BX.list[+t.getAttribute('data-bi')];if(!b)return;var bi=t.getAttribute('data-bi'),cu=t.value==='__custom__';b[k]=cu?'':t.value;if(t.tagName==='SELECT'){var was=b['c_'+k];b['c_'+k]=cu;if(k==='origin'){b.region='';b.c_region=false}if(cu||was||k==='origin'||k==='brand'||k==='variety'||k==='region'){b.open=true;btDraw();if(cu){var ci=document.querySelector('input[data-btk="'+k+'"][data-bi="'+bi+'"]');if(ci)ci.focus()}}}});
+document.addEventListener('change',function(e){var t=e.target,k=t&&t.getAttribute&&t.getAttribute('data-btk');if(!k)return;var b=BX.list[+t.getAttribute('data-bi')];if(!b)return;var bi=t.getAttribute('data-bi'),cu=t.value==='__custom__';b[k]=cu?'':t.value;if(t.tagName==='SELECT'){var was=b['c_'+k];b['c_'+k]=cu;if(k==='origin'){b.region='';b.c_region=false}if(cu||was||k==='origin'||k==='brand'||k==='variety'||k==='region'){if(k!=='origin'&&k!=='region')b.open=true;btDraw();if(cu){var ci=document.querySelector('input[data-btk="'+k+'"][data-bi="'+bi+'"]');if(ci)ci.focus()}}}});
 document.addEventListener('change',function(e){var t=e.target;if(!t||!t.hasAttribute||!t.hasAttribute('data-btsel')||!t.value)return;var v=t.value;t.value='';
   if(v==='new'){BX.d=true;btDraw();var q=document.getElementById('btQ');if(q)q.focus()}else if(v==='unk')btPut({label:BUNK});else btPut(BX.shown[+v])});
 /* 이름만 적고 추가를 누르지 않아도 저장할 때 함께 담아요 */
