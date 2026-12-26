@@ -573,6 +573,19 @@ html,body{height:auto}
 .opf span:last-child{font-family:var(--en);text-align:right}
 .sm-d>summary{min-height:40px;display:flex;align-items:center;cursor:pointer;font-size:13px;color:var(--grey);text-decoration:underline;text-underline-offset:4px;list-style:none}
 .sm-d>summary::-webkit-details-marker{display:none}
+/* ---------- 미니멀: 글자와 여백 중심 (공통) ---------- */
+.nav a>.ic,.sec h3>.ic,.block h3>.ic{display:none}
+.nav a[aria-current="page"]::after{background:var(--cherry);height:2px;bottom:-4px}
+.btn.pri{background:var(--cherry);border-color:var(--cherry);color:#fff}
+.btn.pri:hover{background:#86291F;border-color:#86291F;color:#fff}
+.sec{margin-top:40px}
+.sec h3{font-size:17px;letter-spacing:-.01em;margin-bottom:12px}
+.sec h3::after{display:none}
+.kind,.srct,.srct.on{height:auto;padding:0;border:0;background:none;color:var(--grey);font-size:13.5px;font-weight:400}
+.kline{gap:0;font-size:13.5px}.kline>*{margin:0!important}.kline>*+*::before{content:"·";margin:0 7px}
+.cm-form{border-color:var(--rule)}
+.cm-form:not(#cmForm){border:0;padding:0}
+@media (max-width:860px){body:has(#cmForm) .toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}}
 </style>
 </head>
 <body>
@@ -868,7 +881,7 @@ function fetchAll(){
       /* 카페에 원두를 여러 개 적었으면 원두마다 따로 집계 */
       if(Array.isArray(d.beans)&&d.beans.length)d.beans.forEach(function(b,i){cafeRows.push(Object.assign({},d,{id:r.id+'_b'+i,bean_origin:b.origin||'',bean_region:b.region||'',bean_type:b.type||'',roast_level:b.roast||'',flavor_notes:Array.isArray(b.flavors)&&b.flavors.length?b.flavors:(d.flavor_notes||[])}))});
       else cafeRows.push(d)});
-    return {cafes:cafeRows.concat(rvBeans),reports:reps.filter(function(d){return d.kind!=='cafe_thread'})};
+    return {cafes:cafeRows.concat(rvBeans),reports:reps};
   }).catch(function(){
     var spot=lsGet(SPOT_KEY),rep=lsGet(REPORT_KEY);
     return {cafes:spot&&Array.isArray(spot.cafes)?spot.cafes:[],reports:rep&&Array.isArray(rep.reports)?rep.reports:[]};
@@ -909,13 +922,14 @@ reports.forEach(function(r){(r.comments||[]).forEach(function(cm){
   var list=cm.v===2?(Array.isArray(cm.beans)?cm.beans:[]).map(function(b){b=b||{};return {bean:String(b.label||'').trim(),org:String(b.origin||'').trim(),reg:String(b.region||'').trim(),rv:b.review_id||'',total:beanAvg(b.scores),line:evLine(b.scores),sc:b.scores,note:String(b.note||'')}})
     :[{bean:String(cm.bean||'').trim(),org:String(cm.bean_origin||'').trim(),reg:String(cm.bean_region||'').trim(),rv:'',total:cm.total,line:'',note:String(cm.text||'')}];
   list.forEach(function(x){
-    if(!has(x.bean)&&!has(x.org))return;
-    var n=mk({bean:x.bean||[x.org,x.reg].filter(has).join(' '),reg:x.reg,name:who,report:r.title||'',rid:r.id||'',total:has(x.total)&&isFinite(+x.total)?+x.total:null,line:x.line,note:x.note},x.sc);
-    var rk=x.rv&&RVB[x.rv]?x.rv:Object.keys(RVB).filter(function(k){return RVB[k].c.title===x.bean})[0];
+    if(!has(x.org)&&(!has(x.bean)||x.bean==='원두 정보 모름'))return;
+    var n=mk({bean:x.bean||[x.org,x.reg].filter(has).join(' '),reg:x.reg,name:who,report:r.title||'',rid:r.kind==='cafe_thread'?'':r.id||'',total:has(x.total)&&isFinite(+x.total)?+x.total:null,line:x.line,note:x.note},x.sc);
+    /* 등록 ID가 있으면 ID로만, 없으면 같은 이름이 하나뿐일 때만 연결 */
+    var tn=x.rv?[]:Object.keys(RVB).filter(function(k){return RVB[k].c.title===x.bean}),rk=x.rv&&RVB[x.rv]?x.rv:tn.length===1?tn[0]:'';
     if(rk){RVB[rk].c.evals.push(n);return}
     var ko=REC[x.org]?x.org:countryOfText([x.org,x.reg,x.bean].filter(has).join(' '));
     if(!ko){addOther(has(x.org)?x.org:x.bean,{kind:'note',n:n});return}
-    var g=REC[ko].notes.filter(function(y){return y.bean===n.bean})[0];if(!g){g={bean:n.bean,evals:[]};REC[ko].notes.push(g)}g.evals.push(n);
+    var gk=x.rv||n.bean+(n.bean==='원두 정보 모름'?n.cid:''),g=REC[ko].notes.filter(function(y){return y.k===gk})[0];if(!g){g={k:gk,bean:n.bean,evals:[]};REC[ko].notes.push(g)}g.evals.push(n);
     if(has(x.reg))REC[ko].regions[x.reg]=1;
     (ORIGINS[ko]||[]).forEach(function(rg){if(n.bean.indexOf(rg)>-1)REC[ko].regions[rg]=1});
   });
