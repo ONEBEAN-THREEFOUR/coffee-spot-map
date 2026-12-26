@@ -704,7 +704,7 @@ function paintDash(){
       var d=new Date(),now=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2);
       var nx=(PL||[]).filter(function(p){return has(p.ym)&&p.ym>=now&&ac.filter(function(r){return r.plan_id===p.id}).length<(+p.runs||1)}).sort(function(x,y){return x.ym.localeCompare(y.ym)}).slice(0,1);
       h+=nx[0]?row('다음 활동','report.html',nx[0].title,[nx[0].ym.replace('-','.'),nx[0].place].filter(has).join(' · ')):row('다음 활동','report.html','예정 없음','','off');
-      var done={};D.c.forEach(function(c){if(c.author_id===a.id)done[c.report_id]=1});
+      var done={};D.c.forEach(function(c){if(c.author_id===a.id){done[c.report_id]=1;if(has(c.act_id))done[c.act_id]=1}});
       var td=ac.filter(function(r){return String(r.participants||'').split(/[,，、\n]+/).map(function(x){return x.trim()}).indexOf(a.name)>-1&&!done[r.id]});
 h+=td[0]?row('미작성 평가 '+td.length,'report.html?ev=1#r-'+e(td[0].id),td[0].title,'평가하기','hot',td.length>1?'<a class="dm" href="report.html?f=todo">외 '+(td.length-1)+'개 보기</a>':''):row('미작성 평가','members.html','모두 작성했어요','','off');
     }
@@ -720,7 +720,7 @@ h+=td[0]?row('미작성 평가 '+td.length,'report.html?ev=1#r-'+e(td[0].id),td[
   }
   /* 회원만: 로그인하지 않으면 불러오지도 않아요 */
   function load(){if(!me()){D=null;paintDash();return}
-    Promise.all([pick('reports',['kind','title','date','place','plan_id','participants','origin']),pick('comments',['author_id'],'report_id'),pick('cafes',['name'])]).then(function(r){D={r:r[0],c:r[1],k:r[2]};return plan()}).then(paintDash).catch(function(){})}
+    Promise.all([pick('reports',['kind','title','date','place','plan_id','participants','origin']),pick('comments',['author_id','act_id'],'report_id'),pick('cafes',['name'])]).then(function(r){D={r:r[0],c:r[1],k:r[2]};return plan()}).then(paintDash).catch(function(){})}
   $('#dashTop').addEventListener('click',function(e){if(e.target.closest('[data-hlogin]'))OBTF_AUTH.open('login')});
 load();document.addEventListener('obtf-auth',load);
 })();
