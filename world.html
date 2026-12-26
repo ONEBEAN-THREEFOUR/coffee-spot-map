@@ -922,7 +922,7 @@ reports.forEach(function(r){(r.comments||[]).forEach(function(cm){
     var n=mk({bean:x.bean||[x.org,x.reg].filter(has).join(' '),reg:x.reg,name:who,report:r.title||'',rid:r.kind==='cafe_thread'?'':r.id||'',total:has(x.total)&&isFinite(+x.total)?+x.total:null,line:x.line,note:x.note,tags:x.tags||[]},x.sc);
     /* 등록 ID가 있으면 ID로만, 없으면 같은 이름이 하나뿐일 때만 연결 */
     var tn=x.rv?[]:Object.keys(RVB).filter(function(k){return RVB[k].c.title===x.bean}),rk=x.rv&&RVB[x.rv]?x.rv:tn.length===1?tn[0]:'';
-    if(rk){RVB[rk].c.evals.push(n);return}
+    if(rk){var rb=RVB[rk];if(!rb.ko&&!has(rb.c.bean_origin)&&has(x.org)){rb.ko=REC[x.org]?x.org:countryOfText([x.org,x.reg].filter(has).join(' '));rb.c.bean_origin=x.org;if(!has(rb.c.bean_region))rb.c.bean_region=x.reg}rb.c.evals.push(n);return}
     var ko=REC[x.org]?x.org:countryOfText([x.org,x.reg].filter(has).join(' ')),R=bucket(ko,x.org);
     var gk=x.rv||n.bean+(n.bean==='원두 정보 모름'?n.cid:''),g=R.notes.filter(function(y){return y.k===gk})[0];if(!g){g={k:gk,bean:n.bean,evals:[]};R.notes.push(g)}g.evals.push(n);
     if(has(x.reg))R.regions[x.reg]=1;

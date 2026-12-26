@@ -1522,14 +1522,12 @@ function setItem(key,ch,msg){var k=key.split('|'),id=k[0],n=+k[1],nm=k.slice(2).
     return DB.rpc('save_item',{p_tbl:'comments',p_id:id,p_data:d,p_token:PIN,p_report_id:row.report_id}).then(function(){RCM.concat(MY?MY.cms:[]).forEach(function(c){if(c.id===id)c.d=d});renderAll();toast(msg)})}).catch(function(e){toast(dbErr(e))})}
 ['#budgetPanel','#myPanel'].forEach(function(s){$(s).addEventListener('click',function(e){var b=e.target.closest('[data-pi]');if(!b)return;var key=b.getAttribute('data-pi'),a=b.getAttribute('data-pa');
   if(a==='price'){var i=b.closest('li').querySelector('input'),v=i.value;if(v===''||!(+v>=0)){i.focus();toast('메뉴 가격을 적어 주세요');return}b.disabled=true;setItem(key,{price:Math.round(+v)},'가격을 확인했어요')}
-  else if(a==='ok'){b.disabled=true;setItem(key,{price:+b.getAttribute('data-v')},'가격을 확인했어요')}
   else{b.disabled=true;setItem(key,{free:a==='off'},a==='off'?'비용에서 뺐어요':'비용에 다시 넣었어요')}})});
-/* 가격 확인이 필요한 메뉴 한 줄: 카페 메뉴에 가격이 등록되면 그 가격으로 확인만. 직접 적는 칸은 관리자에게만 */
+/* 가격 확인이 필요한 메뉴 한 줄: 등록 가격이 있으면 채워 두고, 실제 결제 금액으로 고칠 수 있어요 */
 function menuPr(x){var c=MY&&MY.cafes[x.cafe],m=c&&(c.menus||[]).filter(function(y){return y&&y.name===x.memo&&y.price!=null&&y.price!==''&&isFinite(+y.price)})[0];return m?Math.round(+m.price):''}
 function pendLn(x,s){return '<span><span class="t">'+esc(x.memo)+'</span><small>'+esc([fmtDate(x.date),x.name,x.act,s].filter(has).join(' · '))+'</small></span>'}
-function pendRow(x){var p=menuPr(x),k=esc(x.key),off='<button type="button" class="lnk" data-pa="off" data-pi="'+k+'">결제 안 함</button>';
-  if(MODE==='admin')return '<li class="my-r pr">'+pendLn(x)+'<span class="a"><input class="in" type="number" min="0" step="100" inputmode="numeric" placeholder="가격(원)" aria-label="'+esc(x.memo)+' 가격" value="'+p+'"><button type="button" class="lnk" data-pa="price" data-pi="'+k+'">저장</button>'+off+'</span></li>';
-  return '<li class="my-r pr">'+pendLn(x,p===''?'카페 메뉴에 가격이 없어요':'')+'<span class="a">'+(p===''?'':'<button type="button" class="btn sm" data-pa="ok" data-v="'+p+'" data-pi="'+k+'">'+num(p)+'원 확인</button>')+off+'</span></li>'}
+function pendRow(x){var k=esc(x.key);
+  return '<li class="my-r pr">'+pendLn(x)+'<span class="a"><input class="in" type="number" min="0" step="100" inputmode="numeric" placeholder="결제 금액" aria-label="'+esc(x.memo)+' 실제 결제 금액(원)" value="'+menuPr(x)+'"><button type="button" class="lnk" data-pa="price" data-pi="'+k+'">저장</button><button type="button" class="lnk" data-pa="off" data-pi="'+k+'">결제 안 함</button></span></li>'}
 function pendMy(){return revCosts().pend.filter(function(x){return x.member===myId()}).sort(function(a,b){return b.date.localeCompare(a.date)})}
 function whoName(x){if(x.member===TEAM)return '팀 공동';var m=store.members.filter(function(y){return y.id===x.member})[0];return m?m.name:(x.pname||'(지운 회원)')}
 function allExp(){return store.expenses.filter(function(x){return x.source!=='report'}).map(function(x){if(x.report_id){var r=REPORTS.filter(function(y){return y.id===x.report_id})[0];if(r){x.headcount=headcountOf(r);x.activity=r.title||'';x.split=splitOf(r)}else x.split=[]}else x.split=[];return x}).concat(reportExp())}
@@ -1837,7 +1835,7 @@ function renderMy(){
   el.innerHTML='<div class="sec-h" style="margin-top:20px;border:0;padding-bottom:4px"><h2>My <em>Page</em></h2><span class="label" style="text-transform:none;letter-spacing:0">'+esc(me.name||'')+'</span></div>'+
     '<div class="my-st"><button type="button" data-go="log"><b>'+ac.length+'</b>참여 활동</button><button type="button" data-go="rv"><b>'+allN+'</b>작성 리뷰</button><button type="button" data-go="'+(td.length?'todo':'rv')+'"'+(td.length?' class="hot"':'')+'><b>'+td.length+'</b>미작성 평가</button></div>'+
     (td.length?'<h3 class="my-h" id="my-todo">미작성 평가</h3><ul class="my-l">'+td.map(function(r){return '<li class="my-r"><span><span class="t">'+esc(r.title)+'</span><small>'+[fullD(reportDate(r)),r.place].filter(has).map(esc).join(' · ')+'</small></span><a class="btn sm pri" href="report.html?ev=1#r-'+e(r.id)+'">평가하기</a></li>'}).join('')+'</ul>':'')+
-    (function(l){return l.length?'<h3 class="my-h" id="my-pend">가격 확인이 필요한 메뉴</h3><p class="tst-h">'+(MODE==='admin'?'가격을 확인하면 활동비에 들어가요.':'카페 메뉴에 가격이 등록되면 여기서 확인할 수 있어요. 그전에는 활동비에서 빠져 있어요.')+'</p><ul class="my-l">'+l.map(pendRow).join('')+'</ul>':''})(pendMy())+
+    (function(l){return l.length?'<h3 class="my-h" id="my-pend">가격 확인이 필요한 메뉴</h3><p class="tst-h">'+'실제 결제한 금액을 저장하면 활동비에 들어가요.'+'</p><ul class="my-l">'+l.map(pendRow).join('')+'</ul>':''})(pendMy())+
     '<h3 class="my-h" id="my-taste">나의 커피 취향</h3>'+tasteHtml(ts)+
     '<button type="button" class="btn sm" data-mybud style="margin-top:28px">예산 보기</button>'+
     '<select class="sort mon-f" id="myMon" aria-label="월별 조회" style="margin-top:32px;margin-bottom:-20px">'+mo+'</select>'+
