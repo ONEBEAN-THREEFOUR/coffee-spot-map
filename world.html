@@ -775,6 +775,9 @@ input[type="date"],input[type="month"]{-webkit-appearance:none;appearance:none;t
 /* 전체 / 개인 / 활동 */
 .sf{display:inline-flex;gap:2px;padding:4px;border-radius:999px;background:var(--pill)}.sf button{min-height:36px;padding:6px 16px;border:0;border-radius:999px;background:none;font:inherit;font-size:14px;color:var(--grey)}.sf button[aria-pressed="true"]{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .rec-only{font-size:13.5px;color:var(--grey)}
+/* 회원 전용 잠금 */
+.lockg{display:none}html.locked .lockg{display:flex;align-items:center;min-height:calc(100dvh - var(--hdr,56px));padding:40px 20px}html.locked main,html.locked .view,html.locked .sheet,html.locked .sheet-foot{display:none!important}html.locked body{overflow:auto!important}
+.lockg>div{width:min(420px,100%);margin:0 auto}.lockg h1{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(44px,11vw,56px);line-height:1}.lockg h1 em{font-style:italic}.lockg p{margin:14px 0 26px;font-size:16px;line-height:1.7;color:var(--grey)}.lockg p+div{display:flex;flex-wrap:wrap;gap:8px}
 </style>
 </head>
 <body>
@@ -891,11 +894,27 @@ input[type="date"],input[type="month"]{-webkit-appearance:none;appearance:none;t
   Array.prototype.forEach.call(document.querySelectorAll('[data-auth]'),function(b){b.addEventListener('click',function(){document.body.classList.remove('nav-open');if(b.closest('.mnav')&&b.getAttribute('data-auth')==='apply'&&get()){clear();toast('로그아웃했어요');return}open(b.getAttribute('data-auth')||'login')})});
   function requireLogin(cb){var a=get();if(a)cb(a);else open('login',cb)}
   window.OBTF_AUTH={get:get,clear:clear,open:open,require:requireLogin};
+  /* 회원 전용 읽기: 로그인한 회원만 데이터를 받아요. 로그인 전에는 요청도 보내지 않아요 */
+  function post(fn,qs,a){return fetch(URL_+'/rest/v1/rpc/'+fn+(qs?'?'+qs:''),{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({p_token:a.token}),cache:'no-store'})}
+  function done(r){if(r.ok)return r.json();return r.text().then(function(t){if(/28000|로그인이 필요/.test(t))clear();throw new Error('HTTP '+r.status)})}
+  window.OBTF_READ=function(path){var a=get();if(!a)return new Promise(function(){});var i=path.indexOf('?'),t=i<0?path:path.slice(0,i);
+    return post('obtf_read_'+t,i<0?'':path.slice(i+1),a).then(function(r){
+      if(r.status!==404)return done(r);
+      /* 서버 설정(member-only.sql)을 실행하기 전에는 예전 방식으로 읽어요 */
+      return fetch(URL_+'/rest/v1/'+path,{headers:{apikey:KEY,Accept:'application/json'},cache:'no-store'}).then(done)})};
+  window.OBTF_MEMBERS=function(){var a=get();if(!a)return new Promise(function(){});return post('obtf_read_members','',a).then(function(r){return r.status===404?rpc('get_members',{}):done(r)})};
+  /* 로그인하지 않으면 화면을 잠가요. 로그인·로그아웃하면 새로 열어요 */
+  var LK=!get();if(LK)document.documentElement.classList.add('locked');
+  document.addEventListener('obtf-auth',function(){if(LK===!!get())location.reload()});
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-lock]');if(b)open(b.getAttribute('data-lock'))});
+
   paint();
   /* 저장된 로그인이 아직 유효한지 서버에 확인 */
   var a0=get();if(a0)rpc('whoami',{p_token:a0.token}).then(function(w){if(!w)clear();else if(w.name!==a0.name||w.role!==a0.role){a0.name=w.name;a0.role=w.role;save(a0,!!read(localStorage))}}).catch(function(){});
 })();
 </script>
+
+<section class="lockg"><div><h1>Members <em>Only</em></h1><p>세계 원두 지도와 시음 기록은 로그인한 회원만 볼 수 있어요.</p><div><button class="btn pri" type="button" data-lock="login">로그인</button><button class="btn" type="button" data-lock="apply">가입 신청</button></div></div></section>
 
 <main class="wrap">
   <section class="intro">
@@ -1102,8 +1121,7 @@ var toastT;function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('
 var SB_URL='https://drjqvyceaipknlhvwmcc.supabase.co', SB_KEY='sb_publishable_wU3aLPyXiDhit5HzKz8EWA_Fn_lpAiH';
 var DB={
   get:function(path){
-    return fetch(SB_URL+'/rest/v1/'+path,{headers:{apikey:SB_KEY,Accept:'application/json'},cache:'no-store'})
-      .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()});
+    return OBTF_READ(path);
   },
   rpc:function(fn,args){
     return fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(args||{})})
@@ -1131,7 +1149,7 @@ function fetchAll(){
 var MEMBERS=[];
 /* 명단에서 삭제된 회원: 기록은 그대로 두고 이름 옆에만 표시해요 */
 function goneTag(id,nm){return has(id)&&MEMBERS.length&&!MEMBERS.some(function(m){return m.id===id||m.name===nm})?'<small class="gone">삭제된 회원</small>':''}
-Promise.all([fetchAll(),fetch('https://drjqvyceaipknlhvwmcc.supabase.co/rest/v1/rpc/get_members',{method:'POST',headers:{apikey:'sb_publishable_wU3aLPyXiDhit5HzKz8EWA_Fn_lpAiH','Content-Type':'application/json'},body:'{}'}).then(function(r){return r.ok?r.json():[]}).catch(function(){return []})]).then(function(R){MEMBERS=Array.isArray(R[1])?R[1]:[];boot(R[0].cafes,R[0].reports)});
+Promise.all([fetchAll(),OBTF_MEMBERS().catch(function(){return []})]).then(function(R){MEMBERS=Array.isArray(R[1])?R[1]:[];boot(R[0].cafes,R[0].reports)});
 function boot(cafes,reports){
 /* ---------- collect records ---------- */
 cafes=cafes.filter(function(c){return c&&has(c.name)&&!c.is_sample});
