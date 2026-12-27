@@ -937,8 +937,8 @@ reports.forEach(function(r){var a=r.kind==='review'&&r.buy&&RVB[r.id]&&reports.f
 reports.forEach(function(r){if(r.kind)return;(Array.isArray(r.review_ids)?r.review_ids:[]).forEach(function(id){if(RVB[id])RVB[id].c.acts.push({rid:r.id,title:r.title||'활동'})})});
 reports.forEach(function(r){var b=r.kind==='review'&&RVB[r.id];if(b&&has(r.content)&&!b.c.evals.some(function(n){return n.aid===r.author_id}))b.c.evals.push({aid:r.author_id||'',cid:r.id,at:String(r.created_at||''),name:r.author_name||'익명',report:'',rid:'',total:null,line:'',note:String(r.content),tags:[],sc:{}})});
 Object.keys(RVB).forEach(function(k){var b=RVB[k];if(!b.c.evals.length&&!b.c.acts.length)return;var R=bucket(b.ko,b.c.bean_origin);R.cafes.push(b.c);if(has(b.c.bean_region))R.regions[b.c.bean_region]=1});
-/* 같은 원두를 여러 번 평가한 회원은 가장 최근 평가 하나만 집계 */
-function latest(ev){var by={};function k(n){return n.aid?'a'+n.aid:'c'+n.cid+n.name}
+/* 같은 원두를 여러 번 평가한 회원은 개인·활동마다 가장 최근 평가 하나씩 집계 */
+function latest(ev){var by={};function k(n){return (n.rid?'A':'P')+(n.aid?'a'+n.aid:'c'+n.cid+n.name)}
   (ev||[]).forEach(function(n){var x=by[k(n)];if(!x||(n.total!=null&&x.total==null)||((n.total!=null||x.total==null)&&n.at>=x.at))by[k(n)]=n});return (ev||[]).filter(function(n){return by[k(n)]===n})}
 /* 보기 범위: 전체 회원 또는 나 */
 var WHO='all',VC={};
@@ -966,7 +966,7 @@ function evalsHtml(ev){
   if(!ev||!ev.length)return '';ev=latest(ev);
   var s=ev.map(function(n){return n.total}).filter(function(v){return v!=null}),reps={},links=[];
   ev.forEach(function(n){if(n.rid&&!reps[n.rid]){reps[n.rid]=1;links.push(repLink(n))}});
-  return (s.length?'<span class="bev"><strong>'+(s.reduce(function(a,b){return a+b},0)/s.length).toFixed(1)+'</strong> / 5 · '+s.length+'명</span>':'')+
+  return (s.length?'<span class="bev"><strong>'+(s.reduce(function(a,b){return a+b},0)/s.length).toFixed(1)+'</strong> / 5 · '+Object.keys(ev.reduce(function(p,n){if(n.total!=null)p[n.aid||n.cid+n.name]=1;return p},{})).length+'명</span>':'')+
     '<details class="sm-d"'+(ev.length<4?' open':'')+'><summary>회원 평가 '+ev.length+'</summary><ul class="bevs">'+ev.map(function(n){return '<li><strong>'+esc(n.name)+goneTag(n.aid,n.name)+(n.total!=null?' '+n.total.toFixed(1):'')+'</strong><span>'+(n.rid?'활동':'개인')+(n.tags&&n.tags.length?' · <b class="ft">'+esc(n.tags.join(', '))+'</b>':'')+(n.line?' · '+esc(n.line):'')+'</span>'+(has(n.note)?'<span class="q">“'+esc(n.note)+'”</span>':'')+'</li>'}).join('')+'</ul>'+
     (links.length?'<span>활동 보고서 '+links.join(', ')+'</span>':'')+'</details>';
 }

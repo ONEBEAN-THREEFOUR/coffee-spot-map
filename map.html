@@ -683,6 +683,9 @@ select.combo.ta-on{display:none!important}
 #menuPresets{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}#addMenu[hidden]{display:none}
 .bt-lb{margin:14px 0 0!important}.bt-card .ev-rows{margin-top:4px}
 .steps[hidden]{display:none}
+/* 개인 / 활동 구분 */
+.sb{display:inline-block;margin-left:8px;padding:1px 7px;border:1px solid var(--grey);font-size:12px;font-weight:600;line-height:1.5;color:var(--grey);white-space:nowrap}.sb.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.ssp{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 0;font-size:14px;color:var(--grey)}.ssp b{margin-left:4px;font-family:var(--en);font-weight:500;color:var(--cherry)}
 /* 방문 기록의 원두 리뷰 */
 .cm-form #btBox{margin-top:14px;padding:18px 0 14px;border-top:1px solid var(--rule)}#btBox .ev-hd{display:flex}
 #btBox .bt-pick{margin-top:12px}#btBox .bt-card+.bt-pick{margin-top:18px;padding-top:18px;border-top:1px solid var(--rule)}
@@ -1241,8 +1244,12 @@ function evBars(kind,list){
   return '<div class="ev-bars">'+rows.map(function(x){return '<div><span>'+x.k[1]+'</span><i><b style="width:'+(x.v/5*100)+'%"></b></i><span>'+evFx(x.v)+'</span></div>'}).join('')+'</div>';
 }
 
-/* 한 회원의 평가는 가장 최근 것 하나만 집계해요 */
-function latestBy(list){var by={};function k(c){return c.author_id?'a:'+c.author_id:'c:'+c.id}function at(c){return (c.date||String(c.created_at||'').slice(0,10))+String(c.created_at||'')}
+/* 개인: 회원이 리뷰·카페 지도에서 직접 남긴 평가. 활동: 활동 보고서에서 남긴 평가. 둘은 따로 남고 서로 바꾸지 않아요 */
+function srcBadge(c){return '<span class="sb'+(c.src?' on':'')+'">'+(c.src?'활동':'개인')+'</span>'}
+function people(l){var m={};l.forEach(function(c){m[c.author_id||c.id]=1});return Object.keys(m).length}
+function srcSplit(l){var h=[['개인',0],['활동',1]].map(function(k){var a=l.filter(function(c){return !!c.src===!!k[1]});return a.length?'<span>'+k[0]+' 평점 <b>★ '+(a.reduce(function(s,c){return s+c.score},0)/a.length).toFixed(1)+'</b> · '+a.length+'명</span>':''}).join('');return h?'<div class="ssp">'+h+'</div>':''}
+/* 한 회원의 평가는 개인·활동마다 가장 최근 것 하나씩 집계해요 */
+function latestBy(list){var by={};function k(c){return (c.src?'A':'P')+(c.author_id?'a:'+c.author_id:'c:'+c.id)}function at(c){return (c.date||String(c.created_at||'').slice(0,10))+String(c.created_at||'')}
   list.forEach(function(c){var x=by[k(c)];if(!x||at(c)>=at(x))by[k(c)]=c});
   return list.filter(function(c){return by[k(c)]===c})}
 /* 간편 별점: 별을 누르면 총점 하나로 평가. 상세 항목은 원할 때만 */
@@ -1295,7 +1302,7 @@ function srcTags(c){if(!SRCOK)return '';var l=cmList(c),act=!!(VIS[c.id]||[]).le
 /* 별점 = 회원 코멘트 별점 평균 (코멘트가 없으면 예전에 등록한 점수) */
 function scored(c){return latestBy(cmList(c).filter(function(x){return x.score!=null}))}
 function cafeScore(c){var a=scored(c).map(function(x){return x.score});return a.length?Math.round(a.reduce(function(x,y){return x+y},0)/a.length*10)/10:c.taste.overall}
-function scoreCount(c){return scored(c).length}
+function scoreCount(c){return people(scored(c))}
 /* 활동 리뷰(활동 보고서에서 온 평가)와 개인 리뷰(여기서 직접 쓴 평가) */
 var cmOpen=false,cmEdit='';
 /* 메뉴 여러 개는 지금 칸에 'A, B'처럼 이어서 저장해요 */
@@ -1471,7 +1478,7 @@ BX.cands=function(){var c=cafeById(state.selectedId);if(!c)return [];var l=btCaf
 BX.nopick=true;BX.raw=function(id){return (RVB.filter(function(x){return x.review_id===id})[0]||{}).raw};
 BX.all=function(){var l=RVB.slice();store.cafes.forEach(function(c){l=l.concat(btCafe(c.name,c.beans))});return l.concat(Object.keys(ORIGINS).map(function(o){return {label:o,origin:o}}))};
 function cmMe(){var c=cafeById(state.selectedId),a=OBTF_AUTH.get(),x=c&&cmEdit?cmList(c).filter(function(y){return y.id===cmEdit})[0]:null;return x?x.author_id:a&&a.id}
-BX.done=function(b){var c=cafeById(state.selectedId),id=cmMe(),x=c&&(ACTB[c.id]||[]).filter(function(y){return y.aid===id&&y.beans.some(function(z){return z&&btSame(z,b)})}).slice(-1)[0];return x?{t:'활동에서 평가함',w:[fmtDate(x.date),'활동 평가'].filter(has).join(' ')}:null};
+BX.done=function(){return null}; /* 활동에서 평가했어도 개인 평가는 따로 남겨요 */
 var cmM='',cmMT=0,cmMC='';
 /* ===== 메뉴 → 내 활동비 (활동 평가·카페 기록 공통) =====
    활동에 연결된 기록에서 고른 메뉴만. 저장할 때의 가격을 기록에 남겨서 나중에 메뉴 가격이 바뀌어도 그대로예요. */
@@ -1530,6 +1537,8 @@ function cmLink(id){cmA=id;var c=cafeById(state.selectedId),v=c&&cmAct(c,id);if(
 function cmActHtml(){var c=cafeById(state.selectedId),id=cmMe(),nm=cmName();if(!c||!id)return '';
   var l=(VIS[c.id]||[]).filter(function(v){return v.rid===cmA||(v.p.indexOf(nm)>-1&&!cmList(c).some(function(x){return x.author_id===id&&x.id!==cmEdit&&(x.src?x.src.rid===v.rid:x.raw&&x.raw.act_id===v.rid)}))});
   /* 날짜는 묻지 않아요: 활동을 고르면 활동 날짜, 아니면 적은 날로 저장 */
+  /* 새 기록은 언제나 개인. 활동 별점은 활동 평가에서 따로 남겨요 (예전에 연결한 기록만 연결을 보여 줘요) */
+  if(!cmA)return l.length?'<p class="bt-help">활동으로 방문했다면 별점은 <a href="report.html?ev=1#r-'+encodeURIComponent(l[0].rid)+'">활동 평가</a>에서 따로 남겨요. 여기에 적은 개인 기록은 그대로 있어요.</p>':'';
   return !l.length?'':'<div class="when">'+(l.length?'<label class="field"><span>함께한 활동</span><select id="cmActS"><option value="">개인 방문</option>'+l.map(function(v){return '<option value="'+esc(v.rid)+'"'+(v.rid===cmA?' selected':'')+'>'+esc([fmtDate(v.date),v.title].filter(has).join(' '))+'</option>'}).join('')+'</select></label>':'')+'</div>'}
 document.addEventListener('change',function(e){if(!e.target)return;if(e.target.id==='cmActS'){cmLink(e.target.value);mnDraw()}});
 function cmMenuHtml(){return mnHtml()}
@@ -1537,7 +1546,7 @@ var MEMBERS=[];
 /* 명단에서 삭제된 회원: 기록은 그대로 두고 이름 옆에만 표시해요 */
 function goneTag(id,nm){return has(id)&&MEMBERS.length&&!MEMBERS.some(function(m){return m.id===id||m.name===nm})?'<small class="gone">삭제된 회원</small>':''}
 DB.rpc('get_members',{}).then(function(m){MEMBERS=Array.isArray(m)?m.filter(function(x){return x&&x.id}):[];refreshDetail()},function(){});
-function cmWord(){return '방문 기록'}
+function cmWord(){return '개인 방문 기록'}
 function cmReset(){cmA='';cmD='';cmNew='';cmBeans([]);cmM='';cmMC='';cmS={};cmNote='';cmOpen=false;cmEdit='';mcInit([])}
 /* 기록은 날짜순으로 한곳에. 다시 방문하거나 다시 마시면 새 기록으로 쌓여요 */
 function cmGroups(list,li){
@@ -1547,7 +1556,7 @@ function cmGroups(list,li){
 }
 var cmFd=false;
 function cmFormHtml(){var K='cafe',a=evAvg(K,cmS);
-  return '<div class="cm-form" id="cmForm"><div class="ev-sec" style="border:0;padding:0"><div class="ev-hd"><h4>방문 기록 '+(cmEdit?'수정':'쓰기')+'</h4><span class="ev-avg" data-evavg="cafe">'+(a==null?'':'<b>'+evFx(a)+'</b> / 5')+'</span></div>'+cmMenuHtml()+evStars(K,'cafe',cmS)+
+  return '<div class="cm-form" id="cmForm"><div class="ev-sec" style="border:0;padding:0"><div class="ev-hd"><h4>개인 방문 기록 '+(cmEdit?'수정':'쓰기')+'</h4><span class="ev-avg" data-evavg="cafe">'+(a==null?'':'<b>'+evFx(a)+'</b> / 5')+'</span></div>'+cmMenuHtml()+evStars(K,'cafe',cmS)+
     '<input class="in" id="cmText" maxlength="1000" placeholder="한 줄 소감 (선택)" aria-label="한 줄 소감" value="'+esc(cmNote)+'">'+cmActHtml()+
     '<details class="fd"'+(cmFd?' open':'')+' id="cmFd"><summary>상세 평가 <small>선택</small></summary>'+evRows(K,'cafe',cmS)+'</details>'+btHtml()+'</div>'+
     '<div class="r"><button type="button" class="btn sm" data-cmcancel>취소</button><button type="button" class="btn sm pri" id="cmAdd">'+(cmEdit?'수정 저장':'저장하기')+'</button></div></div>';
@@ -1555,14 +1564,14 @@ function cmFormHtml(){var K='cafe',a=evAvg(K,cmS);
 function cmShow(){var f=$('#cmForm');if(f)f.scrollIntoView({behavior:'smooth',block:'start'})}
 /* 회원들이 이 카페에서 마신 원두: 활동 평가와 방문 기록에서 모아요. 같은 원두는 회원마다 최근 평가 하나만 평균에 */
 function drankHtml(c){var g=[],by={};
-  cmList(c).filter(function(x){return !x.src&&x.raw}).map(function(x){return {aid:x.author_id,at:x.date||'',beans:x.raw.beans}}).concat((ACTB[c.id]||[]).map(function(x){return {aid:x.aid,at:x.date,beans:x.beans}})).forEach(function(x){(x.beans||[]).forEach(function(b){if(!b||!has(b.label)||b.label===BUNK)return;
+  cmList(c).filter(function(x){return !x.src&&x.raw}).map(function(x){return {aid:'P'+x.author_id,at:x.date||'',beans:x.raw.beans}}).concat((ACTB[c.id]||[]).map(function(x){return {aid:'A'+x.aid,at:x.date,beans:x.beans}})).forEach(function(x){(x.beans||[]).forEach(function(b){if(!b||!has(b.label)||b.label===BUNK)return;
     var k=btKey(b),o=by[k];if(!o)g.push(o=by[k]={b:b,m:{},t:{}});var a=evAvg('bean',b.scores),p=o.m[x.aid];if(!p||x.at>=p.at)o.m[x.aid]={a:a,at:x.at};(b.tags||[]).forEach(function(t){o.t[t]=(o.t[t]||0)+1})})});
   return g.length?'<ul class="vis">'+g.map(function(o){var l=Object.keys(o.m).map(function(k){return o.m[k].a}).filter(function(v){return v!=null}),raw=BX.raw(o.b.review_id),t=Object.keys(o.t).sort(function(a,b){return o.t[b]-o.t[a]}).slice(0,3).join(', '),nm=raw?raw.title:o.b.label;
-    return '<li><div>'+(raw?'<a href="review.html#r-'+encodeURIComponent(o.b.review_id)+'">'+esc(nm)+'</a>':esc(nm))+(t?'<small>'+esc(t)+'</small>':'')+'</div><span>'+(l.length?'★ '+(l.reduce(function(a,b){return a+b},0)/l.length).toFixed(1)+' · '+l.length+'명':'')+'</span></li>'}).join('')+'</ul>':''}
+    return '<li><div>'+(raw?'<a href="review.html#r-'+encodeURIComponent(o.b.review_id)+'">'+esc(nm)+'</a>':esc(nm))+(t?'<small>'+esc(t)+'</small>':'')+'</div><span>'+(l.length?'★ '+(l.reduce(function(a,b){return a+b},0)/l.length).toFixed(1)+' · '+Object.keys(Object.keys(o.m).reduce(function(p,k){if(o.m[k].a!=null)p[k.slice(1)]=1;return p},{})).length+'명':'')+'</span></li>'}).join('')+'</ul>':''}
 function commentsHtml(c){
   var list=cmList(c),au=OBTF_AUTH.get();
   return '<section class="sec" id="cmSec"><h3>회원 평가 '+list.length+'</h3>'+
-    cmGroups(list,function(x){var v=!x.src&&x.raw&&x.raw.act_id&&cmAct(c,x.raw.act_id),s=x.src||(v&&{rid:v.rid,title:v.title}),m=x.src?x.src.menu:x.raw&&x.raw.menu;return '<li><span><span class="cm-name">'+esc(x.name)+goneTag(x.author_id,x.name)+'</span><span class="cm-date">'+fmtDate(x.date||String(x.created_at||'').slice(0,10))+'</span>'+(has(m)?'<span class="cm-menu">'+esc(m)+'</span>':'')+(x.score!=null?'<span class="cm-score">'+ratingHtml(x.score,14)+'</span>':'')+(x.scores&&evLine('cafe',x.scores)?'<span class="cm-src">'+esc(evLine('cafe',x.scores))+'</span>':'')+(s?'<span class="cm-src">활동 <a href="report.html#r-'+encodeURIComponent(s.rid)+'">'+esc(s.title)+'</a>'+(x.src&&x.src.bean?'<br>원두 '+esc(x.src.bean):'')+'</span>':'')+'</span>'+(canEdit(x)?'<span class="cm-acts">'+(x.src?'<a class="cm-del" href="report.html?edit='+encodeURIComponent(x.src.cid)+'#r-'+encodeURIComponent(x.src.rid)+'">수정</a>':'<button type="button" class="cm-del" data-cedit="'+x.id+'">수정</button>'+'<button type="button" class="cm-del" data-cdel="'+x.id+'">지우기</button>')+'</span>':'<span></span>')+(has(x.text)?'<p class="cm-text">'+esc(x.text)+'</p>':'')+(x.raw&&x.raw.beans&&x.raw.beans.length?'<div class="cm-bt">'+btLines(x.raw.beans)+'</div>':'')+'</li>'})+
+    cmGroups(list,function(x){var v=!x.src&&x.raw&&x.raw.act_id&&cmAct(c,x.raw.act_id),s=x.src||(v&&{rid:v.rid,title:v.title}),m=x.src?x.src.menu:x.raw&&x.raw.menu;return '<li><span><span class="cm-name">'+esc(x.name)+goneTag(x.author_id,x.name)+'</span>'+srcBadge(x)+'<span class="cm-date">'+fmtDate(x.date||String(x.created_at||'').slice(0,10))+'</span>'+(has(m)?'<span class="cm-menu">'+esc(m)+'</span>':'')+(x.score!=null?'<span class="cm-score">'+ratingHtml(x.score,14)+'</span>':'')+(x.scores&&evLine('cafe',x.scores)?'<span class="cm-src">'+esc(evLine('cafe',x.scores))+'</span>':'')+(s?'<span class="cm-src">활동 <a href="report.html#r-'+encodeURIComponent(s.rid)+'">'+esc(s.title)+'</a>'+(x.src&&x.src.bean?'<br>원두 '+esc(x.src.bean):'')+'</span>':'')+'</span>'+(canEdit(x)?'<span class="cm-acts">'+(x.src?'<a class="cm-del" href="report.html?edit='+encodeURIComponent(x.src.cid)+'#r-'+encodeURIComponent(x.src.rid)+'">수정</a>':'<button type="button" class="cm-del" data-cedit="'+x.id+'">수정</button>'+'<button type="button" class="cm-del" data-cdel="'+x.id+'">지우기</button>')+'</span>':'<span></span>')+(has(x.text)?'<p class="cm-text">'+esc(x.text)+'</p>':'')+(x.raw&&x.raw.beans&&x.raw.beans.length?'<div class="cm-bt">'+btLines(x.raw.beans)+'</div>':'')+'</li>'})+
     ''+
   '</section>';
 }
@@ -1694,7 +1703,7 @@ function detailHtml(c,mobile){
   var menu=c.menus.length?'<ul class="menu">'+c.menus.map(function(m,i){return '<li><span>'+esc(m.name)+(i===0?'<small>SIGNATURE</small>':(m.recommended?'<small>PICK</small>':''))+'</span><span class="d"></span><span class="p">'+(m.price!=null?won(m.price):'')+'</span></li>'}).join('')+'</ul>':'';
   var sc=cafeScore(c),scn=scoreCount(c),bars=evBars('cafe',scored(c).map(function(x){return x.scores}).filter(Boolean));
   var tasting='<div class="score"><div><div class="label">Score</div><div class="big">'+(sc!=null?fmtScore(sc)+'<small> / 5</small>':'<small>—</small>')+'</div><div style="margin-top:8px">'+cardStars(sc).replace(/<b>.*?<\/b>/,'')+'</div><div style="margin-top:6px;font-size:12.5px;color:var(--grey)">'+(scn?'회원 '+scn+'명 평균':sc!=null?'등록 때 점수':'회원 평가로 점수를 남겨요')+'</div></div><div><div class="label">Beans</div><p class="bean">'+(bean.length?bean.map(esc).join('<br>'):'—')+'</p></div></div>'+
-    (bars?'<div style="margin-top:6px"><div class="label" style="margin-top:12px">회원 평가 항목별 평균</div>'+bars+'</div>':'')+
+    srcSplit(scored(c))+(bars?'<div style="margin-top:6px"><div class="label" style="margin-top:12px">회원 평가 항목별 평균</div>'+bars+'</div>':'')+
     (enFl.length?'<p class="flv-en">'+esc(enFl.join(', '))+'</p>':'')+
     (c.flavor_notes.length?'<p class="flv-ko">'+esc(c.flavor_notes.join(', '))+'</p>':'')+
 ''; /* 세부 테이스팅은 회원 코멘트로 대신 */
