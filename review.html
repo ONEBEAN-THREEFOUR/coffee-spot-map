@@ -1051,6 +1051,13 @@ input[type="date"],input[type="month"]{-webkit-appearance:none;appearance:none;t
 .lnk2{color:inherit;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#C9C7C3}.lnk2:hover{text-decoration-color:currentColor}
 .lk .btn{flex:none}.fd>summary .cnt{color:var(--gold);font-weight:600}
 .bt-card>.fd{margin-top:10px;border-top:1px solid var(--rule)}
+/* 개인 기록 / 활동 리뷰 나눠 쓰기 */
+.wr{margin:12px 0 16px;padding:18px;border:1px solid var(--rule);border-radius:var(--r3);background:#fff}
+.wr2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.wr2 button{display:block;width:100%;padding:16px 14px;border:1px solid #D6D4D1;border-radius:14px;background:#fff;text-align:left;line-height:1.45}
+.wr2 button:hover{border-color:var(--ink)}.wr2 button[aria-expanded="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.wr2 b{display:block;font-size:16px;font-weight:700}.wr2 small{display:block;margin-top:3px;font-size:13px;color:var(--grey)}
+.wa{list-style:none;margin:14px 0 0;padding:0;border-top:1px solid var(--rule)}.wa li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--rule-2);font-size:15px}.wa li:last-child{border-bottom:0;padding-bottom:0}.wa small{display:block;font-size:13px;color:var(--grey)}.wa .btn{flex:none;text-decoration:none;white-space:nowrap}
+.wr>p{margin:14px 0 0;font-size:14px;line-height:1.6;color:var(--grey)}
 </style>
 </head>
 <body>
@@ -1526,11 +1533,11 @@ var DB={
   }
 };
 function dbErr(e){var m=String(e&&e.message||'');return /비밀번호|너무|찾을|4자/.test(m)?m:'서버에 저장하지 못했어요. 인터넷 연결을 확인해 주세요.'}
-var ONLINE=false,COSTS=null;
+var ONLINE=false,COSTS=null,EVS={};
 function loadRemote(silent){
   return Promise.all([DB.get('reports?select=id,data,created_at&order=created_at.asc'),DB.get('comments?select=id,report_id,data,created_at&order=created_at.asc')]).then(function(res){
     var cm={};res[1].forEach(function(c){var d=c.data||{};d.id=c.id;d.created_at=d.created_at||c.created_at;(cm[c.report_id]=cm[c.report_id]||[]).push(d)});
-    var rv=[],acts=[];
+    var rv=[],acts=[];EVS={};res[1].forEach(function(c){var d=c.data||{};if(d.author_id&&d.v===2)EVS[c.report_id+'|'+d.author_id]=c.id});
     /* 활동 보고서에서 남긴 원두·장비 평가를 그 리뷰의 회원 평가로 */
     var titles={},rday={};res[0].forEach(function(r){var d=r.data||{};if(!d.kind){titles[r.id]=String(d.title||'활동 보고서');rday[r.id]=String(d.date||'')}});
     /* 카페 리뷰에서 함께 적은 원두 평가도 그 원두의 회원 평가로 */
@@ -1666,7 +1673,7 @@ function infoRows(r){
 /* 활동 리뷰(활동 보고서에서 온 평가)와 개인 리뷰(여기서 직접 쓴 평가) */
 var cmOpen=false,cmEdit='';
 var cmX={date:'',act:'',brew:'',id:''};
-function cmReset(){FQ={};cmS={};cmT=[];cmNote='';cmOpen=false;cmEdit='';cmX={date:today9(),act:'',brew:'',id:''}}
+function cmReset(){WA=false;FQ={};cmS={};cmT=[];cmNote='';cmOpen=false;cmEdit='';cmX={date:today9(),act:'',brew:'',id:''}}
 function today9(){return new Date(Date.now()+324e5).toISOString().slice(0,10)}
 function cmWord(){var r=byId(state.openId);return r&&r.category==='gear'?'개인 사용 기록':'개인 시음 기록'}
 /* 연결할 수 있는 활동: 이 제품이 등록된, 내가 참여한 활동 중 아직 평가하지 않은 것 */
@@ -1677,7 +1684,7 @@ document.addEventListener('change',function(e){var k=e.target&&e.target.getAttri
 /* 기록은 날짜순으로 한곳에. 다시 방문하거나 다시 마시면 새 기록으로 쌓여요 */
 function cmGroups(list,li){
   function at(x){return (x.date||String(x.created_at||'').slice(0,10))+String(x.created_at||'')}
-  return (cmOpen?cmFormHtml():'<div class="cm-new"><button type="button" class="btn pri" data-cmopen>'+cmWord()+' 쓰기</button></div><p class="cm-from">활동에서 쓴 평가는 <a href="report.html?f=todo">활동 평가</a>에서 따로 남겨요. 개인 평점은 그대로 있어요.</p>')+
+  return (cmOpen?cmFormHtml():wrHtml('활동과 별개로 남기는 내 평가',wrActs(),'&rv='+encodeURIComponent(state.openId)))+
     (list.length?'<ul class="cm-list">'+list.slice().sort(function(a,b){return at(b).localeCompare(at(a))}).map(li).join('')+'</ul>':'<p class="cm-empty">아직 회원 평가가 없어요.</p>');
 }
 var cmFd=false,cmT=[];
@@ -1687,6 +1694,11 @@ function cmFormHtml(){var R=byId(state.openId),K=R.category,a=evAvg(K,cmS);
     '<details class="fd"'+(cmFd?' open':'')+' id="cmFd"><summary>상세 평가 <small>선택</small></summary>'+evRows(K,'rv',cmS)+(K==='bean'?'<label class="field" style="margin:12px 0"><span>추출 방식</span><select data-cx="brew"><option value="">선택 안 함</option>'+BMORE[2][2].map(function(x){return '<option'+(x===cmX.brew?' selected':'')+'>'+x+'</option>'}).join('')+'</select></label>':'')+'</details></div>'+
     '<div class="r"><button type="button" class="btn sm" data-cmcancel>취소</button><button type="button" class="btn sm pri" id="cmAdd">'+(cmEdit?'수정 저장':'저장하기')+'</button></div></div>';
 }
+/* 쓰기: 개인 기록(내 기록·개인 평점)과 활동 리뷰(활동마다 하나, 비용 포함)를 따로 써요 */
+var WA=false;
+function wrHtml(k,l,q){return '<div class="wr"><div class="wr2"><button type="button" data-cmopen><b>개인 기록 쓰기</b><small>'+k+'</small></button><button type="button" data-wa aria-expanded="'+WA+'"><b>활동 리뷰 쓰기</b><small>참여한 활동에 남기는 평가</small></button></div>'+
+  (!WA?'':l.length?'<ul class="wa">'+l.slice(0,8).map(function(a){return '<li><span>'+esc(a.title)+'<small>'+[fmtDate(a.date),a.here?a.here:'',a.cid?'작성함':'작성 전'].filter(has).join(' · ')+'</small></span><a class="btn sm'+(a.cid?'':' pri')+'" href="report.html?'+(a.cid?'edit='+encodeURIComponent(a.cid):'ev=1')+q+'#r-'+encodeURIComponent(a.id)+'">'+(a.cid?'수정':'쓰기')+'</a></li>'}).join('')+'</ul>':'<p>쓸 수 있는 활동이 없어요. 활동 보고서에 참여 회원으로 등록되면 여기에 나와요.</p>')+'</div>'}
+function wrActs(){var a=OBTF_AUTH.get(),id=state.openId;if(!a)return [];return ACTS.filter(function(x){return x.p.indexOf(a.name)>-1}).map(function(x){return {id:x.id,title:x.title,date:x.date,here:x.review_ids.indexOf(id)>-1?'이 제품이 연결된 활동':'',cid:EVS[x.id+'|'+a.id]||''}}).sort(function(p,q){return (q.here?1:0)-(p.here?1:0)||String(q.date).localeCompare(String(p.date))})}
 function cmShow(){var f=$('#cmForm');if(f)f.scrollIntoView({behavior:'smooth',block:'start'})}
 function sinHtml(){
   var b='';for(var i=1;i<=5;i++){var f=cmScore==null?0:Math.max(0,Math.min(1,cmScore-(i-1)));
@@ -1729,6 +1741,7 @@ $('#view').addEventListener('click',function(e){
   var eb=e.target.closest('[data-evs]');if(eb){var rr=byId(state.openId);if(!rr)return;if(rr.category!=='bean')delete cmS.q;evToggle(cmS,eb);evPaint($('#view'),rr.category,'rv',cmS);
     var al=$('[data-evavg="rv"]');if(al)al.innerHTML=evAvg(rr.category,cmS)==null?'':'<b>'+evFx(evAvg(rr.category,cmS))+'</b> / 5';return}
   var sq=e.target.closest('[data-evq]');if(sq){var r1=byId(state.openId);if(!r1)return;evTapStar(r1.category,cmS,+sq.getAttribute('data-n'));evPaint($('#view'),r1.category,'rv',cmS);var sl=$('[data-evavg="rv"]');if(sl)sl.innerHTML=evAvg(r1.category,cmS)==null?'':'<b>'+evFx(evAvg(r1.category,cmS))+'</b> / 5';return}
+  if(e.target.closest('[data-wa]')){OBTF_AUTH.require(function(){WA=!WA;renderView();var w=$('.wr');if(w)w.scrollIntoView({block:'nearest'})});return}
   if(e.target.closest('[data-cmopen]')){OBTF_AUTH.require(function(){cmReset();cmOpen=true;renderView();cmShow()});return}
   if(e.target.closest('[data-cmcancel]')){cmReset();renderView();return}
   if(e.target.closest('#cmAdd')){addComment();return}
