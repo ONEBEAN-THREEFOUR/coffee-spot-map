@@ -862,6 +862,23 @@ input[type="date"],input[type="month"]{-webkit-appearance:none;appearance:none;t
 #prog:not([hidden])~.world{margin-top:14px}
 @media (max-width:860px){#cmForm .bt-more{gap:12px 10px}}
 @media (max-width:860px){.m-body .row{gap:0}.m-body .row>.field,.m-body .field{margin-bottom:16px}.m-body .row+.row{margin-top:0}.m-body .row:last-child>.field:last-child{margin-bottom:0}}
+/* ---------- 글자가 잘리지 않게: 길면 다음 줄로 ---------- */
+.item .nm,.item .mt,.item .fl,.card .nm,.card .mt,.card .ft .fl,.cm-li .q1,.findnew span,.mbud label>span,.rov,.my-r .t,.rl-f,.hm b,.hr .v b,.rl-m b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
+.tl .plan{display:block!important;-webkit-line-clamp:none!important;overflow:visible!important}
+.card .cimg{height:auto;min-height:96px}.card .ft{flex-wrap:wrap}.cards{align-items:flex-end}
+.cm-li>.fd>summary{flex-wrap:wrap!important;padding:8px 0}.cm-li .q1{flex:1 0 100%;order:5}.cm-li>.fd>summary::after{order:4}
+.bdg{flex-wrap:wrap;overflow:visible;margin-left:0;margin-right:0;padding:0}
+.tabs,.ctabs,.ftabs{flex-wrap:wrap!important;overflow:visible!important}.tab{white-space:nowrap}
+.aside .tabs .sort{margin:4px 0 8px}.aside .tabs .sort:first-of-type{margin-left:0}
+.btn{white-space:normal;line-height:1.35;text-align:center}.add-btn,.cm-form>.r .btn,.m-foot .btn{white-space:nowrap}
+.pin .lb{white-space:normal;width:max-content;max-width:180px;line-height:1.35}
+.aside .bt-more,.aside .bt-or{grid-template-columns:1fr}
+@media (max-width:860px){.bt-more,.bt-or,#menuPresets{grid-template-columns:1fr!important}.ctabs{justify-content:flex-start!important;gap:0 18px!important}.irow .isub.isel{flex-direction:column}.exp li,.mem button,.mem-head{overflow-wrap:anywhere}}
+.irow .isub.isel{flex-direction:column;align-items:stretch}.pl-full{display:block;margin-top:8px;font-size:14px;line-height:1.5;color:var(--grey);overflow-wrap:anywhere}.pl-full[hidden]{display:none}
+@media (max-width:860px){.clines .crow{grid-template-columns:minmax(0,1fr) 40px!important}.clines .crow .cm{grid-column:1/-1!important}}
+.lnk2{color:inherit;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#C9C7C3}.lnk2:hover{text-decoration-color:currentColor}
+.lk .btn{flex:none}.fd>summary .cnt{color:var(--gold);font-weight:600}
+.bt-card>.fd{margin-top:10px;border-top:1px solid var(--rule)}
 </style>
 </head>
 <body class="view-map">
@@ -1001,7 +1018,7 @@ input[type="date"],input[type="month"]{-webkit-appearance:none;appearance:none;t
       <label class="search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         <span class="vh">카페 검색</span>
-        <input type="search" id="search" placeholder="카페, 메뉴, 원두 산지 검색" autocomplete="off">
+        <input type="search" id="search" placeholder="카페·메뉴·산지" autocomplete="off">
       </label>
         <button class="btn sm pri add-btn" type="button" data-add><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" style="width:13px;height:13px"><path d="M12 4v16M4 12h16"/></svg>카페 등록</button>
       </div>
@@ -1059,7 +1076,7 @@ input[type="date"],input[type="month"]{-webkit-appearance:none;appearance:none;t
       <div class="block">
         <h3>어디에 있는 카페인가요?</h3>
         <div class="srow">
-          <input class="in" id="placeQuery" placeholder="예: 테헤란로 521, 카페 이름" autocomplete="off" enterkeyhint="search" aria-label="주소 또는 카페 이름 검색">
+          <input class="in" id="placeQuery" placeholder="주소 또는 카페 이름" autocomplete="off" enterkeyhint="search" aria-label="주소 또는 카페 이름 검색">
           <button class="btn sm pri" type="button" id="placeSearch">찾기</button>
         </div>
         <ul class="results" id="placeResults"></ul>
@@ -1491,7 +1508,7 @@ function tagHtml(sec,tags){tags=tags||[];var g=FG[sec]||0,G=FGRP[g];
   return '<div class="fw" data-fw="'+esc(sec)+'" data-tags="'+esc(JSON.stringify(tags))+'">'+(tags.length?'<div class="bt-tags" role="group" aria-label="고른 컵노트">'+tags.map(function(t){return b(t,1)}).join('')+'</div>':'')+
     '<div class="fw-g" role="group" aria-label="컵노트 분류">'+FGRP.map(function(x,i){var n=x[2].filter(function(t){return tags.indexOf(t)>-1}).length;return '<button type="button" data-fg="'+i+'" aria-pressed="'+(i===g)+'" style="--c:'+x[1]+'">'+x[0]+(n?' '+n:'')+'</button>'}).join('')+'</div>'+
     '<div class="bt-tags fw-n" role="group" aria-label="'+G[0]+'" style="--c:'+G[1]+'">'+G[2].map(function(t){return b(t)}).join('')+'</div>'+
-    '<div class="fw-q"><input class="in" data-fq maxlength="20" enterkeyhint="done" placeholder="목록에 없으면 직접 입력" aria-label="컵노트 직접 입력" value="'+esc(FQ[sec]||'')+'"><button type="button" class="btn sm" data-fqadd>추가</button></div></div>'}
+    '<div class="fw-q"><input class="in" data-fq maxlength="20" enterkeyhint="done" placeholder="직접 입력" aria-label="컵노트 직접 입력" value="'+esc(FQ[sec]||'')+'"><button type="button" class="btn sm" data-fqadd>추가</button></div></div>'}
 function fwDraw(w,tags){w.outerHTML=tagHtml(w.getAttribute('data-fw'),tags)}
 function tagTap(tags,b){var t=b.getAttribute('data-t'),i=tags.indexOf(t);if(i>-1)tags.splice(i,1);else tags.push(t);var w=b.closest('.fw');if(w)fwDraw(w,tags)}
 /* 직접 적은 컵노트는 누른 것과 똑같이 처리해요 */
@@ -1541,19 +1558,20 @@ function btAvg(b){var a=evAvg('bean',b.s);return a==null?'':'<b>'+evFx(a)+'</b> 
 function btCard(b,i){if(b.own)return btOwn(b,i);var og=btTwin(b)||[b.origin,b.region].filter(has).join(' ');
   return '<div class="bt-card" data-btc="'+i+'"><div class="bt-t"><b>'+(has(b.label)?esc(b.label):'원두 평가<small>이름을 몰라도 아는 것만 적으면 돼요</small>')+(has(b.label)&&og&&og!==b.label?'<small>'+esc(og)+'</small>':'')+'</b><button'+(has(b.label)?'':' hidden')+' type="button" class="bt-x" data-btrm="'+i+'" aria-label="'+esc(b.label)+' 빼기">빼기</button></div>'+
     (b.review_id&&btInfo(BX.raw(b.review_id))?'<p class="bt-help">'+esc(btInfo(BX.raw(b.review_id))).replace(/(^| · )컵노트 (.*)$/,'$1<span class="cn-p">제품 컵노트 $2</span>')+'</p>':'')+
-    btOrg(b,i)+'<p class="bt-lb">별점</p>'+evStars('bean','b'+i,b.s).replace(/data-evq/g,'data-btq')+'<p class="bt-lb">맛</p>'+evRows('bean','b'+i,b.s).replace(/data-evs/g,'data-bts')+'<p class="bt-lb cn-m">내가 느낀 향미 <small>직접 마시고 느낀 맛</small></p>'+tagHtml('b'+i,b.tags)+
+    btOrg(b,i)+'<p class="bt-lb">별점</p>'+evStars('bean','b'+i,b.s).replace(/data-evq/g,'data-btq')+'<p class="bt-lb cn-m">내가 느낀 향미 <small>직접 마시고 느낀 맛</small></p>'+tagHtml('b'+i,b.tags)+
     '<input class="in" data-btnote="'+i+'" maxlength="120" placeholder="코멘트 (선택)" aria-label="'+esc(b.label)+' 코멘트" value="'+esc(b.note)+'">'+
-    '<details class="fd" data-btd="'+i+'"'+(b.open?' open':'')+'><summary>더 적기 <small>'+(b.label===BUNK?'추출 방식':'로스터리·품종·추출 방식')+'</small></summary>'+btFields(b,i)+
-    '<div class="bt-more">'+btSel('brew','추출 방식',BMORE[2][2],b.brew,'선택 안 함',i)+'</div></details></div>'}
+    '<details class="fd" data-btd="'+i+'"'+(b.open?' open':'')+'><summary>상세 정보 '+btCnt(b,['roast','process','brand','variety','notes','brew'])+'</summary>'+btFields(b,i)+
+    '<div class="bt-more">'+btSel('brew','추출 방식',BMORE[2][2],b.brew,'선택 안 함',i)+'</div>'+btTaste(b,i)+'</details></div>'}
 /* 새 원두: Review의 원두 등록과 같은 칸 + 원두 평가 */
 function btOwn(b,i){var ph='선택';
   return '<div class="bt-card" data-btc="'+i+'"><div class="bt-t"><b>새 원두</b><button type="button" class="bt-x" data-btrm="'+i+'" aria-label="새 원두 빼기">빼기</button></div>'+
-    '<label class="field bt-nm"><span>제품 이름 <small>모르면 비워 두세요</small></span><input class="in" maxlength="80" autocomplete="off" data-btk="label" data-bi="'+i+'" placeholder="예: 에티오피아 예가체프 G1" value="'+esc(b.label)+'"></label><ul class="results" data-btsim="'+i+'" aria-label="이미 등록된 원두"></ul>'+
-    '<div class="bt-more">'+btCb('origin','산지',Object.keys(ORIGINS),b,i,ph)+btCb('region','세부 산지',ORIGINS[b.origin]||[],b,i,has(b.origin)?ph:'산지를 먼저')+
+    '<label class="field bt-nm"><span>제품 이름 <small>모르면 비워 두세요</small></span><input class="in" maxlength="80" autocomplete="off" data-btk="label" data-bi="'+i+'" placeholder="예: 예가체프 G1" value="'+esc(b.label)+'"></label><ul class="results" data-btsim="'+i+'" aria-label="이미 등록된 원두"></ul>'+
+    '<div class="bt-more">'+btCb('origin','산지',Object.keys(ORIGINS),b,i,ph)+btCb('region','세부 산지',ORIGINS[b.origin]||[],b,i,has(b.origin)?ph:'산지를 먼저')+'</div>'+
+    '<p class="bt-lb">별점</p>'+evStars('bean','b'+i,b.s).replace(/data-evq/g,'data-btq')+'<p class="bt-lb cn-m">내가 느낀 향미 <small>직접 마시고 느낀 맛</small></p>'+tagHtml('b'+i,b.tags)+
+    '<input class="in" data-btnote="'+i+'" maxlength="120" placeholder="코멘트 (선택)" aria-label="원두 코멘트" value="'+esc(b.note)+'">'+
+    '<details class="fd" data-btd="'+i+'"'+(b.open?' open':'')+'><summary>상세 정보 '+btCnt(b,['type','roast','process','variety','brand','brew','notes'])+'</summary><div class="bt-more">'+
       btCb('type','싱글 오리진 / 블렌드',BEAN_TYPES,b,i,ph)+btSel('roast','로스팅',BMORE[0][2],b.roast,ph,i)+btSel('process','가공',BMORE[1][2],b.process,ph,i)+btCb('variety','품종',VARIETIES,b,i,ph)+btCb('brand','로스터리',ROASTERS,b,i,ph)+btSel('brew','추출 방식',BMORE[2][2],b.brew,ph,i)+'</div>'+
-    '<details class="fd" data-bti="'+i+'"'+(b.info?' open':'')+'><summary class="cn-p"><span class="cn-p">제품 컵노트</span> <small>봉투에 적힌 향미 · 선택</small></summary>'+tagHtml('n'+i,btNotes(b))+'</details>'+
-    '<p class="bt-lb">별점</p>'+evStars('bean','b'+i,b.s).replace(/data-evq/g,'data-btq')+'<p class="bt-lb">맛</p>'+evRows('bean','b'+i,b.s).replace(/data-evs/g,'data-bts')+'<p class="bt-lb cn-m">내가 느낀 향미 <small>직접 마시고 느낀 맛</small></p>'+tagHtml('b'+i,b.tags)+
-    '<input class="in" data-btnote="'+i+'" maxlength="120" placeholder="코멘트 (선택)" aria-label="원두 코멘트" value="'+esc(b.note)+'"></div>'}
+      btTaste(b,i)+'<p class="bt-lb cn-p">제품 컵노트 <small>봉투에 적힌 향미</small></p>'+tagHtml('n'+i,btNotes(b))+'</details></div>'}
 function btNotes(b){return String(b.notes||'').split(/[,，、]+/).map(function(x){return x.trim()}).filter(has)}
 /* 이름을 적으면 이미 등록된 같은 원두를 보여 줘요. 고르면 그 원두로 바꾸고, 적던 평가는 그대로 둬요 */
 function btSim(i){var b=BX.list[i],q=btFlat(b&&b.label),u=document.querySelector('[data-btsim="'+i+'"]');if(!u)return;
@@ -1564,14 +1582,17 @@ function btUse(i,id){var o=BX.list[i],x=RVB.filter(function(v){return v.review_i
   var dn=BX.done(x);if(dn){confirmDialog('이미 평가한 원두예요','‘'+x.label+'’ 원두는 '+dn.w+'에 적었어요. 그때 마신 거면 다시 적지 않아도 돼요. 다른 날 또 마셨다면 새로 적어 주세요.',put,'새로 적기');document.getElementById('confirmYes').classList.remove('del-btn')}else put()}
 /* 목록에서 고르거나 직접 입력 */
 function btCb(k,lab,l,b,i,ph){var c=!!b['c_'+k]||(has(b[k])&&l.indexOf(b[k])<0);return '<div class="field"><label><span>'+lab+'</span><select data-btk="'+k+'" data-bi="'+i+'"><option value="">'+ph+'</option><option value="__custom__"'+(c?' selected':'')+'>직접 입력…</option>'+l.map(function(x){return '<option'+(!c&&x===b[k]?' selected':'')+'>'+esc(x)+'</option>'}).join('')+'</select></label>'+(c?'<input class="in" maxlength="40" autocomplete="off" data-btk="'+k+'" data-bi="'+i+'" placeholder="'+lab+' 입력" aria-label="'+lab+' 직접 입력" value="'+esc(b[k])+'">':'')+'</div>'}
+/* 접어 둔 칸에 이미 적은 내용이 있으면 몇 개인지 알려 줘요 */
+function btCnt(b,ks){var d=b.review_id&&BX.raw(b.review_id)||{},n=ks.filter(function(k){return has(b[k])&&!has(d[k])}).length+EVAL.bean.items.filter(function(k){return b.s[k[0]]}).length;return n?'<small class="cnt">'+n+'개 입력됨</small>':'<small>선택</small>'}
+function btTaste(b,i){return '<p class="bt-lb">맛 점수</p>'+evRows('bean','b'+i,b.s).replace(/data-evs/g,'data-bts')}
 /* 원두 리뷰와 같은 정보 칸. 이미 등록된 내용은 위에 보여 주고, 비어 있는 것만 물어봐요 */
 function btOrg(b,i){if(b.label===BUNK)return '';var d=b.review_id&&BX.raw(b.review_id)||{},ph='선택',h='';
   if(!has(d.origin))h+=btCb('origin','산지',Object.keys(ORIGINS),b,i,ph);
   if(!has(d.region))h+=btCb('region','세부 산지',ORIGINS[d.origin||b.origin]||[],b,i,has(d.origin||b.origin)?ph:'산지를 먼저');
-  if(!has(d.roast))h+=btSel('roast','로스팅',BMORE[0][2],b.roast,'선택',i);
-  if(!has(d.process))h+=btSel('process','가공',BMORE[1][2],b.process,'선택',i);
   return h?'<div class="bt-more">'+h+'</div>':''}
 function btFields(b,i){if(b.label===BUNK)return '';var d=b.review_id&&BX.raw(b.review_id)||{},ph='선택',h='';
+  if(!has(d.roast))h+=btSel('roast','로스팅',BMORE[0][2],b.roast,'선택',i);
+  if(!has(d.process))h+=btSel('process','가공',BMORE[1][2],b.process,'선택',i);
   if(!has(d.brand))h+=btCb('brand','로스터리',ROASTERS,b,i,ph);
   if(!has(d.variety))h+=btCb('variety','품종',VARIETIES,b,i,ph);
   if(!b.review_id)h+=btTxt(['notes','<i class="cn-p" style="font-style:normal">제품 컵노트</i>','봉투에 적힌 향미'],b,i);

@@ -700,6 +700,23 @@ input[type="date"],input[type="month"]{-webkit-appearance:none;appearance:none;t
 #prog:not([hidden])~.world{margin-top:14px}
 @media (max-width:860px){#cmForm .bt-more{gap:12px 10px}}
 @media (max-width:860px){.m-body .row{gap:0}.m-body .row>.field,.m-body .field{margin-bottom:16px}.m-body .row+.row{margin-top:0}.m-body .row:last-child>.field:last-child{margin-bottom:0}}
+/* ---------- 글자가 잘리지 않게: 길면 다음 줄로 ---------- */
+.item .nm,.item .mt,.item .fl,.card .nm,.card .mt,.card .ft .fl,.cm-li .q1,.findnew span,.mbud label>span,.rov,.my-r .t,.rl-f,.hm b,.hr .v b,.rl-m b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
+.tl .plan{display:block!important;-webkit-line-clamp:none!important;overflow:visible!important}
+.card .cimg{height:auto;min-height:96px}.card .ft{flex-wrap:wrap}.cards{align-items:flex-end}
+.cm-li>.fd>summary{flex-wrap:wrap!important;padding:8px 0}.cm-li .q1{flex:1 0 100%;order:5}.cm-li>.fd>summary::after{order:4}
+.bdg{flex-wrap:wrap;overflow:visible;margin-left:0;margin-right:0;padding:0}
+.tabs,.ctabs,.ftabs{flex-wrap:wrap!important;overflow:visible!important}.tab{white-space:nowrap}
+.aside .tabs .sort{margin:4px 0 8px}.aside .tabs .sort:first-of-type{margin-left:0}
+.btn{white-space:normal;line-height:1.35;text-align:center}.add-btn,.cm-form>.r .btn,.m-foot .btn{white-space:nowrap}
+.pin .lb{white-space:normal;width:max-content;max-width:180px;line-height:1.35}
+.aside .bt-more,.aside .bt-or{grid-template-columns:1fr}
+@media (max-width:860px){.bt-more,.bt-or,#menuPresets{grid-template-columns:1fr!important}.ctabs{justify-content:flex-start!important;gap:0 18px!important}.irow .isub.isel{flex-direction:column}.exp li,.mem button,.mem-head{overflow-wrap:anywhere}}
+.irow .isub.isel{flex-direction:column;align-items:stretch}.pl-full{display:block;margin-top:8px;font-size:14px;line-height:1.5;color:var(--grey);overflow-wrap:anywhere}.pl-full[hidden]{display:none}
+@media (max-width:860px){.clines .crow{grid-template-columns:minmax(0,1fr) 40px!important}.clines .crow .cm{grid-column:1/-1!important}}
+.lnk2{color:inherit;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#C9C7C3}.lnk2:hover{text-decoration-color:currentColor}
+.lk .btn{flex:none}.fd>summary .cnt{color:var(--gold);font-weight:600}
+.bt-card>.fd{margin-top:10px;border-top:1px solid var(--rule)}
 </style>
 </head>
 <body>

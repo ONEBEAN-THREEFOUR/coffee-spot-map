@@ -755,6 +755,23 @@ input[type="date"],input[type="month"]{-webkit-appearance:none;appearance:none;t
 #prog:not([hidden])~.world{margin-top:14px}
 @media (max-width:860px){#cmForm .bt-more{gap:12px 10px}}
 @media (max-width:860px){.m-body .row{gap:0}.m-body .row>.field,.m-body .field{margin-bottom:16px}.m-body .row+.row{margin-top:0}.m-body .row:last-child>.field:last-child{margin-bottom:0}}
+/* ---------- 글자가 잘리지 않게: 길면 다음 줄로 ---------- */
+.item .nm,.item .mt,.item .fl,.card .nm,.card .mt,.card .ft .fl,.cm-li .q1,.findnew span,.mbud label>span,.rov,.my-r .t,.rl-f,.hm b,.hr .v b,.rl-m b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
+.tl .plan{display:block!important;-webkit-line-clamp:none!important;overflow:visible!important}
+.card .cimg{height:auto;min-height:96px}.card .ft{flex-wrap:wrap}.cards{align-items:flex-end}
+.cm-li>.fd>summary{flex-wrap:wrap!important;padding:8px 0}.cm-li .q1{flex:1 0 100%;order:5}.cm-li>.fd>summary::after{order:4}
+.bdg{flex-wrap:wrap;overflow:visible;margin-left:0;margin-right:0;padding:0}
+.tabs,.ctabs,.ftabs{flex-wrap:wrap!important;overflow:visible!important}.tab{white-space:nowrap}
+.aside .tabs .sort{margin:4px 0 8px}.aside .tabs .sort:first-of-type{margin-left:0}
+.btn{white-space:normal;line-height:1.35;text-align:center}.add-btn,.cm-form>.r .btn,.m-foot .btn{white-space:nowrap}
+.pin .lb{white-space:normal;width:max-content;max-width:180px;line-height:1.35}
+.aside .bt-more,.aside .bt-or{grid-template-columns:1fr}
+@media (max-width:860px){.bt-more,.bt-or,#menuPresets{grid-template-columns:1fr!important}.ctabs{justify-content:flex-start!important;gap:0 18px!important}.irow .isub.isel{flex-direction:column}.exp li,.mem button,.mem-head{overflow-wrap:anywhere}}
+.irow .isub.isel{flex-direction:column;align-items:stretch}.pl-full{display:block;margin-top:8px;font-size:14px;line-height:1.5;color:var(--grey);overflow-wrap:anywhere}.pl-full[hidden]{display:none}
+@media (max-width:860px){.clines .crow{grid-template-columns:minmax(0,1fr) 40px!important}.clines .crow .cm{grid-column:1/-1!important}}
+.lnk2{color:inherit;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#C9C7C3}.lnk2:hover{text-decoration-color:currentColor}
+.lk .btn{flex:none}.fd>summary .cnt{color:var(--gold);font-weight:600}
+.bt-card>.fd{margin-top:10px;border-top:1px solid var(--rule)}
 </style>
 </head>
 <body>
@@ -1193,6 +1210,7 @@ function evalsHtml(ev){
 }
 /* 마신 횟수: 회원·원두·날짜마다 한 번 (같은 날 개인·활동에 모두 적었으면 한 번) */
 function times(ko){var s={};V(ko).cafes.concat(V(ko).notes).forEach(function(x,i){(x.evals||[]).forEach(function(n){s[(n.aid||n.cid+n.name)+'|'+i+'|'+n.at.slice(0,10)]=1})});return Object.keys(s).length}
+function nTxt(ko){var t=times(ko);return '원두 '+count(ko)+'종'+(t?' · 시음 '+t+'번':' · 평가 전')}
 function count(ko){var v=V(ko);return v.cafes.length+v.notes.length}
 var recorded;function reRec(){recorded=COUNTRIES.filter(function(c){return count(c[0])>0}).sort(function(a,b){return count(b[0])-count(a[0])});
   $('#tally').innerHTML='<b>'+recorded.length+'</b>/ '+COUNTRIES.length+' 산지'}
@@ -1226,11 +1244,11 @@ function renderSide(){
   if(!sel){
     var recorded_=recorded.filter(function(c){return inCont(c[0])});
     var untried=COUNTRIES.filter(function(c){return !count(c[0])&&inCont(c[0])});
-    el.innerHTML='<h2>Origins</h2><p class="note">'+(recorded_.length?(cont==='all'?'지금까지 ':CONTS.filter(function(c){return c[0]===cont})[0][1]+'에서 ')+recorded_.length+'곳의 원두를 마셨어요.':'아직 기록된 산지가 없어요.')+'</p>'+
+    el.innerHTML='<h2>Origins</h2><p class="note">'+(recorded_.length?(cont==='all'?'지금까지 ':CONTS.filter(function(c){return c[0]===cont})[0][1]+'에서 ')+recorded_.length+'곳의 원두를 마셨어요. 원두 '+recorded_.reduce(function(s,c){return s+count(c[0])},0)+'종 · 시음 '+recorded_.reduce(function(s,c){return s+times(c[0])},0)+'번':'아직 기록된 산지가 없어요.')+'</p>'+
       (function(){var fl=flavorsOf(recorded_.map(function(c){return c[0]})).slice(0,5),top=recorded_.map(function(c){return {k:c[0],a:agg(c[0])}}).filter(function(x){return x.a.avg!=null}).sort(function(a,b){return b.a.avg-a.a.avg||b.a.n-a.a.n}).slice(0,3);
         return top.length||fl.length?'<section class="sec"><h3>'+(WHO==='me'?'나의 취향':'우리 모임의 취향')+'</h3>'+(top.length?'<p class="note" style="margin-top:0">높은 평점 '+top.map(function(x){return '<b>'+esc(x.k)+'</b> '+x.a.avg.toFixed(1)}).join(', ')+'</p>':'')+(fl.length?'<p class="note" style="margin-top:4px">자주 느낀 향미 '+esc(fl.map(function(f){return f[0]}).join(', '))+'</p>':'')+'</section>':''})()+
       '<section class="sec"><h3>마셔 본 산지 '+recorded_.length+'</h3>'+
-      (recorded_.length?'<ul class="clist">'+recorded_.map(function(c){var regs=Object.keys(V(c[0]).regions),ag=agg(c[0]);return '<li><button type="button" data-c="'+esc(c[0])+'"><span class="cn">'+esc(c[0])+'<small>'+esc(c[1].replace('United States of America','Hawaii, USA').replace('Dominican Rep.','Dominican Republic').replace('Dem. Rep. Congo','DR Congo'))+'</small></span><span class="cc">'+(ag.avg!=null?'★ '+ag.avg.toFixed(1):'기록 '+count(c[0]))+'</span>'+(regs.length?'<span class="cr">'+esc(regs.join(', '))+'</span>':'')+'</button></li>'}).join('')+'</ul>':'<p class="empty-s">첫 원두를 기다리고 있어요.</p>')+
+      (recorded_.length?'<ul class="clist">'+recorded_.map(function(c){var regs=Object.keys(V(c[0]).regions),ag=agg(c[0]);return '<li><button type="button" data-c="'+esc(c[0])+'"><span class="cn">'+esc(c[0])+'<small>'+esc(c[1].replace('United States of America','Hawaii, USA').replace('Dominican Rep.','Dominican Republic').replace('Dem. Rep. Congo','DR Congo'))+'</small></span><span class="cc">'+(ag.avg!=null?'★ '+ag.avg.toFixed(1):'')+'</span><span class="cr">'+nTxt(c[0])+(regs.length?' · '+esc(regs.join(', ')):'')+'</span>'+'</button></li>'}).join('')+'</ul>':'<p class="empty-s">첫 원두를 기다리고 있어요.</p>')+
       '</section><section class="sec"><h3>아직 마셔 보지 않은 산지</h3><div class="chips">'+untried.map(function(c){return '<button type="button" class="chip" data-c="'+esc(c[0])+'">'+esc(c[0])+'</button>'}).join('')+'</div></section>'+
       (cont==='all'&&others().length?'<section class="sec"><h3>그 외·산지 모름</h3>'+otherHtml()+'</section>':'');
     return;
@@ -1242,7 +1260,7 @@ function renderSide(){
   var regsAll=ORIGINS[sel]||[];
   el.innerHTML='<button type="button" class="back" data-back>‹ 전체 산지</button>'+
     '<h2 style="margin-top:8px">'+esc(en.split(' ').slice(0,-1).join(' '))+(en.indexOf(' ')>-1?' ':'')+'<em>'+esc(en.split(' ').slice(-1)[0])+'</em></h2>'+
-    '<p class="ko">'+esc(sel)+(count(sel)?' <span class="cc" style="margin-left:6px">원두 '+count(sel)+'종'+(times(sel)?' · '+times(sel)+'번 마심':'')+'</span>':'')+'</p>'+
+    '<p class="ko">'+esc(sel)+(count(sel)?' <span class="cc" style="margin-left:6px">'+nTxt(sel)+'</span>':'')+'</p>'+
     (ag.avg!=null?'<p class="osc"><b>'+ag.avg.toFixed(1)+'</b> / 5 · 평가 '+ag.n+'개'+(other&&other.avg!=null?' · '+(WHO==='me'?'전체':'나')+' '+other.avg.toFixed(1):'')+'</p>':'')+
     (ag.prof.length?'<div class="opf">'+ag.prof.map(function(x){return '<div><span>'+x.k+'</span><i><b style="width:'+x.v/5*100+'%"></b></i><span>'+x.v.toFixed(1)+'</span></div>'}).join('')+'</div>':'')+
     infoHtml(sel)+(c[3]?'<p class="gen">'+esc(c[3])+'</p>':'')+
@@ -1307,10 +1325,10 @@ function initMap(world){
   var pins=pinsG.selectAll('g.pin-g').data(COUNTRIES).enter().append('g')
     .attr('class',function(d){return 'pin-g'+(count(d[0])?' rec':'')})
     .attr('transform',function(d){return 'translate('+d.pos[0]+','+d.pos[1]+')'})
-    .attr('tabindex',0).attr('role','button').attr('aria-label',function(d){return d[0]+(count(d[0])?' 기록 '+count(d[0]):'')})
+    .attr('tabindex',0).attr('role','button').attr('aria-label',function(d){return d[0]+(count(d[0])?' '+nTxt(d[0]):'')})
     .on('click',function(e,d){e.stopPropagation();select(d[0],false)})
     .on('keydown',function(e,d){if(e.key==='Enter'||e.key===' '){e.preventDefault();select(d[0],true)}})
-    .on('mouseenter',function(e,d){var t=$('#tip');t.textContent=d[0]+(count(d[0])?', 기록 '+count(d[0]):'');var p=d3.pointer(e,box);t.style.left=p[0]+'px';t.style.top=p[1]+'px';t.style.opacity=1})
+    .on('mouseenter',function(e,d){var t=$('#tip');t.textContent=d[0]+(count(d[0])?' · '+nTxt(d[0]):'');var p=d3.pointer(e,box);t.style.left=p[0]+'px';t.style.top=p[1]+'px';t.style.opacity=1})
     .on('mouseleave',function(){$('#tip').style.opacity=0});
   pins.append('circle').attr('class','halo');
   pins.append('circle').attr('class','d');
@@ -1322,7 +1340,7 @@ function initMap(world){
 }
 /* 전체 회원 / 나 바꾸기 */
 function whoPaint(){var me=meId();$('#whof').hidden=!me;if(!me&&WHO==='me')WHO='all';VC={};$$('#whof [data-who]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-who')===WHO)});reRec();progPaint();renderTabs();renderSide();
-  if(mapOK){var rn={};COUNTRIES.forEach(function(c){if(c[0]!=='미국 하와이'&&count(c[0]))rn[c[1]]=1});g.selectAll('path.land').classed('rec',function(d){return !!rn[d.properties.name]});pinsG.selectAll('g.pin-g').classed('rec',function(d){return !!count(d[0])}).attr('aria-label',function(d){return d[0]+(count(d[0])?' 기록 '+count(d[0]):'')});sizePins(curK)}}
+  if(mapOK){var rn={};COUNTRIES.forEach(function(c){if(c[0]!=='미국 하와이'&&count(c[0]))rn[c[1]]=1});g.selectAll('path.land').classed('rec',function(d){return !!rn[d.properties.name]});pinsG.selectAll('g.pin-g').classed('rec',function(d){return !!count(d[0])}).attr('aria-label',function(d){return d[0]+(count(d[0])?' '+nTxt(d[0]):'')});sizePins(curK)}}
 $('#whof').addEventListener('click',function(e){var b=e.target.closest('[data-who]');if(b){WHO=b.getAttribute('data-who');whoPaint()}});
 document.addEventListener('obtf-auth',whoPaint);
 function sizePins(k){
