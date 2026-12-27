@@ -587,6 +587,7 @@ html,body{height:auto}
 .cm-form:not(#cmForm){border:0;padding:0}
 @media (max-width:860px){body:has(#cmForm) .toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}}
 .ft{color:var(--cherry);font-weight:600}.beans .ft,.bevs .ft{display:inline;font-size:13px;color:var(--cherry)}.oh{margin:16px 0 0;font-size:14px;color:var(--grey);font-weight:600}
+.beans .cn-p{color:var(--ok)}
 .gone{font-size:12px;font-weight:400;color:var(--grey);margin-left:4px}
 </style>
 </head>
@@ -984,7 +985,7 @@ function otherHtml(){var l=others();return l.length?l.map(function(k){var v=V(k)
 /* ---------- side panel ---------- */
 var sel=null;
 function rvHtml(x){var sub=[[x.bean_origin,x.bean_region].filter(has).join(' '),x.brand,x.variety,x.bean_type,has(x.roast_level)?x.roast_level+' 로스팅':'',x.process].filter(has).join(' · '),fl=(x.flavor_notes||[]).join(', ');
-  return '<li><b><a href="review.html#r-'+encodeURIComponent(x.rv)+'">'+esc(x.title)+'</a></b>'+(sub?'<span>'+esc(sub)+'</span>':'')+(fl?'<span>제품 컵노트 '+esc(fl)+'</span>':'')+(x.evals.length?evalsHtml(x.evals):'<span>활동에서 시음, 평가 전 · '+x.acts.map(function(a){return '<a href="report.html#r-'+encodeURIComponent(a.rid)+'">'+esc(a.title)+'</a>'}).join(', ')+'</span>')+'</li>'}
+  return '<li><b><a href="review.html#r-'+encodeURIComponent(x.rv)+'">'+esc(x.title)+'</a></b>'+(sub?'<span>'+esc(sub)+'</span>':'')+(fl?'<span class="cn-p">제품 컵노트 '+esc(fl)+'</span>':'')+(x.evals.length?evalsHtml(x.evals):'<span>활동에서 시음, 평가 전 · '+x.acts.map(function(a){return '<a href="report.html#r-'+encodeURIComponent(a.rid)+'">'+esc(a.title)+'</a>'}).join(', ')+'</span>')+'</li>'}
 function renderSide(){
   var el=$('#side');
   if(!sel&&cont==='other'){

@@ -683,6 +683,11 @@ select.combo.ta-on{display:none!important}
 #menuPresets{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}#addMenu[hidden]{display:none}
 .bt-lb{margin:14px 0 0!important}.bt-card .ev-rows{margin-top:4px}
 .steps[hidden]{display:none}
+/* 향미 두 가지: 제품 컵노트(봉투에 적힌 것)는 초록, 내가 느낀 향미는 체리색 */
+.cn-p{color:var(--ok)!important}.cn-m{color:var(--cherry)!important}.cn-p small,.cn-m small{font-weight:400;color:var(--grey)}
+.cn-p::before,.cn-m::before{content:"";display:inline-block;width:9px;height:9px;margin-right:7px;border-radius:50%;background:currentColor}span.cn-p::before,span.cn-m::before,dd.cn-p::before{display:none}
+.fw[data-fw^="n"] .bt-tags button[aria-pressed="true"],.fw[data-fw="pf"] .bt-tags button[aria-pressed="true"]{color:var(--ok)!important;border-color:var(--ok)!important;background:#E3ECE4!important}
+.fw:not([data-fw^="n"]):not([data-fw="pf"]) .bt-tags button[aria-pressed="true"]{color:var(--cherry)!important;border-color:var(--cherry)!important;background:#F3E4DF!important}
 /* 개인 / 활동 구분 */
 .sb{display:inline-block;margin-left:8px;padding:1px 7px;border:1px solid var(--grey);font-size:12px;font-weight:600;line-height:1.5;color:var(--grey);white-space:nowrap}.sb.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .ssp{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 0;font-size:14px;color:var(--grey)}.ssp b{margin-left:4px;font-family:var(--en);font-weight:500;color:var(--cherry)}
@@ -1369,8 +1374,8 @@ function btSel(k,lab,l,v,ph,i){l=l.slice();if(has(v)&&l.indexOf(v)<0)l.unshift(v
 function btAvg(b){var a=evAvg('bean',b.s);return a==null?'':'<b>'+evFx(a)+'</b> / 5'}
 function btCard(b,i){if(b.own)return btOwn(b,i);var og=btTwin(b)||[b.origin,b.region].filter(has).join(' ');
   return '<div class="bt-card" data-btc="'+i+'"><div class="bt-t"><b>'+(has(b.label)?esc(b.label):'원두 평가<small>이름을 몰라도 아는 것만 적으면 돼요</small>')+(has(b.label)&&og&&og!==b.label?'<small>'+esc(og)+'</small>':'')+'</b><button'+(has(b.label)?'':' hidden')+' type="button" class="bt-x" data-btrm="'+i+'" aria-label="'+esc(b.label)+' 빼기">빼기</button></div>'+
-    (b.review_id&&btInfo(BX.raw(b.review_id))?'<p class="bt-help">'+esc(btInfo(BX.raw(b.review_id)))+'</p>':'')+
-    btOrg(b,i)+'<p class="bt-lb">별점</p>'+evStars('bean','b'+i,b.s).replace(/data-evq/g,'data-btq')+'<p class="bt-lb">맛</p>'+evRows('bean','b'+i,b.s).replace(/data-evs/g,'data-bts')+'<p class="bt-lb">컵노트</p>'+tagHtml('b'+i,b.tags)+
+    (b.review_id&&btInfo(BX.raw(b.review_id))?'<p class="bt-help">'+esc(btInfo(BX.raw(b.review_id))).replace(/(^| · )컵노트 (.*)$/,'$1<span class="cn-p">제품 컵노트 $2</span>')+'</p>':'')+
+    btOrg(b,i)+'<p class="bt-lb">별점</p>'+evStars('bean','b'+i,b.s).replace(/data-evq/g,'data-btq')+'<p class="bt-lb">맛</p>'+evRows('bean','b'+i,b.s).replace(/data-evs/g,'data-bts')+'<p class="bt-lb cn-m">내가 느낀 향미 <small>직접 마시고 느낀 맛</small></p>'+tagHtml('b'+i,b.tags)+
     '<input class="in" data-btnote="'+i+'" maxlength="120" placeholder="코멘트 (선택)" aria-label="'+esc(b.label)+' 코멘트" value="'+esc(b.note)+'">'+
     '<details class="fd" data-btd="'+i+'"'+(b.open?' open':'')+'><summary>더 적기 <small>'+(b.label===BUNK?'추출 방식':'로스터리·품종·추출 방식')+'</small></summary>'+btFields(b,i)+
     '<div class="bt-more">'+btSel('brew','추출 방식',BMORE[2][2],b.brew,'선택 안 함',i)+'</div></details></div>'}
@@ -1380,8 +1385,8 @@ function btOwn(b,i){var ph='선택';
     '<label class="field bt-nm"><span>제품 이름 <small>모르면 비워 두세요</small></span><input class="in" maxlength="80" autocomplete="off" data-btk="label" data-bi="'+i+'" placeholder="예: 에티오피아 예가체프 G1" value="'+esc(b.label)+'"></label><ul class="results" data-btsim="'+i+'" aria-label="이미 등록된 원두"></ul>'+
     '<div class="bt-more">'+btCb('origin','산지',Object.keys(ORIGINS),b,i,ph)+btCb('region','세부 산지',ORIGINS[b.origin]||[],b,i,has(b.origin)?ph:'산지를 먼저')+
       btCb('type','싱글 오리진 / 블렌드',BEAN_TYPES,b,i,ph)+btSel('roast','로스팅',BMORE[0][2],b.roast,ph,i)+btSel('process','가공',BMORE[1][2],b.process,ph,i)+btCb('variety','품종',VARIETIES,b,i,ph)+btCb('brand','로스터리',ROASTERS,b,i,ph)+btSel('brew','추출 방식',BMORE[2][2],b.brew,ph,i)+'</div>'+
-    '<details class="fd" data-bti="'+i+'"'+(b.info?' open':'')+'><summary>제품 컵노트 <small>봉투에 적힌 향미</small></summary>'+tagHtml('n'+i,btNotes(b))+'</details>'+
-    '<p class="bt-lb">별점</p>'+evStars('bean','b'+i,b.s).replace(/data-evq/g,'data-btq')+'<p class="bt-lb">맛</p>'+evRows('bean','b'+i,b.s).replace(/data-evs/g,'data-bts')+'<p class="bt-lb">내가 느낀 컵노트</p>'+tagHtml('b'+i,b.tags)+
+    '<details class="fd" data-bti="'+i+'"'+(b.info?' open':'')+'><summary class="cn-p"><span class="cn-p">제품 컵노트</span> <small>봉투에 적힌 향미 · 선택</small></summary>'+tagHtml('n'+i,btNotes(b))+'</details>'+
+    '<p class="bt-lb">별점</p>'+evStars('bean','b'+i,b.s).replace(/data-evq/g,'data-btq')+'<p class="bt-lb">맛</p>'+evRows('bean','b'+i,b.s).replace(/data-evs/g,'data-bts')+'<p class="bt-lb cn-m">내가 느낀 향미 <small>직접 마시고 느낀 맛</small></p>'+tagHtml('b'+i,b.tags)+
     '<input class="in" data-btnote="'+i+'" maxlength="120" placeholder="코멘트 (선택)" aria-label="원두 코멘트" value="'+esc(b.note)+'"></div>'}
 function btNotes(b){return String(b.notes||'').split(/[,，、]+/).map(function(x){return x.trim()}).filter(has)}
 /* 이름을 적으면 이미 등록된 같은 원두를 보여 줘요. 고르면 그 원두로 바꾸고, 적던 평가는 그대로 둬요 */
@@ -1403,7 +1408,7 @@ function btOrg(b,i){if(b.label===BUNK)return '';var d=b.review_id&&BX.raw(b.revi
 function btFields(b,i){if(b.label===BUNK)return '';var d=b.review_id&&BX.raw(b.review_id)||{},ph='선택',h='';
   if(!has(d.brand))h+=btCb('brand','로스터리',ROASTERS,b,i,ph);
   if(!has(d.variety))h+=btCb('variety','품종',VARIETIES,b,i,ph);
-  if(!b.review_id)h+=btTxt(['notes','제품 컵노트','쉼표로 구분'],b,i);
+  if(!b.review_id)h+=btTxt(['notes','<i class="cn-p" style="font-style:normal">제품 컵노트</i>','봉투에 적힌 향미'],b,i);
   return h?'<div class="bt-more">'+h+'</div>':''}
 function btTxt(k,b,i){return '<label class="field"><span>'+k[1]+'</span><input class="in" maxlength="60" data-btk="'+k[0]+'" data-bi="'+i+'" placeholder="'+(k[2]||'')+'" value="'+esc(b[k[0]])+'"></label>'}
 function btInner(){
@@ -1468,7 +1473,7 @@ function btFlush(){var v=BX.q.trim();if(!v)return true;var m=btUniq(btLink(BX.ca
 document.addEventListener('keydown',function(e){if(e.target&&e.target.id==='btQ'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();btTyped()}});
 document.addEventListener('toggle',function(e){var i=e.target.getAttribute&&e.target.getAttribute('data-btd');if(i!=null&&BX.list[+i])BX.list[+i].open=e.target.open;i=e.target.getAttribute&&e.target.getAttribute('data-bti');if(i!=null&&BX.list[+i])BX.list[+i].info=e.target.open;if(e.target.hasAttribute&&e.target.hasAttribute('data-btw'))BX.w=e.target.open},true);
 /* 보기: 원두마다 점수와 느낀 향미 */
-function btLines(l){return (Array.isArray(l)?l:[]).filter(function(b){return b&&has(b.label)}).map(function(b){var a=evAvg('bean',b.scores);return '<span class="bt-l">원두 '+(b.review_id?'<a href="review.html#r-'+encodeURIComponent(b.review_id)+'">'+esc(b.label)+'</a>':esc(b.label))+(a!=null?' <b>★ '+evFx(a)+'</b>':'')+(b.tags&&b.tags.length?' · '+esc(b.tags.join(', ')):'')+(has(b.note)?' · “'+esc(b.note)+'”':'')+'</span>'}).join('')}
+function btLines(l){return (Array.isArray(l)?l:[]).filter(function(b){return b&&has(b.label)}).map(function(b){var a=evAvg('bean',b.scores);return '<span class="bt-l">원두 '+(b.review_id?'<a href="review.html#r-'+encodeURIComponent(b.review_id)+'">'+esc(b.label)+'</a>':esc(b.label))+(a!=null?' <b>★ '+evFx(a)+'</b>':'')+(b.tags&&b.tags.length?' · <span class="cn-m">'+esc(b.tags.join(', '))+'</span>':'')+(has(b.note)?' · “'+esc(b.note)+'”':'')+'</span>'}).join('')}
 /* 카페 리뷰의 마신 원두: 카페에 등록된 원두와 다른 회원이 여기서 마신 원두를 먼저 보여 줘요 */
 var cmB=[],RVB=[],ACTB={};
 /* 등록되지 않은 원두는 고칠 때 이름과 정보를 다시 적을 수 있게 열어요 */
@@ -1567,7 +1572,7 @@ function drankHtml(c){var g=[],by={};
   cmList(c).filter(function(x){return !x.src&&x.raw}).map(function(x){return {aid:'P'+x.author_id,at:x.date||'',beans:x.raw.beans}}).concat((ACTB[c.id]||[]).map(function(x){return {aid:'A'+x.aid,at:x.date,beans:x.beans}})).forEach(function(x){(x.beans||[]).forEach(function(b){if(!b||!has(b.label)||b.label===BUNK)return;
     var k=btKey(b),o=by[k];if(!o)g.push(o=by[k]={b:b,m:{},t:{}});var a=evAvg('bean',b.scores),p=o.m[x.aid];if(!p||x.at>=p.at)o.m[x.aid]={a:a,at:x.at};(b.tags||[]).forEach(function(t){o.t[t]=(o.t[t]||0)+1})})});
   return g.length?'<ul class="vis">'+g.map(function(o){var l=Object.keys(o.m).map(function(k){return o.m[k].a}).filter(function(v){return v!=null}),raw=BX.raw(o.b.review_id),t=Object.keys(o.t).sort(function(a,b){return o.t[b]-o.t[a]}).slice(0,3).join(', '),nm=raw?raw.title:o.b.label;
-    return '<li><div>'+(raw?'<a href="review.html#r-'+encodeURIComponent(o.b.review_id)+'">'+esc(nm)+'</a>':esc(nm))+(t?'<small>'+esc(t)+'</small>':'')+'</div><span>'+(l.length?'★ '+(l.reduce(function(a,b){return a+b},0)/l.length).toFixed(1)+' · '+Object.keys(Object.keys(o.m).reduce(function(p,k){if(o.m[k].a!=null)p[k.slice(1)]=1;return p},{})).length+'명':'')+'</span></li>'}).join('')+'</ul>':''}
+    return '<li><div>'+(raw?'<a href="review.html#r-'+encodeURIComponent(o.b.review_id)+'">'+esc(nm)+'</a>':esc(nm))+(t?'<small><span class="cn-m">'+esc(t)+'</span></small>':'')+'</div><span>'+(l.length?'★ '+(l.reduce(function(a,b){return a+b},0)/l.length).toFixed(1)+' · '+Object.keys(Object.keys(o.m).reduce(function(p,k){if(o.m[k].a!=null)p[k.slice(1)]=1;return p},{})).length+'명':'')+'</span></li>'}).join('')+'</ul>':''}
 function commentsHtml(c){
   var list=cmList(c),au=OBTF_AUTH.get();
   return '<section class="sec" id="cmSec"><h3>회원 평가 '+list.length+'</h3>'+

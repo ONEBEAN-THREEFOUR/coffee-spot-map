@@ -851,6 +851,7 @@ select.combo.ta-on{display:none!important}
 .felt{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:16px 0 0}.felt small{flex:0 0 100%;font-size:13.5px;color:var(--grey)}.felt span{padding:5px 12px;border-radius:16px;background:#F3E4DF;color:var(--cherry);font-size:14px;font-weight:600}
 .bt-l b{font-family:var(--ko)}
 #f_sim{margin:-10px 0 16px}
+.bt-lb{margin:14px 0 0;font-size:13px;font-weight:600}
 .fw{width:100%;margin:8px 0 6px}.fw .bt-tags{margin:0 0 10px}.fw-g{display:flex;flex-wrap:wrap;gap:0 14px;margin:0 0 8px}.fw-g button{min-height:40px;padding:0;border:0;border-bottom:2px solid transparent;background:none;font-size:14px;color:var(--grey);display:inline-flex;align-items:center;gap:6px}
 .fw-g button::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}.fw-g button[aria-pressed="true"]{color:var(--ink);font-weight:600;border-bottom-color:var(--c)}
 .fw-n button[aria-pressed="true"]{color:var(--c)!important;border-color:var(--c)!important;background:color-mix(in srgb,var(--c) 12%,var(--paper))!important}.fw-q{display:flex;gap:8px;align-items:flex-end}.fw-q .in{flex:1;min-width:0;height:44px}.fw-q .btn{min-height:44px}
@@ -858,6 +859,11 @@ select.combo.ta-on{display:none!important}
 .srow[hidden]{display:none}#f_kind{margin:0 0 14px}
 .field select+.in{margin-top:6px}
 .cm-from{margin:0 0 14px;font-size:14px;color:var(--grey)}.cm-from a{color:var(--ink);text-underline-offset:3px}#edEv:empty{display:none}
+/* 향미 두 가지: 제품 컵노트(봉투에 적힌 것)는 초록, 내가 느낀 향미는 체리색 */
+.cn-p{color:var(--ok)!important}.cn-m{color:var(--cherry)!important}.cn-p small,.cn-m small{font-weight:400;color:var(--grey)}
+.cn-p::before,.cn-m::before{content:"";display:inline-block;width:9px;height:9px;margin-right:7px;border-radius:50%;background:currentColor}span.cn-p::before,span.cn-m::before,dd.cn-p::before{display:none}
+.fw[data-fw^="n"] .bt-tags button[aria-pressed="true"],.fw[data-fw="pf"] .bt-tags button[aria-pressed="true"]{color:var(--ok)!important;border-color:var(--ok)!important;background:#E3ECE4!important}
+.fw:not([data-fw^="n"]):not([data-fw="pf"]) .bt-tags button[aria-pressed="true"]{color:var(--cherry)!important;border-color:var(--cherry)!important;background:#F3E4DF!important}
 /* 개인 / 활동 구분 */
 .sb{display:inline-block;margin-left:8px;padding:1px 7px;border:1px solid var(--grey);font-size:12px;font-weight:600;line-height:1.5;color:var(--grey);white-space:nowrap}.sb.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .ssp{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 0;font-size:14px;color:var(--grey)}.ssp b{margin-left:4px;font-family:var(--en);font-weight:500;color:var(--cherry)}
@@ -1041,9 +1047,7 @@ select.combo.ta-on{display:none!important}
         <label><input type="radio" name="f_kind" value="me" checked><span>개인</span></label>
         <label><input type="radio" name="f_kind" value="buy"><span>활동 구매</span></label>
       </div>
-      <div id="buyBox" hidden><label class="field"><span>연결할 활동 <em>*</em></span><select id="f_act"></select></label>
-        <label class="field"><span>구매 금액(원) <em>*</em> <small>팀 공동 비용으로 들어가요</small></span><input class="in" id="f_amt" type="number" min="0" step="100" inputmode="numeric" placeholder="예: 18000"></label><p class="cm-from">별점은 저장한 뒤 활동 평가에서 남겨요.</p></div></div>
-      <label class="field" id="pickBox"><span>제품</span><select id="f_pick"></select></label>
+      <div id="buyBox" hidden>        <label class="field"><span>구매 금액(원) <small>팀 공동 비용</small></span><input class="in" id="f_amt" type="number" min="0" step="100" inputmode="numeric" placeholder="예: 18000"></label><p class="cm-from">활동 연결은 나중에 보고서에서 이 제품을 고르면 돼요. 별점은 그 활동의 평가에서 남겨요.</p></div></div>
       <label class="field" id="titleBox"><span>제품 이름 <em>*</em></span><input class="in" id="f_title" maxlength="80" autocomplete="off"></label>
       <ul class="results" id="f_sim" aria-label="이미 등록된 제품"></ul>
       <div id="f_info">
@@ -1052,7 +1056,7 @@ select.combo.ta-on{display:none!important}
         <div class="row"><div class="field"><label for="s_btype"><span>싱글 오리진 / 블렌드</span></label><select id="s_btype" data-target="f_btype"></select><input class="in" id="f_btype" maxlength="40" placeholder="직접 입력" autocomplete="off" hidden aria-label="직접 입력"></div><label class="field"><span>로스팅</span><select id="f_roast"></select></label></div>
         <div class="row"><label class="field"><span>가공</span><select id="f_process"></select></label><div class="field"><label for="s_variety"><span>품종</span></label><select id="s_variety"></select><input class="in" id="f_variety" maxlength="40" placeholder="품종 직접 입력" hidden aria-label="품종 직접 입력"></div></div>
         <div class="field" id="roasteryField"><label for="s_brand"><span>로스터리</span></label><select id="s_brand"></select><input class="in" id="f_brand" maxlength="40" placeholder="로스터리 직접 입력" hidden aria-label="로스터리 직접 입력"></div>
-        <details class="fd"><summary>제품 컵노트 <small>봉투에 적힌 향미</small></summary><div class="flavors" id="flavors"></div>
+        <details class="fd"><summary class="cn-p"><span class="cn-p">제품 컵노트</span> <small>봉투에 적힌 향미 · 선택</small></summary><div class="flavors" id="flavors"></div>
           <div class="srow" hidden><input class="in" id="flavorCustom" maxlength="20" aria-label="맛 노트 직접 입력"><button class="btn sm" type="button" id="flavorAdd">추가</button></div></details>
       </div>
       <div id="gearFields" hidden>
@@ -1391,8 +1395,9 @@ function feltHtml(r){var m={};r.comments.forEach(function(c){c.tags.forEach(func
 function rTags(r){var m={};latestBy(r.comments).forEach(function(c){c.tags.forEach(function(t){m[t]=(m[t]||0)+1})});var k=Object.keys(m).sort(function(a,b){return m[b]-m[a]});return (k.length?k:r.flavor_notes).slice(0,3)}
 function sorted(){return store.reviews.slice().sort(function(a,b){return (evDay(b)||rDate(b)).localeCompare(evDay(a)||rDate(a))||b.created_at.localeCompare(a.created_at)})}
 /* 활동: 활동 보고서에 연결됐거나 거기서 평가한 것. 개인: 회원이 직접 등록했거나 개인 리뷰가 달린 것. 둘 다면 둘 다 표시 */
-function ownReg(r){var a=actById(r.report_id);return !r.from_act&&(!r.report_id||!!(a&&has(a.at)&&r.created_at<a.at))}
-function srcOf(r){var l=!!linkedAct(r);return {act:l||r.comments.some(function(c){return c.src||c.act}),me:!l||ownReg(r)||r.comments.some(function(c){return !c.src})}}
+function teamBuy(r){return !!r.buy&&!r.personal}
+function ownReg(r){var a=actById(r.report_id);return !r.from_act&&!teamBuy(r)&&(!r.report_id||!!(a&&has(a.at)&&r.created_at<a.at))}
+function srcOf(r){var l=!!linkedAct(r);return {act:l||teamBuy(r)||r.comments.some(function(c){return c.src||c.act}),me:(!l&&!teamBuy(r))||ownReg(r)||r.comments.some(function(c){return !c.src})}}
 function srcTags(r){var s=srcOf(r);return (s.act?'<span class="srct on">활동</span>':'')+(s.me?'<span class="srct">개인</span>':'')}
 var RF={q:'',origin:'',flavor:'',gtype:'',rate:''};
 function flatR(v){return String(v||'').toLowerCase().replace(/\s+/g,'')}
@@ -1404,7 +1409,7 @@ function rDays(r){
   ACTS.forEach(function(a){if((a.review_ids&&a.review_ids.indexOf(r.id)>-1)||a.id===r.report_id)ids[a.id]=1});
   r.comments.forEach(function(c){if(c.src)ids[c.src.rid]=1;else if(c.act&&actById(c.act))ids[c.act]=1;else me.push(c.date||loc(c.created_at))});
   Object.keys(ids).forEach(function(id){var a=actById(id);if(a&&(has(a.date)||has(a.at)))act.push(String(a.date||a.at).slice(0,10))});
-  if((!act.length||ownReg(r))&&(has(r.content)||!me.length))me.push(loc(r.created_at));
+  if((!act.length||ownReg(r))&&(has(r.content)||!me.length))(teamBuy(r)?act:me).push(loc(r.created_at));
   return {act:act,me:me};
 }
 function inMonth(r,k){var d=rDays(r);return (k?d[k]:d.act.concat(d.me)).filter(function(x){return x.slice(0,7)===RF.month}).sort().reverse()}
@@ -1463,7 +1468,7 @@ function linkedAct(r){var l=ACTS.filter(function(a){return a.review_ids&&a.revie
 function infoRows(r){
   var act=linkedAct(r),acl=ACTS.filter(function(a){return a.review_ids.indexOf(r.id)>-1||(act&&a.id===act.id)}),rows=[['구매일',fmtDate(r.date)],['구매처',r.shop],['연결 활동',acl.map(function(a){return [fmtDate(a.date),a.title].filter(has).join(' ')}).join(', ')]];
   if(r.personal&&!r.costs.length)rows.push(['비용','개인 (0원)']);
-  else if(costsVisible()&&r.costs.length){rows.push(['금액',won(costTotal(r))+(linkedAct(r)?'':' (보고서 연결 전, 정산 대기)')]);if(unitPrice(r))rows.push(['10g당',won(unitPrice(r))]);}
+  else if(costsVisible()&&r.costs.length){rows.push(['금액',won(costTotal(r))+(linkedAct(r)?'':' (활동 연결 전)')]);if(unitPrice(r))rows.push(['10g당',won(unitPrice(r))]);}
   if(r.category==='gear')rows.push(['장비 종류',r.gear_type],['브랜드',r.brand],['모델',r.size]);
   else rows.push(['로스터리',r.brand],['용량',r.grams?r.grams+'g':r.size],['산지',[r.origin,r.region].filter(has).join(' · ')],['원두 종류',r.bean_type],['가공',r.process],['로스팅',r.roast],['품종',r.variety],['제품 컵노트',r.flavor_notes.join(', ')]);
   return rows.filter(function(x){return has(x[1])});
@@ -1487,7 +1492,7 @@ function cmGroups(list,li){
 }
 var cmFd=false,cmT=[];
 function cmFormHtml(){var R=byId(state.openId),K=R.category,a=evAvg(K,cmS);
-  return '<div class="cm-form" id="cmForm"><div class="ev-sec" style="border:0;padding:0"><div class="ev-hd"><h4>'+cmWord()+' '+(cmEdit?'수정':'쓰기')+'</h4><span class="ev-avg" data-evavg="rv">'+(a==null?'':'<b>'+evFx(a)+'</b> / 5')+'</span></div>'+evStars(K,'rv',cmS)+(K==='bean'?tagHtml('rv',cmT):'')+
+  return '<div class="cm-form" id="cmForm"><div class="ev-sec" style="border:0;padding:0"><div class="ev-hd"><h4>'+cmWord()+' '+(cmEdit?'수정':'쓰기')+'</h4><span class="ev-avg" data-evavg="rv">'+(a==null?'':'<b>'+evFx(a)+'</b> / 5')+'</span></div>'+evStars(K,'rv',cmS)+(K==='bean'?'<p class="bt-lb cn-m">내가 느낀 향미 <small>직접 마시고 느낀 맛</small></p>'+tagHtml('rv',cmT):'')+
     '<input class="in" id="cmText" maxlength="1000" placeholder="한 줄 소감 (선택)" aria-label="한 줄 소감" value="'+esc(cmNote)+'">'+cmWhen(R)+
     '<details class="fd"'+(cmFd?' open':'')+' id="cmFd"><summary>상세 평가 <small>선택</small></summary>'+evRows(K,'rv',cmS)+(K==='bean'?'<label class="field" style="margin:12px 0"><span>추출 방식</span><select data-cx="brew"><option value="">선택 안 함</option>'+BMORE[2][2].map(function(x){return '<option'+(x===cmX.brew?' selected':'')+'>'+x+'</option>'}).join('')+'</select></label>':'')+'</details></div>'+
     '<div class="r"><button type="button" class="btn sm" data-cmcancel>취소</button><button type="button" class="btn sm pri" id="cmAdd">'+(cmEdit?'수정 저장':'저장하기')+'</button></div></div>';
@@ -1514,7 +1519,7 @@ function renderView(){
       '<div class="gal"><div class="main">'+(photos[curPhoto]?'<img src="'+photos[curPhoto]+'" alt="사진 '+(curPhoto+1)+'">':'<div class="ph">'+esc(r.title.charAt(0)||'·')+'</div>')+'</div>'+
         (photos.length>1?'<div class="thumbs">'+photos.map(function(p,i){return '<button type="button" data-ph="'+i+'" aria-pressed="'+(i===curPhoto)+'" aria-label="사진 '+(i+1)+' 보기"><img src="'+p+'" alt=""></button>'}).join('')+'</div>':'')+'</div>'+
       (has(r.content)?(r.content.length>180?'<details class="fd"><summary>리뷰 내용</summary><p class="body" style="margin-top:0">'+esc(r.content)+'</p></details>':'<p class="body">'+esc(r.content)+'</p>'):'')+
-      (function(){var k=['산지','로스팅','제품 컵노트','장비 종류','브랜드','연결 활동'],a=rows.filter(function(x){return k.indexOf(x[0])>-1}),b=rows.filter(function(x){return k.indexOf(x[0])<0});function dl(l){return '<dl class="info">'+l.map(function(x){return '<dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd>'}).join('')+'</dl>'}
+      (function(){var k=['산지','로스팅','제품 컵노트','장비 종류','브랜드','연결 활동'],a=rows.filter(function(x){return k.indexOf(x[0])>-1}),b=rows.filter(function(x){return k.indexOf(x[0])<0});function dl(l){return '<dl class="info">'+l.map(function(x){return '<dt>'+x[0]+'</dt><dd'+(x[0]==='제품 컵노트'?' class="cn-p"':'')+'>'+esc(x[1])+'</dd>'}).join('')+'</dl>'}
         return rows.length?'<section class="sec"><h3>정보</h3>'+(a.length?dl(a):'')+(b.length?'<details class="fd"><summary>구매·상세 정보</summary>'+dl(b)+'</details>':'')+'</section>':''})()+
       '<section class="sec" id="cmSec"><h3>회원 평가 '+r.comments.length+'</h3>'+
         cmGroups(r.comments,function(c){return '<li><span><span class="cm-name">'+esc(c.name)+goneTag(c.author_id,c.name)+'</span>'+srcBadge(c)+'<span class="cm-date">'+(fmtDate(c.src&&(actById(c.src.rid)||{}).date||c.date)||fmtStamp(c.created_at))+'</span>'+(c.score!=null?'<span class="cm-score">'+ratingHtml(c.score,13)+'</span>':'')+(c.scores&&evLine(r.category,c.scores)?'<span class="ev-src">'+esc(evLine(r.category,c.scores))+'</span>':'')+(c.src||actById(c.act)?'<span class="ev-src">활동 <a href="report.html#r-'+encodeURIComponent(c.src?c.src.rid:c.act)+'">'+esc(c.src?c.src.title:actById(c.act).title)+'</a></span>':'')+(c.cafe?'<span class="ev-src"><a href="map.html#c-'+encodeURIComponent(c.cafe.id)+'">'+esc(c.cafe.name)+'</a>에서</span>':'')+(c.tags.length?'<span class="bt-l"><b>'+esc(c.tags.join(', '))+'</b></span>':'')+(c.brew?'<span class="ev-src">'+esc(c.brew)+'</span>':'')+'</span>'+(canEdit(c)?'<span class="cm-acts">'+(c.src?'<a class="cm-del" href="report.html?edit='+encodeURIComponent(c.src.cid)+'#r-'+encodeURIComponent(c.src.rid)+'">수정</a>':c.cafe?'<a class="cm-del" href="map.html?edit='+encodeURIComponent(c.cafe.cid)+'#c-'+encodeURIComponent(c.cafe.id)+'">수정</a>':'<button type="button" class="cm-del" data-cedit="'+c.id+'">수정</button>'+'<button type="button" class="cm-del" data-cdel="'+c.id+'">지우기</button>')+'</span>':'<span></span>')+(has(c.text)?'<p class="cm-text">'+esc(c.text)+'</p>':'')+'</li>'})+
@@ -1611,28 +1616,20 @@ function addFlavor(){var v=$('#flavorCustom').value.trim();if(!v||!draft)return;
 $('#flavorAdd').addEventListener('click',addFlavor);$('#flavorCustom').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();addFlavor()}});
 /* 새 리뷰는 점수도 함께 남겨요 (저장하면 이 제품의 개인 리뷰가 돼요) */
 var edS={},edT=[];
-function edPaint(){var o=$('#edFd');o=o&&o.open;$('#edEv').innerHTML=editingId?'':'<div class="field" style="margin:0"><span>별점</span></div>'+evStars(draft.category,'ed',edS)+(draft.category==='bean'?tagHtml('ed',edT):'')+'<details class="fd" id="edFd"'+(o?' open':'')+'><summary>상세 평가 <small>선택</small></summary>'+evRows(draft.category,'ed',edS)+'</details>'}
+function edPaint(){var o=$('#edFd');o=o&&o.open;$('#edEv').innerHTML=editingId?'':'<div class="field" style="margin:0"><span>별점</span></div>'+evStars(draft.category,'ed',edS)+(draft.category==='bean'?'<p class="bt-lb cn-m">내가 느낀 향미 <small>직접 마시고 느낀 맛</small></p>'+tagHtml('ed',edT):'')+'<details class="fd" id="edFd"'+(o?' open':'')+'><summary>상세 평가 <small>선택</small></summary>'+evRows(draft.category,'ed',edS)+'</details>'}
 $('#edEv').addEventListener('click',function(e){var q=e.target.closest('[data-evq]');if(q&&draft){evTapStar(draft.category,edS,+q.getAttribute('data-n'));edPaint();return}var tb=e.target.closest('[data-bttag]');if(tb&&draft){tagTap(edT,tb);return}var b=e.target.closest('[data-evs]');if(b&&draft){if(draft.category!=='bean')delete edS.q;evToggle(edS,b);edPaint()}});
 /* 개인: 금액 없이 기록만. 활동 구매: 활동과 금액을 이어서 그 활동의 공동 비용으로 */
-function setKind(k){draft.kind2=k;$$('#f_kind input').forEach(function(r){r.checked=r.value===k});$('#buyBox').hidden=k!=='buy';$('#edEv').hidden=k==='buy';$('#f_contentL').closest('.field').hidden=k==='buy'||(!!editingId&&!has(draft.content));$('#pickBox').hidden=k!=='buy'||!!editingId;if(k!=='buy'&&!editingId)setPick('')}
+function setKind(k){draft.kind2=k;$$('#f_kind input').forEach(function(r){r.checked=r.value===k});$('#buyBox').hidden=k!=='buy';$('#edEv').hidden=k==='buy';$('#f_contentL').closest('.field').hidden=k==='buy'||(!!editingId&&!has(draft.content));}
 $$('#f_kind input').forEach(function(r){r.addEventListener('change',function(){if(this.checked&&draft)setKind(this.value)})});
-/* 등록된 제품을 고르면 정보를 다시 적지 않아요 */
-function fillPick(){$('#f_pick').innerHTML='<option value="">직접 입력 (새 제품)</option>'+store.reviews.filter(function(x){return x.category===draft.category}).sort(function(a,b){return a.title.localeCompare(b.title)}).map(function(x){var s=[x.brand,subLabel(x)].filter(has).join(' · ');return '<option value="'+esc(x.id)+'">'+esc(x.title)+(s?' ('+esc(s)+')':'')+'</option>'}).join('')}
-function setPick(id){draft.pick=id||'';$('#f_pick').value=draft.pick;$('#titleBox').hidden=$('#f_info').hidden=$('#f_more').hidden=!!draft.pick;$('#f_sim').innerHTML='';var px=draft.pick&&byId(draft.pick);if(px&&px.personal&&$('#f_amt').value==='')$('#f_amt').value=0}
-$('#f_pick').addEventListener('change',function(){if(draft)setPick(this.value)});
 function setCat(cat){
   draft.category=cat;edS={};edT=[];edPaint();
   $$('#f_cat input').forEach(function(r){r.checked=r.value===cat});
   var gear=cat==='gear';
   $('#gearFields').hidden=!gear;$('#beanFields').hidden=gear;$('#roasteryField').hidden=gear;$('#gramsField').hidden=gear;$('#sizeField').hidden=!gear;
-  fillPick();setPick('');
+  $('#f_sim').innerHTML='';
   $('#f_title').placeholder=gear?'예: 웨이브 185 드리퍼':'예: 에티오피아 예가체프 G1';
 }
 $$('#f_cat input').forEach(function(r){r.addEventListener('change',function(){if(this.checked&&draft)setCat(this.value)})});
-function fillActs(val){
-  $('#f_act').innerHTML='<option value="">활동 선택</option>'+ACTS.filter(function(a){var u=OBTF_AUTH.get()||{};return a.id===val||u.role==='admin'||a.aid===u.id||a.p.indexOf(u.name)>-1}).map(function(a){return '<option value="'+esc(a.id)+'"'+(a.id===val?' selected':'')+'>'+esc(a.title)+(a.date?' ('+fmtDate(a.date)+')':'')+'</option>'}).join('');
-}
-$('#f_act').addEventListener('change',function(){var a=actById(this.value);if(a&&a.date)$('#f_date').value=a.date});
 function openEditor(id){
   FQ={};  editingId=id||null;
   var src=id?byId(id):null;
@@ -1643,34 +1640,20 @@ function openEditor(id){
   comboSet('origin',draft.origin);fillRegions(draft.region);comboSet('btype',draft.bean_type);renderFlavors();$('#flavorCustom').value='';
   $('#f_title').value=draft.title;comboSet('brand',draft.category==='bean'?draft.brand:'');$('#f_size').value=draft.category==='gear'?draft.size:'';$('#f_grams').value=draft.grams||'';
   $('#f_process').innerHTML=opts(PROCESS,draft.process,'선택');$('#f_roast').innerHTML=opts(ROASTS,draft.roast,'선택');
-  fillActs(draft.report_id);comboSet('variety',draft.variety);$('#f_sim').innerHTML='';$('#f_date').value=draft.date||'';edNew='';$('#f_shop').value=draft.shop;
+  comboSet('variety',draft.variety);$('#f_sim').innerHTML='';$('#f_date').value=draft.date||'';edNew='';$('#f_shop').value=draft.shop;
   $('#f_content').value=draft.content;
   renderCosts();loadMembers().then(function(){if(draft)renderCosts()});
   draft.kindOn=!src||draft.buy||(!linkedAct(draft)&&!normCosts(draft).length);$('#kindBox').hidden=!draft.kindOn;setKind(draft.buy?'buy':'me');
-  var am=normCosts(draft).reduce(function(s,c){return s+c.amount},0);$('#f_amt').value=draft.buy?am:'';
+  var am=normCosts(draft).reduce(function(s,c){return s+c.amount},0);$('#f_amt').value=draft.buy?am:0;
   renderPhotos();
-  openModal($('#editModal'));$('#editBody').scrollTop=0;
+  openModal($('#editModal'));$('#editBody').scrollTop=0;$$('#editBody details').forEach(function(d){d.open=false});
 }
 var edNew='';
 function mkRec(id,act,au,scs,avg,say){return {id:edNew=edNew||'cm_'+id+'_'+au.id+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),author_id:au.id,author_name:au.name,name:au.name,v:2,scores:scs,score:avg,text:say,date:act&&act.date||today9(),act_id:act&&act.p.indexOf(au.name)>-1?act.id:'',tags:edT.slice(),created_at:new Date().toISOString()}}
 function costLine(amt,memo){return amt>0?[{id:uid('k_'),member:TEAM,name:'팀 공동',amount:amt,memo:memo}]:[]}
-/* 등록된 제품을 활동에서 구매: 비용이 아직 없는 내 제품이면 그 제품에, 다시 산 거면 활동의 공동 비용에 한 줄 더해요 */
-function buyMore(r,act,amt,au){
-  if(!linkedAct(r)&&!r.costs.length&&canEdit(r)){var d=Object.assign(reviewData(r),{report_id:act.id,buy:true,personal:!!r.personal,date:act.date||r.date,updated_at:new Date().toISOString()});
-    return DB.rpc('save_item',{p_tbl:'reports',p_id:r.id,p_data:d,p_token:au.token}).then(function(){return DB.rpc('save_costs',{p_report_id:r.id,p_data:costLine(amt,r.title),p_token:au.token})})}
-  return DB.get('reports?select=id,data&id=eq.'+encodeURIComponent(act.id)).then(function(l){var x=(l||[]).filter(function(y){return y.id===act.id})[0];if(!x)throw new Error('활동을 찾을 수 없어요');var d=x.data;
-    if(!(au.role==='admin'||d.author_id===au.id)){var e=new Error('own');e.own=1;throw e}
-    d.review_ids=Array.isArray(d.review_ids)?d.review_ids:[];if(d.review_ids.indexOf(r.id)<0)d.review_ids.push(r.id);
-    return DB.rpc('save_item',{p_tbl:'reports',p_id:act.id,p_data:d,p_token:au.token}).then(function(){return DB.rpc('get_costs',{p_token:au.token})}).then(function(m){return DB.rpc('save_costs',{p_report_id:act.id,p_data:((m||{})[act.id]||[]).concat(costLine(amt,r.title)),p_token:au.token})})})}
-function savePick(act,amt){
-  var r=byId(draft.pick),au=OBTF_AUTH.get();if(!r)return;if(!au){OBTF_AUTH.open('login');return}
-  var scs=act?{}:evScores(r.category,edS),avg=evAvg(r.category,scs),say=act?'':$('#f_content').value.trim(),rec=!act&&(avg!=null||say||edT.length);if(!act&&!rec){toast('별점이나 소감을 남겨 주세요');return}
-  $('#saveBtn').disabled=true;var D=draft;
-  (act&&!D.bought?buyMore(r,act,amt,au).then(function(){D.bought=1}):Promise.resolve()).then(function(){if(!rec)return;var c=mkRec(r.id,act,au,scs,avg,say);return DB.rpc('save_item',{p_tbl:'comments',p_id:c.id,p_data:c,p_token:au.token,p_report_id:r.id})})
-    .then(function(){return loadRemote(true).then(loadCosts)}).then(function(){$('#saveBtn').disabled=false;closeEditor();renderAll(true);openView(r.id);toast(act?'기록과 활동 비용을 저장했어요':'기록을 저장했어요')},function(e){$('#saveBtn').disabled=false;toast(e&&e.own?'이미 구매 기록이 있는 제품이라 이 활동의 작성자나 관리자만 비용을 더할 수 있어요':dbErr(e))})}
 $('#f_title').addEventListener('input',function(){if(!draft||editingId)return;var q=flatR(this.value);
   $('#f_sim').innerHTML=q.length<1?'':store.reviews.filter(function(x){return x.category===draft.category&&flatR(x.title+x.brand).indexOf(q)>-1}).slice(0,5).map(function(x){return '<li><button type="button" data-sim="'+esc(x.id)+'"><b>'+esc(x.title)+'</b><small>'+esc([x.brand,subLabel(x),'이미 등록된 제품'].filter(has).join(' · '))+'</small></button></li>'}).join('')});
-$('#f_sim').addEventListener('click',function(e){var b=e.target.closest('[data-sim]');if(b&&draft){var si=b.getAttribute('data-sim');if(draft.kind2==='buy')setPick(si);else{closeEditor();openView(si)}}});
+$('#f_sim').addEventListener('click',function(e){var b=e.target.closest('[data-sim]');if(b&&draft){var si=b.getAttribute('data-sim');closeEditor();openView(si)}});
 function closeEditor(){closeModal($('#editModal'));draft=null}
 $$('#editModal [data-close]').forEach(function(b){b.addEventListener('click',closeEditor)});
 $('#backdrop').addEventListener('click',function(){if($('#confirmModal').classList.contains('show'))closeConfirm();else if($('#editModal').classList.contains('show'))closeEditor()});
@@ -1728,21 +1711,18 @@ $('#addCost').addEventListener('click',function(){draft.costs.push({id:uid('k_')
 
 $('#saveBtn').addEventListener('click',function(){
   if(!draft)return;
-  var buy=draft.kindOn&&draft.kind2==='buy',act=buy?actById($('#f_act').value):null,amt=Math.max(0,Math.round(+$('#f_amt').value||0));
-  if(buy&&!act){$('#f_act').focus();toast('연결할 활동을 골라 주세요');return}
-  if(buy&&$('#f_amt').value===''){$('#f_amt').focus();toast('구매 금액을 적어 주세요');return}
-  if(draft.pick){if(!ONLINE){toast('서버에 연결되지 않아 저장하지 못했어요');return}savePick(act,amt);return}
+  var buy=draft.kindOn&&draft.kind2==='buy',amt=Math.max(0,Math.round(+$('#f_amt').value||0));
   var title=$('#f_title').value.trim();
   if(!title){$('#f_title').focus();toast('이름을 입력해 주세요');return}
   if(!editingId){var same=store.reviews.filter(function(x){return x.category===draft.category&&flatR(x.title)===flatR(title)&&!(draft.category==='bean'&&has(comboVal('origin'))&&has(x.origin)&&comboVal('origin')!==x.origin)})[0];
-    if(same){confirmDialog('이미 등록된 제품이에요','‘'+same.title+'’'+(buy?'의 구매로 이어서 저장할게요.':' 페이지를 열어 볼까요?'),function(){if(buy){setPick(same.id);$('#saveBtn').click()}else{closeEditor();openView(same.id)}},buy?'이어서 저장':'열기');$('#confirmYes').classList.remove('del-btn');return}}
+    if(same){confirmDialog('이미 등록된 제품이에요','‘'+same.title+'’ 페이지를 열어 볼까요?'+(buy?' 다시 산 거면 새로 등록하지 않고, 보고서에서 이 제품을 골라 금액만 적으면 돼요.':''),function(){closeEditor();openView(same.id)},'열기');$('#confirmYes').classList.remove('del-btn');return}}
   if(!ONLINE){toast('서버에 연결되지 않아 저장하지 못했어요');return}
   var au=OBTF_AUTH.get();if(!au){OBTF_AUTH.open('login');return}
   var gear=draft.category==='gear';
   var data=normalize(Object.assign({},draft,{
     title:title, gear_type:gear?comboVal('gtype'):'', brand:gear?comboVal('gbrand'):$('#f_brand').value.trim(), size:gear?$('#f_size').value.trim():'', grams:gear?null:(+$('#f_grams').value>0?Math.round(+$('#f_grams').value):null),
     origin:gear?'':comboVal('origin'), region:gear?'':comboVal('region'), variety:gear?'':$('#f_variety').value.trim(), bean_type:gear?'':comboVal('btype'), process:gear?'':$('#f_process').value, roast:gear?'':$('#f_roast').value, flavor_notes:gear?[]:draft.flavor_notes.slice(),
-    personal:draft.kindOn?!buy||!!draft.personal:!!draft.personal, buy:buy, report_id:buy?act.id:draft.kindOn&&draft.buy?'':draft.report_id||'', date:$('#f_date').value||(act&&act.date)||'', shop:$('#f_shop').value.trim(), content:editingId?$('#f_content').value.trim():'',
+    personal:draft.kindOn?!buy||!!draft.personal:!!draft.personal, buy:buy, report_id:!buy&&draft.kindOn&&draft.buy?'':draft.report_id||'', date:$('#f_date').value||'', shop:$('#f_shop').value.trim(), content:editingId?$('#f_content').value.trim():'',
     costs:draft.costs.filter(function(c){return +c.amount>0}),
     updated_at:new Date().toISOString()
   }));
@@ -1754,10 +1734,10 @@ $('#saveBtn').addEventListener('click',function(){
   DB.rpc('save_item',{p_tbl:'reports',p_id:data.id,p_data:reviewData(data),p_token:au.token}).then(function(){
     /* 활동 구매만 비용을 저장해요. 예전에 적은 비용은 그대로 둬요 */
     if(!buy&&!(draft.kindOn&&draft.buy))return;var cl=buy?costLine(amt,data.title):[];
-    return DB.rpc('save_costs',{p_report_id:data.id,p_data:cl,p_token:au.token}).then(function(){data.costs=normCosts({costs:cl});if(COSTS)COSTS[data.id]=cl;if(act&&act.review_ids.indexOf(data.id)<0)act.review_ids.push(data.id)});
+    return DB.rpc('save_costs',{p_report_id:data.id,p_data:cl,p_token:au.token}).then(function(){data.costs=normCosts({costs:cl});if(COSTS)COSTS[data.id]=cl});
   }).then(function(){
     if(avg==null&&!say&&!(edT.length&&!wasEdit&&!buy))return;
-    var c=mkRec(data.id,act,au,scs,avg,say);
+    var c=mkRec(data.id,null,au,scs,avg,say);
     return DB.rpc('save_item',{p_tbl:'comments',p_id:c.id,p_data:c,p_token:au.token,p_report_id:data.id}).then(function(){data.comments=[normComment(c,data.category)]},function(){miss=true});
   }).then(function(){
     $('#saveBtn').disabled=false;

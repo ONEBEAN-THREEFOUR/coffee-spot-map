@@ -856,6 +856,12 @@ details.block[hidden]{display:none}
 .mn .mn-d{margin-top:14px}
 .irow .isel .sc{flex:1;min-width:0;display:block}.irow .isel .sc select,.irow .isel .sc .in{width:100%}
 .bt-lb{margin:14px 0 0!important}.bt-card .ev-rows{margin-top:4px}
+/* 향미 두 가지: 제품 컵노트(봉투에 적힌 것)는 초록, 내가 느낀 향미는 체리색 */
+.cn-p{color:var(--ok)!important}.cn-m{color:var(--cherry)!important}.cn-p small,.cn-m small{font-weight:400;color:var(--grey)}
+.cn-p::before,.cn-m::before{content:"";display:inline-block;width:9px;height:9px;margin-right:7px;border-radius:50%;background:currentColor}span.cn-p::before,span.cn-m::before,dd.cn-p::before{display:none}
+.fw[data-fw^="n"] .bt-tags button[aria-pressed="true"],.fw[data-fw="pf"] .bt-tags button[aria-pressed="true"]{color:var(--ok)!important;border-color:var(--ok)!important;background:#E3ECE4!important}
+.fw:not([data-fw^="n"]):not([data-fw="pf"]) .bt-tags button[aria-pressed="true"]{color:var(--cherry)!important;border-color:var(--cherry)!important;background:#F3E4DF!important}
+.ifix{align-self:end;padding:0 0 12px;font-size:14px}.inew{width:100%}.inew .iadd{padding:4px 0 10px}
 /* 원두·장비 비용: 개인(0원) 또는 팀 공동 */
 .irow{grid-template-columns:48px minmax(0,1.2fr) minmax(0,1fr) 250px 40px!important}.ipay{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}.ipay.one{grid-template-columns:1fr!important}
 .ipay select{appearance:none;-webkit-appearance:none;padding:0 18px 0 2px!important;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231B1916' stroke-width='1.6'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 2px center/13px!important}
@@ -1046,8 +1052,9 @@ details.block[hidden]{display:none}
       </div></details>
     </div>
     <details class="block fd" data-fk="items"><summary><h3>원두·장비</h3><small data-fs="items"></small></summary>
+      <p class="hint">Review에 먼저 등록한 원두·장비를 골라 이 활동에 연결해요.</p>
       <div class="ilines" id="itemLines"></div>
-      <div class="cfoot" style="flex-wrap:wrap"><div class="field" style="width:100%;margin:0"><label for="pickRv"><span>등록된 원두·장비 고르기</span></label><select id="pickRv" data-target="pickQ"></select><input class="in" id="pickQ" hidden></div><span class="iadd"><button class="btn sm" type="button" id="addBean">+ 새 원두 등록</button><button class="btn sm" type="button" id="addGear">+ 새 장비 등록</button></span><span id="itemTotal" class="ctotal"></span></div>
+      <div class="cfoot" style="flex-wrap:wrap"><div class="field" style="width:100%;margin:0"><label for="pickRv"><span>연결할 원두·장비</span></label><select id="pickRv" data-target="pickQ"></select><input class="in" id="pickQ" hidden></div><details class="fd inew"><summary>목록에 없으면 바로 등록</summary><span class="iadd"><button class="btn sm" type="button" id="addBean">+ 새 원두 등록</button><button class="btn sm" type="button" id="addGear">+ 새 장비 등록</button></span></details><span id="itemTotal" class="ctotal"></span></div>
       <datalist id="originList"></datalist><datalist id="gtypeList"></datalist><datalist id="rvTitles"></datalist>
     </details>
     <details class="block fd" data-fk="body"><summary><h3>보고 내용</h3><small data-fs="body"></small></summary>
@@ -1255,8 +1262,8 @@ function btSel(k,lab,l,v,ph,i){l=l.slice();if(has(v)&&l.indexOf(v)<0)l.unshift(v
 function btAvg(b){var a=evAvg('bean',b.s);return a==null?'':'<b>'+evFx(a)+'</b> / 5'}
 function btCard(b,i){var og=btTwin(b)||[b.origin,b.region].filter(has).join(' ');
   return '<div class="bt-card" data-btc="'+i+'"><div class="bt-t"><b>'+(has(b.label)?esc(b.label):'원두 평가<small>이름을 몰라도 아는 것만 적으면 돼요</small>')+(has(b.label)&&og&&og!==b.label?'<small>'+esc(og)+'</small>':'')+'</b><button'+(has(b.label)?'':' hidden')+' type="button" class="bt-x" data-btrm="'+i+'" aria-label="'+esc(b.label)+' 빼기">빼기</button></div>'+
-    (b.review_id&&btInfo(BX.raw(b.review_id))?'<p class="bt-help">'+esc(btInfo(BX.raw(b.review_id)))+'</p>':'')+
-    btOrg(b,i)+'<p class="bt-lb">별점</p>'+evStars('bean','b'+i,b.s).replace(/data-evq/g,'data-btq')+'<p class="bt-lb">맛</p>'+evRows('bean','b'+i,b.s).replace(/data-evs/g,'data-bts')+'<p class="bt-lb">컵노트</p>'+tagHtml('b'+i,b.tags)+
+    (b.review_id&&btInfo(BX.raw(b.review_id))?'<p class="bt-help">'+esc(btInfo(BX.raw(b.review_id))).replace(/(^| · )컵노트 (.*)$/,'$1<span class="cn-p">제품 컵노트 $2</span>')+'</p>':'')+
+    btOrg(b,i)+'<p class="bt-lb">별점</p>'+evStars('bean','b'+i,b.s).replace(/data-evq/g,'data-btq')+'<p class="bt-lb">맛</p>'+evRows('bean','b'+i,b.s).replace(/data-evs/g,'data-bts')+'<p class="bt-lb cn-m">내가 느낀 향미 <small>직접 마시고 느낀 맛</small></p>'+tagHtml('b'+i,b.tags)+
     '<input class="in" data-btnote="'+i+'" maxlength="120" placeholder="코멘트 (선택)" aria-label="'+esc(b.label)+' 코멘트" value="'+esc(b.note)+'">'+
     '<details class="fd" data-btd="'+i+'"'+(b.open?' open':'')+'><summary>더 적기 <small>'+(b.label===BUNK?'추출 방식':'로스터리·품종·추출 방식')+'</small></summary>'+btFields(b,i)+
     '<div class="bt-more">'+btSel('brew','추출 방식',BMORE[2][2],b.brew,'선택 안 함',i)+'</div></details></div>'}
@@ -1272,7 +1279,7 @@ function btOrg(b,i){if(b.label===BUNK)return '';var d=b.review_id&&BX.raw(b.revi
 function btFields(b,i){if(b.label===BUNK)return '';var d=b.review_id&&BX.raw(b.review_id)||{},ph='선택',h='';
   if(!has(d.brand))h+=btCb('brand','로스터리',ROASTERS,b,i,ph);
   if(!has(d.variety))h+=btCb('variety','품종',VARIETIES,b,i,ph);
-  if(!b.review_id)h+=btTxt(['notes','제품 컵노트','쉼표로 구분'],b,i);
+  if(!b.review_id)h+=btTxt(['notes','<i class="cn-p" style="font-style:normal">제품 컵노트</i>','봉투에 적힌 향미'],b,i);
   return h?'<div class="bt-more">'+h+'</div>':''}
 function btTxt(k,b,i){return '<label class="field"><span>'+k[1]+'</span><input class="in" maxlength="60" data-btk="'+k[0]+'" data-bi="'+i+'" placeholder="'+(k[2]||'')+'" value="'+esc(b[k[0]])+'"></label>'}
 function btInner(){
@@ -1341,7 +1348,7 @@ function btFlush(){var v=BX.q.trim();if(!v)return true;var m=btUniq(btLink(BX.ca
 document.addEventListener('keydown',function(e){if(e.target&&e.target.id==='btQ'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();btTyped()}});
 document.addEventListener('toggle',function(e){var i=e.target.getAttribute&&e.target.getAttribute('data-btd');if(i!=null&&BX.list[+i])BX.list[+i].open=e.target.open;i=e.target.getAttribute&&e.target.getAttribute('data-bti');if(i!=null&&BX.list[+i])BX.list[+i].info=e.target.open;if(e.target.hasAttribute&&e.target.hasAttribute('data-btw'))BX.w=e.target.open},true);
 /* 보기: 원두마다 점수와 느낀 향미 */
-function btLines(l){return (Array.isArray(l)?l:[]).filter(function(b){return b&&has(b.label)}).map(function(b){var a=evAvg('bean',b.scores);return '<span class="bt-l">원두 '+(b.review_id?'<a href="review.html#r-'+encodeURIComponent(b.review_id)+'">'+esc(b.label)+'</a>':esc(b.label))+(a!=null?' <b>★ '+evFx(a)+'</b>':'')+(b.tags&&b.tags.length?' · '+esc(b.tags.join(', ')):'')+(has(b.note)?' · “'+esc(b.note)+'”':'')+'</span>'}).join('')}
+function btLines(l){return (Array.isArray(l)?l:[]).filter(function(b){return b&&has(b.label)}).map(function(b){var a=evAvg('bean',b.scores);return '<span class="bt-l">원두 '+(b.review_id?'<a href="review.html#r-'+encodeURIComponent(b.review_id)+'">'+esc(b.label)+'</a>':esc(b.label))+(a!=null?' <b>★ '+evFx(a)+'</b>':'')+(b.tags&&b.tags.length?' · <span class="cn-m">'+esc(b.tags.join(', '))+'</span>':'')+(has(b.note)?' · “'+esc(b.note)+'”':'')+'</span>'}).join('')}
 
 /* ---------- 회원 평가: 카페·원두·장비·활동 평가를 보고서에서 한 번에 ----------
    남긴 평가는 맛지도 카페 점수, 원두·장비 리뷰, 세계 원두 지도에 함께 연결돼요. */
@@ -1523,13 +1530,13 @@ function normEval(c){
 function evShowRows(c){
   var rows=[];
   if(c.cafe)rows.push({k:'카페',t:c.cafe.name,a:c.cafe.avg,l:evLine('cafe',c.cafe.scores),m:[c.cafe.menu?'마신 메뉴 '+c.cafe.menu:'',c.cafe.origin?'원두 산지 '+[c.cafe.origin,c.cafe.region].filter(has).join(' '):''].filter(has).join(' · '),n:c.cafe.note,ln:(c.cafe.id?'<a href="map.html#c-'+encodeURIComponent(c.cafe.id)+'">맛지도에서 보기</a>':'')+(c.cafe.from?' · 연결한 방문 기록':'')});
-  c.beans.forEach(function(b){rows.push({k:'원두',t:b.label,a:b.avg,l:evLine('bean',b.scores),m:[b.tags.join(', '),b.brand,b.variety,b.roast?b.roast+' 로스팅':'',b.process,b.brew].filter(has).join(' · '),n:b.note,ln:[b.review_id?'<a href="review.html#r-'+encodeURIComponent(b.review_id)+'">원두 리뷰</a>':'',has(b.origin)?'<a href="world.html#c='+encodeURIComponent(b.origin)+'">세계 원두 지도</a>':''].filter(has).join(' · ')})});
+  c.beans.forEach(function(b){rows.push({k:'원두',t:b.label,a:b.avg,l:evLine('bean',b.scores),tg:b.tags.join(', '),m:[b.brand,b.variety,b.roast?b.roast+' 로스팅':'',b.process,b.brew].filter(has).join(' · '),n:b.note,ln:[b.review_id?'<a href="review.html#r-'+encodeURIComponent(b.review_id)+'">원두 리뷰</a>':'',has(b.origin)?'<a href="world.html#c='+encodeURIComponent(b.origin)+'">세계 원두 지도</a>':''].filter(has).join(' · ')})});
   c.gear.forEach(function(g){rows.push({k:'장비',t:g.title,a:g.avg,l:evLine('gear',g.scores),n:g.note,ln:g.review_id?'<a href="review.html#r-'+encodeURIComponent(g.review_id)+'">장비 리뷰</a>':''})});
   if(c.act.avg!=null||has(c.act.note))rows.push({k:'총평',t:'',a:c.act.avg,l:'',n:c.act.note});
   return rows;
 }
 function evShowHtml(c){
-  return '<dl class="ev-show">'+evShowRows(c).map(function(x){return '<div><dt>'+x.k+'</dt><dd>'+(x.t?esc(x.t)+' ':'')+(x.a!=null?'<b>'+evFx(x.a)+'</b>':'')+(x.l?'<small>'+esc(x.l)+'</small>':'')+(x.m?'<small>'+esc(x.m)+'</small>':'')+(has(x.n)?'<q>“'+esc(x.n)+'”</q>':'')+(x.ln?'<span class="ev-src">'+x.ln+'</span>':'')+'</dd></div>'}).join('')+'</dl>';
+  return '<dl class="ev-show">'+evShowRows(c).map(function(x){return '<div><dt>'+x.k+'</dt><dd>'+(x.t?esc(x.t)+' ':'')+(x.a!=null?'<b>'+evFx(x.a)+'</b>':'')+(x.l?'<small>'+esc(x.l)+'</small>':'')+(x.tg?'<small><span class="cn-m">'+esc(x.tg)+'</span></small>':'')+(x.m?'<small>'+esc(x.m)+'</small>':'')+(has(x.n)?'<q>“'+esc(x.n)+'”</q>':'')+(x.ln?'<span class="ev-src">'+x.ln+'</span>':'')+'</dd></div>'}).join('')+'</dl>';
 }
 /* 보고서의 평가 요약: 대상마다 평균 */
 function evGroups(r){
@@ -2089,7 +2096,7 @@ function renderItems(){
   $('#itemLines').innerHTML=its.length?its.map(function(it,i){
     var kind='<span class="ik">'+(it.category==='gear'?'장비':'원두')+'</span>';
     var x='<button type="button" class="xbtn" data-irm="'+i+'" aria-label="'+(it.isNew?'빼기':'연결 끊기')+'">'+IC.x+'</button>';
-    var amt='<span class="ipay'+(it.team?'':' one')+'"><select data-ik="payer" aria-label="비용 구분"><option value="0">'+(it.isNew||it.pers?'개인 (0원)':'비용 없음 (0원)')+'</option><option value="1"'+(it.team?' selected':'')+'>팀 공동</option></select>'+(it.team?'<input class="in iamt" data-ik="amount" type="number" min="0" step="100" inputmode="numeric" placeholder="금액(원)" value="'+(it.amount===''||it.amount==null?'':it.amount)+'" aria-label="팀 공동 금액(원)">':'')+'</span>';
+    var fix=!it.isNew&&!it.canEdit&&!it.reuse&&it.amount0>0,amt=fix?'<span class="ipay one ifix">팀 공동 '+it.amount0.toLocaleString('ko-KR')+'원</span>':'<span class="ipay'+(it.team?'':' one')+'"><select data-ik="payer" aria-label="비용 구분"><option value="0">'+(it.isNew||it.pers?'개인 (0원)':'비용 없음 (0원)')+'</option><option value="1"'+(it.team?' selected':'')+'>팀 공동</option></select>'+(it.team?'<input class="in iamt" data-ik="amount" type="number" min="0" step="100" inputmode="numeric" placeholder="금액(원)" value="'+(it.amount===''||it.amount==null?'':it.amount)+'" aria-label="팀 공동 금액(원)">':'')+'</span>';
     if(it.isNew)return '<div class="irow" data-ii="'+i+'">'+kind+
       '<input class="in" data-ik="title" list="rvTitles" maxlength="80" placeholder="'+(it.category==='gear'?'제품 이름 (예: 웨이브 185 드리퍼)':'원두 이름 (예: 예가체프 G1)')+'" value="'+esc(it.title)+'" aria-label="제품 이름">'+
       (it.category==='gear'?'<span class="isub isel two">'+isC('sub',Object.keys(GEAR_BRANDS),it.sub,'장비 종류',it)+isC('brand',GEAR_BRANDS[it.sub]||ALL_BRANDS,it.brand||'','브랜드',it)+'</span>'
@@ -2098,7 +2105,7 @@ function renderItems(){
   }).join(''):'<p class="iempty">아직 적은 원두·장비가 없어요.</p>';
   var list=REVIEWS.filter(function(v){return !its.some(function(it){return it.rid===v.id})});
   var pk=$('#pickRv');
-  pk.innerHTML='<option value="">'+(list.length?'등록된 제품 선택':'등록된 제품이 없어요')+'</option>'+[['bean','원두'],['gear','장비']].map(function(k){var o=list.filter(function(v){return v.category===k[0]});return o.length?'<optgroup label="'+k[1]+'">'+o.map(function(v){return '<option value="'+esc(v.id)+'">'+esc(v.title)+(v.origin&&v.title.indexOf(v.origin)<0?' · '+esc(v.origin):'')+' ('+k[1]+')</option>'}).join('')+'</optgroup>':''}).join('');
+  pk.innerHTML='<option value="">'+(list.length?'등록된 제품 선택':'등록된 제품이 없어요')+'</option>'+[['wait','활동 연결 전 구매'],['bean','원두'],['gear','장비']].map(function(k){function wt(v){return !!v.raw.buy&&!v.report_id&&!linkedElsewhere(v.id)}var o=list.filter(function(v){return k[0]==='wait'?wt(v):v.category===k[0]&&!wt(v)});return o.length?'<optgroup label="'+k[1]+'">'+o.map(function(v){return '<option value="'+esc(v.id)+'">'+esc(v.title)+(v.origin&&v.title.indexOf(v.origin)<0?' · '+esc(v.origin):'')+' ('+(v.category==='gear'?'장비':'원두')+(k[0]==='wait'&&rvCost(v.id)?' · '+rvCost(v.id).toLocaleString('ko-KR')+'원':'')+')</option>'}).join('')+'</optgroup>':''}).join('');
   $('#rvTitles').innerHTML=uniq(REVIEWS.map(function(v){return v.title})).map(function(t){return '<option value="'+esc(t)+'">'}).join('');
   updateItemTotal();foldMark();
 }
