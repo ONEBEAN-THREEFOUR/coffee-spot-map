@@ -1615,23 +1615,15 @@ var RAWC=[];
 function clean(c){if(c.v!==2)return c;if(c.cafe&&c.cafe.from)c.cafe=null;c.beans=c.beans.filter(function(b){return !b.from});c.gear=c.gear.filter(function(g){return !g.from});return c}
 function relink(r){
   r.comments=r.comments.filter(function(c){return !c.virtual}).map(clean);
-  RAWC.forEach(function(l){var d=l.data||{},rid=String(l.report_id);if(d.act_id!==r.id||rid===r.id||d.v!==2||!d.author_id)return;
-    var c=latestBy(r.comments.filter(function(x){return x.v===2&&x.author_id===d.author_id}))[0];
-    if(!c){c={id:'ln_'+l.id,virtual:true,raw:{},v:2,author_id:d.author_id,author_name:d.author_name||'',name:String(d.author_name||d.name||'익명'),act:{scores:{},avg:null,note:''},cafe:null,beans:[],gear:[],scores:{},text:'',bean:'',menu:'',date:r.date,created_at:d.created_at||l.created_at};r.comments.push(c)}
-    function addB(o){if(!c.beans.some(function(b){return btSame(b,o)}))c.beans.push(o)}
-    if(rid.indexOf('ct_')===0){var id=rid.slice(3),cf=spots().filter(function(x){return x.id===id})[0],s=evScores('cafe',d.scores),u='map.html?edit='+encodeURIComponent(l.id)+'#c-'+encodeURIComponent(id);
-      if(!c.cafe)c.cafe={id:id,name:cf?cf.name:r.spot_id===id?r.place:'카페',scores:s,avg:evAvg('cafe',s),note:String(d.text||''),menu:String(d.menu||''),items:d.items||[],origin:'',region:'',from:l.id,url:u};
-      (d.beans||[]).forEach(function(b){if(!b||!has(b.label))return;var bs=evScores('bean',b.scores);addB({label:b.label,origin:b.origin||'',region:b.region||'',review_id:b.review_id||'',scores:bs,avg:evAvg('bean',bs),note:String(b.note||''),tags:b.tags||[],roast:b.roast,process:b.process,brew:b.brew,from:l.id,url:u})});return}
-    var v=rvById(rid);if(!v)return;var k=v.category,vs=evScores(k,d.scores),o={review_id:v.id,title:v.title,label:v.title,origin:v.origin,region:v.region,scores:vs,avg:evAvg(k,vs),note:String(d.text||''),tags:d.tags||[],brew:d.brew,from:l.id,url:'review.html?edit='+encodeURIComponent(l.id)+'#r-'+encodeURIComponent(v.id)};
-    if(k==='gear'){if(!c.gear.some(function(g){return g.review_id===v.id}))c.gear.push(o)}else addB(o)});
+  /* 개인 기록은 활동에 넣지 않아요. ‘불러오기’로 옮겨 저장한 내용만 활동 리뷰예요 */
 }
 /* 이 활동의 카페·원두·장비에 내가 남긴 개인 기록. 보여 주기만 하고, 활동 평점은 새로 더해요 */
 function myRecs(r){var a=meP();if(!a)return [];return RAWC.filter(function(l){var d=l.data||{},rid=String(l.report_id);return d.author_id===a.id&&d.v===2&&((has(r.spot_id)&&rid==='ct_'+r.spot_id)||r.review_ids.indexOf(rid)>-1)}).sort(function(x,y){return String(y.data.date||y.created_at).localeCompare(String(x.data.date||x.created_at))})}
 /* 내 개인 평가를 불러와 활동 리뷰를 시작해요. 내용만 옮겨 오고, 저장하면 활동 리뷰로 따로 남아요 */
-function linkHtml(r){var l=myRecs(r);return l.length?'<div class="lk"><p>내 개인 평가</p><p style="font-weight:400;font-size:14px;color:var(--grey)">활동 리뷰는 따로 저장돼요. 비슷하면 불러와서 고쳐 쓸 수 있고, 개인 평가는 바뀌지 않아요.</p>'+l.slice(0,5).map(function(x){var d=x.data,v=rvById(x.report_id),k=v?v.category:'cafe',a=evAvg(k,evScores(k,d.scores));return '<div><span>'+esc(v?v.title:r.place)+(a!=null?' <b style="color:var(--gold);white-space:nowrap">★ '+evFx(a)+'</b>':'')+'<small>'+esc([fmtDate(d.date||String(x.created_at||'').slice(0,10))+' 작성',d.menu,(d.tags||[]).join(', '),d.text,(d.beans||[]).length?'원두 '+d.beans.length+'개 포함':''].filter(has).join(' · '))+'</small></span><button type="button" class="btn sm" data-lk="'+esc(x.id)+'">불러오기</button></div>'}).join('')+'</div>':''}
+function linkHtml(r){var l=myRecs(r);return l.length?'<div class="lk"><p>내 개인 평가</p><p style="font-weight:400;font-size:14px;color:var(--grey)">불러오면 별점·향미·코멘트가 아래 활동 리뷰에 덮어써져요. 비용은 가져오지 않고, 개인 평가도 바뀌지 않아요.</p>'+l.slice(0,5).map(function(x){var d=x.data,v=rvById(x.report_id),k=v?v.category:'cafe',a=evAvg(k,evScores(k,d.scores));return '<div><span>'+esc(v?v.title:r.place)+(a!=null?' <b style="color:var(--gold);white-space:nowrap">★ '+evFx(a)+'</b>':'')+'<small>'+esc([fmtDate(d.date||String(x.created_at||'').slice(0,10))+' 작성',d.menu,(d.tags||[]).join(', '),d.text,(d.beans||[]).length?'원두 '+d.beans.length+'개 포함':''].filter(has).join(' · '))+'</small></span><button type="button" class="btn sm" data-lk="'+esc(x.id)+'">불러오기</button></div>'}).join('')+'</div>':''}
 function copyRec(cid){var x=RAWC.filter(function(y){return y.id===cid})[0];if(!x||!EVD)return;var d=x.data,rid=String(x.report_id),v=rvById(rid);
   function bean(b){var n=btNew(Object.assign({},b,{at:''})),i=btHas(n);if(i>-1)BX.list[i]=n;else btIns(n)}
-  if(rid.indexOf('ct_')===0){if(EVD.cafe){EVD.cafe.s=evScores('cafe',d.scores);EVD.cafe.note=String(d.text||'');EVD.cafe.menu=splitM(d.menu).join(', ');EVD.cafe.mt=1;EVD.cafe.none=false;mcInit([])}(d.beans||[]).forEach(function(b){if(b&&has(b.label))bean(b)})}
+  if(rid.indexOf('ct_')===0){if(EVD.cafe){EVD.cafe.s=evScores('cafe',d.scores);EVD.cafe.note=String(d.text||'');EVD.cafe.menu=splitM(d.menu).join(', ');EVD.cafe.mt=1;EVD.cafe.none=false;if(!EVD.editId)mcInit([])}(d.beans||[]).forEach(function(b){if(b&&has(b.label))bean(b)})}
   else if(v&&v.category==='gear'){var g=EVD.gear.filter(function(y){return y.review_id===v.id})[0];if(!g){g={review_id:v.id,title:v.title};EVD.gear.push(g)}g.s=evScores('gear',d.scores);g.note=String(d.text||'')}
   else if(v)bean(Object.assign(rvBean(v),{scores:d.scores,tags:d.tags,note:d.text,brew:d.brew}));
   gDraw();toast('불러왔어요. 고쳐서 저장하면 활동 리뷰로 따로 남아요')}
@@ -1844,7 +1836,7 @@ var ONLINE=false,editPin=null,localOnly=[];
 function loadRemote(silent){
   return Promise.all([DB.get('reports?select=id,data,created_at&order=created_at.asc'),DB.get('comments?select=id,report_id,data,created_at&order=created_at.asc')]).then(function(res){
     var cm={};res[1].forEach(function(c){var d=c.data||{};d.id=c.id;(cm[c.report_id]=cm[c.report_id]||[]).push(d)});
-    CTM=res[1].filter(function(c){return String(c.report_id).indexOf('ct_')===0&&c.data&&c.data.v===2&&c.data.author_id}).map(function(c){var d=c.data;return {id:c.id,cafe:String(c.report_id).slice(3),aid:d.author_id,name:String(d.author_name||d.name||''),menu:String(d.menu||''),act:String(d.act_id||''),beans:Array.isArray(d.beans)?d.beans:[]}});
+    CTM=res[1].filter(function(c){return String(c.report_id).indexOf('ct_')===0&&c.data&&c.data.v===2&&c.data.author_id}).map(function(c){var d=c.data;return {id:c.id,cafe:String(c.report_id).slice(3),aid:d.author_id,name:String(d.author_name||d.name||''),menu:String(d.menu||''),act:'',beans:Array.isArray(d.beans)?d.beans:[]}});
     RAWC=res[1].filter(function(c){return c.data});
     REVIEWS=res[0].filter(function(r){return r.data&&r.data.kind==='review'}).map(function(r){var d=r.data||{};return {id:r.id,raw:d,personal:!!d.personal,title:String(d.title||''),category:d.category==='gear'?'gear':'bean',origin:String(d.origin||'').trim(),region:String(d.region||'').trim(),gear_type:String(d.gear_type||''),author_id:d.author_id||'',report_id:d.report_id||'',date:d.date||String(r.created_at||'').slice(0,10)}}).sort(function(a,b){return String(b.date).localeCompare(String(a.date))});
     var server=res[0].filter(function(r){return !(r.data&&r.data.kind)}).map(function(r){var d=r.data||{};d.id=r.id;d.created_at=d.created_at||r.created_at;d.comments=cm[r.id]||[];return normalize(d)});
@@ -1964,7 +1956,7 @@ function linkActs(c){var s={},l=c.v===2?[c.cafe].concat(c.beans,c.gear).filter(f
 function evalSec(r){
   var au=meP(),mine=myEval(r),vir=mine&&mine.virtual,ed=editing(r),bars=evSummaryHtml(r)+scoreSumHtml(r),form='';
   if(!au)form='<div class="cm-form"><button type="button" class="btn sm pri" data-auth-in>로그인하고 평가 남기기</button></div>';
-  else if(ed||(joined(r)&&(!mine||vir)&&EVOPEN===r.id))form='<div class="cm-form" id="cmForm"><p style="margin:0;font-size:22px;font-weight:700;letter-spacing:-.02em">'+(ed?'활동 리뷰 수정':'내 활동 리뷰')+'</p><div class="kindr"><span>리뷰 유형</span><span class="sb on">활동</span></div>'+(ed?'':linkHtml(r))+'<div id="evForm">'+evFormHtml(r)+'</div>'+
+  else if(ed||(joined(r)&&(!mine||vir)&&EVOPEN===r.id))form='<div class="cm-form" id="cmForm"><p style="margin:0;font-size:22px;font-weight:700;letter-spacing:-.02em">'+(ed?'활동 리뷰 수정':'내 활동 리뷰')+'</p><div class="kindr"><span>리뷰 유형</span><span class="sb on">활동</span></div>'+(!ed||(mine&&EVD&&EVD.editId===mine.id)?linkHtml(r):'')+'<div id="evForm">'+evFormHtml(r)+'</div>'+
     '<div class="r"><span></span><span style="display:flex;gap:8px">'+'<button type="button" class="btn sm" id="evCancel">취소</button>'+'<button type="button" class="btn sm pri" id="evAdd">'+(ed?'수정 저장':'저장하기')+'</button></span></div></div>';
   else if(!joined(r))form=mine?'':'<div class="cm-form ev-no"><p>활동에 참가한 회원만 평가할 수 있어요. 참가했는데 명단에 없다면 보고서 작성자에게 참가자 추가를 요청해 주세요.</p>'+(spots().some(function(x){return x.id===r.spot_id})?'<a class="lnk" href="map.html#c-'+encodeURIComponent(r.spot_id)+'">이 카페에 개인 방문 기록 남기기</a>':'')+'</div>';
   else if(vir)form='<div class="cm-form"><button type="button" class="btn sm" id="evOpen">활동 리뷰 쓰기</button></div>';

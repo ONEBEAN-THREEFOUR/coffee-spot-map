@@ -772,6 +772,9 @@ input[type="date"],input[type="month"]{-webkit-appearance:none;appearance:none;t
 .lnk2{color:inherit;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#C9C7C3}.lnk2:hover{text-decoration-color:currentColor}
 .lk .btn{flex:none}.fd>summary .cnt{color:var(--gold);font-weight:600}
 .bt-card>.fd{margin-top:10px;border-top:1px solid var(--rule)}
+/* 전체 / 개인 / 활동 */
+.sf{display:inline-flex;gap:2px;padding:4px;border-radius:999px;background:var(--pill)}.sf button{min-height:36px;padding:6px 16px;border:0;border-radius:999px;background:none;font:inherit;font-size:14px;color:var(--grey)}.sf button[aria-pressed="true"]{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.rec-only{font-size:13.5px;color:var(--grey)}
 </style>
 </head>
 <body>
@@ -902,6 +905,7 @@ input[type="date"],input[type="month"]{-webkit-appearance:none;appearance:none;t
     </div>
     <div><div class="tally" id="tally"></div><div class="whof" id="whof" role="group" aria-label="누구의 기록" hidden><button type="button" data-who="all" aria-pressed="true">전체 회원</button><button type="button" data-who="me" aria-pressed="false">나</button></div></div>
   </section>
+  <div class="sf" id="srcw" role="group" aria-label="기록 구분" style="margin-top:12px"><button type="button" data-sf="all" aria-pressed="true">전체</button><button type="button" data-sf="me" aria-pressed="false">개인</button><button type="button" data-sf="act" aria-pressed="false">활동</button></div>
   <section class="pg" id="prog" aria-label="산지 달성" hidden></section>
   <div class="tabs ctabs" id="ctabs" role="group" aria-label="대륙"></div>
   <section class="world" aria-label="세계 원두 지도">
@@ -1156,7 +1160,7 @@ function evLine(sc){return EV_KEYS.filter(function(k){return sc&&+sc[k[0]]>=1}).
 reports.forEach(function(r){(r.comments||[]).forEach(function(cm){
   var who=cm.author_name||cm.name||'익명',base={aid:cm.author_id||'',cid:cm.id||'',at:(cm.date||(r.kind?'':r.date)||String(cm.created_at||'').slice(0,10))+String(cm.created_at||'')};
   function mk(o,sc){o.aid=base.aid;o.cid=base.cid;o.at=base.at;o.sc=sc||{};return o}
-  if(r.kind==='review'){if(cm.v===2&&RVB[r.id]&&(beanAvg(cm.scores)!=null||has(cm.text)||(cm.tags||[]).length))RVB[r.id].c.evals.push(mk({name:who,report:'',rid:'',total:beanAvg(cm.scores),line:evLine(cm.scores),note:String(cm.text||''),tags:cm.tags||[]},cm.scores));return}
+  if(r.kind==='review'){if(cm.v===2&&RVB[r.id])RVB[r.id].c.evals.push(mk({name:who,report:'',rid:'',total:beanAvg(cm.scores),line:evLine(cm.scores),note:String(cm.text||''),tags:cm.tags||[]},cm.scores));return}
   var list=cm.v===2?(Array.isArray(cm.beans)?cm.beans:[]).map(function(b){b=b||{};return {bean:String(b.label||'').trim(),org:String(b.origin||'').trim(),reg:String(b.region||'').trim(),rv:b.review_id||'',total:beanAvg(b.scores),line:evLine(b.scores),sc:b.scores,note:String(b.note||''),tags:b.tags||[]}})
     :[{bean:String(cm.bean||'').trim(),org:String(cm.bean_origin||'').trim(),reg:String(cm.bean_region||'').trim(),rv:'',total:cm.total,line:'',note:String(cm.text||'')}];
   list.forEach(function(x){
@@ -1179,14 +1183,15 @@ Object.keys(RVB).forEach(function(k){var b=RVB[k];if(!b.c.evals.length&&!b.c.act
 function latest(ev){var by={};function k(n){return (n.rid?'A':'P')+(n.aid?'a'+n.aid:'c'+n.cid+n.name)}
   (ev||[]).forEach(function(n){var x=by[k(n)];if(!x||(n.total!=null&&x.total==null)||((n.total!=null||x.total==null)&&n.at>=x.at))by[k(n)]=n});return (ev||[]).filter(function(n){return by[k(n)]===n})}
 /* 보기 범위: 전체 회원 또는 나 */
-var WHO='all',VC={};
+var WHO='all',SRC='all',VC={};
+function srcOk(n){return SRC==='all'||(SRC==='act')===!!n.rid}
 function meId(){var a=window.OBTF_AUTH&&OBTF_AUTH.get();return a?a.id:''}
 function V(ko,who){
-  who=who||WHO;var key=who+ko;if(VC[key])return VC[key];var R=REC[ko]||OREC[ko]||{cafes:[],notes:[],regions:{}},me=meId();
-  if(who==='all'||!me)return VC[key]=R;
-  var o={cafes:[],notes:[],regions:{}};
-  R.cafes.forEach(function(c){var ev=c.evals.filter(function(n){return n.aid===me});if(!ev.length)return;o.cafes.push(Object.assign({},c,{evals:ev,acts:[]}));if(has(c.bean_region))o.regions[c.bean_region]=1});
-  R.notes.forEach(function(g){var ev=g.evals.filter(function(n){return n.aid===me});if(!ev.length)return;o.notes.push({bean:g.bean,evals:ev});ev.forEach(function(n){if(has(n.reg))o.regions[n.reg]=1})});
+  who=who||WHO;var key=who+SRC+ko;if(VC[key])return VC[key];var R=REC[ko]||OREC[ko]||{cafes:[],notes:[],regions:{}},me=who==='me'?meId():'';
+  if(!me&&SRC==='all')return VC[key]=R;
+  var o={cafes:[],notes:[],regions:{}};function ok(n){return (!me||n.aid===me)&&srcOk(n)}
+  R.cafes.forEach(function(c){var ev=c.evals.filter(ok),ac=me||SRC==='me'?[]:c.acts;if(!ev.length&&!ac.length)return;o.cafes.push(Object.assign({},c,{evals:ev,acts:ac}));if(has(c.bean_region))o.regions[c.bean_region]=1});
+  R.notes.forEach(function(g){var ev=g.evals.filter(ok);if(!ev.length)return;o.notes.push({bean:g.bean,evals:ev});ev.forEach(function(n){if(has(n.reg))o.regions[n.reg]=1})});
   return VC[key]=o;
 }
 /* 산지별 평점과 맛 특성: 이 산지 원두에 남긴 평가를 자동 집계 */
@@ -1201,7 +1206,8 @@ function felt(ev,fc){(ev||[]).forEach(function(n){(n.tags||[]).forEach(function(
 function flavorsOf(kos){var fc={};kos.forEach(function(ko){var v=V(ko);v.cafes.concat(v.notes).forEach(function(x){felt(x.evals,fc)})});return Object.keys(fc).sort(function(a,b){return fc[b]-fc[a]}).map(function(f){return [f,fc[f]]})}
 /* 원두 한 가지의 평가: 평균과 회원별 점수·한 줄 의견 */
 function evalsHtml(ev){
-  if(!ev||!ev.length)return '';ev=latest(ev);
+  if(!ev||!ev.length)return '';ev=latest(ev);var nb=ev.length;ev=ev.filter(function(n){return n.total!=null||has(n.note)||(n.tags||[]).length||has(n.line)});nb-=ev.length;
+  if(!ev.length)return '<span class="rec-only">별점 없이 기록</span>';
   var s=ev.map(function(n){return n.total}).filter(function(v){return v!=null}),reps={},links=[];
   ev.forEach(function(n){if(n.rid&&!reps[n.rid]){reps[n.rid]=1;links.push(repLink(n))}});
   return (s.length?'<span class="bev"><strong>'+(s.reduce(function(a,b){return a+b},0)/s.length).toFixed(1)+'</strong> / 5 · '+Object.keys(ev.reduce(function(p,n){if(n.total!=null)p[n.aid||n.cid+n.name]=1;return p},{})).length+'명</span>':'')+
@@ -1216,10 +1222,11 @@ var recorded;function reRec(){recorded=COUNTRIES.filter(function(c){return count
   $('#tally').innerHTML='<b>'+recorded.length+'</b>/ '+COUNTRIES.length+' 산지'}
 reRec();
 /* 산지 달성: 내 기록과 전체 회원 평균만. 회원끼리 순위는 매기지 않아요 */
-function memberAvg(){var by={};COUNTRIES.forEach(function(c){var R=REC[c[0]];R.cafes.concat(R.notes).forEach(function(x){(x.evals||[]).forEach(function(n){if(n.aid)(by[n.aid]=by[n.aid]||{})[c[0]]=1})})});
+function memberAvg(){var by={};COUNTRIES.forEach(function(c){var R=REC[c[0]];R.cafes.concat(R.notes).forEach(function(x){(x.evals||[]).forEach(function(n){if(n.aid&&srcOk(n))(by[n.aid]=by[n.aid]||{})[c[0]]=1})})});
   var l=Object.keys(by).map(function(k){return Object.keys(by[k]).length});return l.length?l.reduce(function(a,b){return a+b},0)/l.length:null}
 function progPaint(){var el=$('#prog'),me=WHO==='me';el.hidden=!meId();$('#tally').hidden=!el.hidden;if(el.hidden)return;
   el.innerHTML=pgHtml({h:'h2',title:me?'나의 세계 원두 지도':'우리 모임의 세계 원두 지도',n:recorded.length,t:COUNTRIES.length,avg:me?memberAvg():null})+
+    (me?'<a class="lnk" href="members.html#my-badge" style="display:inline-block;margin-top:12px">내 배지 모두 보기</a>':'')+
     '<div class="pg-c">'+[['af','아프리카'],['la','중남미'],['as','아시아·태평양']].map(function(k){var l=COUNTRIES.filter(function(c){return CONT_OF[c[0]]===k[0]});return '<div>'+k[1]+'<b>'+l.filter(function(c){return count(c[0])}).length+'<small> / '+l.length+'</small></b></div>'}).join('')+'</div>'}
 function infoHtml(ko){var o=OINFO[ko];if(!o)return '';var na='<span class="na">정보 부족</span>';
   return '<div class="oi"><div class="bl-t" aria-label="대표 향미">'+o[1].map(function(t){return '<span>'+esc(t)+'</span>'}).join('')+'</div><dl><dt>산미</dt><dd>'+(LV.a[o[2]]||na)+'</dd><dt>바디감</dt><dd>'+(LV.b[o[3]]||na)+'</dd><dt>재배 고도</dt><dd>'+esc(o[0])+'</dd><dt>가공</dt><dd>'+(esc(o[4])||na)+'</dd><dt>수확</dt><dd>'+(esc(o[5])||na)+'</dd></dl>'+
@@ -1341,6 +1348,7 @@ function initMap(world){
 /* 전체 회원 / 나 바꾸기 */
 function whoPaint(){var me=meId();$('#whof').hidden=!me;if(!me&&WHO==='me')WHO='all';VC={};$$('#whof [data-who]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-who')===WHO)});reRec();progPaint();renderTabs();renderSide();
   if(mapOK){var rn={};COUNTRIES.forEach(function(c){if(c[0]!=='미국 하와이'&&count(c[0]))rn[c[1]]=1});g.selectAll('path.land').classed('rec',function(d){return !!rn[d.properties.name]});pinsG.selectAll('g.pin-g').classed('rec',function(d){return !!count(d[0])}).attr('aria-label',function(d){return d[0]+(count(d[0])?' '+nTxt(d[0]):'')});sizePins(curK)}}
+$('#srcw').addEventListener('click',function(e){var b=e.target.closest('[data-sf]');if(!b)return;SRC=b.getAttribute('data-sf');$$('#srcw [data-sf]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});whoPaint()});
 $('#whof').addEventListener('click',function(e){var b=e.target.closest('[data-who]');if(b){WHO=b.getAttribute('data-who');whoPaint()}});
 document.addEventListener('obtf-auth',whoPaint);
 function sizePins(k){
