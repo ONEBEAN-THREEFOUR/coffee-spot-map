@@ -775,9 +775,9 @@ input[type="date"],input[type="month"]{-webkit-appearance:none;appearance:none;t
 /* 전체 / 개인 / 활동 */
 .sf{display:inline-flex;gap:2px;padding:4px;border-radius:999px;background:var(--pill)}.sf button{min-height:36px;padding:6px 16px;border:0;border-radius:999px;background:none;font:inherit;font-size:14px;color:var(--grey)}.sf button[aria-pressed="true"]{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .rec-only{font-size:13.5px;color:var(--grey)}
-/* 회원 전용 잠금 */
-.lockg{display:none}html.locked .lockg{display:flex;align-items:center;min-height:calc(100dvh - var(--hdr,56px));padding:40px 20px}html.locked main,html.locked .view,html.locked .sheet,html.locked .sheet-foot{display:none!important}html.locked body{overflow:auto!important}
-.lockg>div{width:min(420px,100%);margin:0 auto}.lockg h1{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(44px,11vw,56px);line-height:1}.lockg h1 em{font-style:italic}.lockg p{margin:14px 0 26px;font-size:16px;line-height:1.7;color:var(--grey)}.lockg p+div{display:flex;flex-wrap:wrap;gap:8px}
+/* 로그인 전 기본 지도 */
+html.guest #srcw,html.guest #tally,html.guest #prog,html.guest .wleg span:first-child,html.guest #ctabs [data-cont] small,html.guest #ctabs [data-cont] span,html.guest #ctabs [data-cont=other]{display:none!important}
+.gbar{display:none}html.guest .gbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;margin-top:14px;padding:14px 16px;border:1px solid var(--rule);border-radius:16px;background:#fff;font-size:15px;line-height:1.5}.gbar span{flex:1 1 180px}
 </style>
 </head>
 <body>
@@ -897,14 +897,14 @@ input[type="date"],input[type="month"]{-webkit-appearance:none;appearance:none;t
   /* 회원 전용 읽기: 로그인한 회원만 데이터를 받아요. 로그인 전에는 요청도 보내지 않아요 */
   function post(fn,qs,a){return fetch(URL_+'/rest/v1/rpc/'+fn+(qs?'?'+qs:''),{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({p_token:a.token}),cache:'no-store'})}
   function done(r){if(r.ok)return r.json();return r.text().then(function(t){if(/28000|로그인이 필요/.test(t))clear();throw new Error('HTTP '+r.status)})}
-  window.OBTF_READ=function(path){var a=get();if(!a)return new Promise(function(){});var i=path.indexOf('?'),t=i<0?path:path.slice(0,i);
+  window.OBTF_READ=function(path){var a=get();if(!a)return Promise.resolve([]);var i=path.indexOf('?'),t=i<0?path:path.slice(0,i);
     return post('obtf_read_'+t,i<0?'':path.slice(i+1),a).then(function(r){
       if(r.status!==404)return done(r);
       /* 서버 설정(member-only.sql)을 실행하기 전에는 예전 방식으로 읽어요 */
       return fetch(URL_+'/rest/v1/'+path,{headers:{apikey:KEY,Accept:'application/json'},cache:'no-store'}).then(done)})};
-  window.OBTF_MEMBERS=function(){var a=get();if(!a)return new Promise(function(){});return post('obtf_read_members','',a).then(function(r){return r.status===404?rpc('get_members',{}):done(r)})};
+  window.OBTF_MEMBERS=function(){var a=get();if(!a)return Promise.resolve([]);return post('obtf_read_members','',a).then(function(r){return r.status===404?rpc('get_members',{}):done(r)})};
   /* 로그인하지 않으면 화면을 잠가요. 로그인·로그아웃하면 새로 열어요 */
-  var LK=!get();if(LK)document.documentElement.classList.add('locked');
+  var LK=!get();if(LK)document.documentElement.classList.add('guest');
   document.addEventListener('obtf-auth',function(){if(LK===!!get())location.reload()});
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-lock]');if(b)open(b.getAttribute('data-lock'))});
 
@@ -914,8 +914,6 @@ input[type="date"],input[type="month"]{-webkit-appearance:none;appearance:none;t
 })();
 </script>
 
-<section class="lockg"><div><h1>Members <em>Only</em></h1><p>세계 원두 지도와 시음 기록은 로그인한 회원만 볼 수 있어요.</p><div><button class="btn pri" type="button" data-lock="login">로그인</button><button class="btn" type="button" data-lock="apply">가입 신청</button></div></div></section>
-
 <main class="wrap">
   <section class="intro">
     <div>
@@ -924,6 +922,7 @@ input[type="date"],input[type="month"]{-webkit-appearance:none;appearance:none;t
     </div>
     <div><div class="tally" id="tally"></div><div class="whof" id="whof" role="group" aria-label="누구의 기록" hidden><button type="button" data-who="all" aria-pressed="true">전체 회원</button><button type="button" data-who="me" aria-pressed="false">나</button></div></div>
   </section>
+  <div class="gbar"><span>로그인하면 우리가 마신 원두와 시음 기록을 볼 수 있어요.</span><button class="btn sm pri" type="button" data-lock="login">로그인</button></div>
   <div class="sf" id="srcw" role="group" aria-label="기록 구분" style="margin-top:12px"><button type="button" data-sf="all" aria-pressed="true">전체</button><button type="button" data-sf="me" aria-pressed="false">개인</button><button type="button" data-sf="act" aria-pressed="false">활동</button></div>
   <section class="pg" id="prog" aria-label="산지 달성" hidden></section>
   <div class="tabs ctabs" id="ctabs" role="group" aria-label="대륙"></div>
@@ -1095,11 +1094,11 @@ var OINFO={
 '사우디아라비아':['900–2,000m',['견과류','과일향'],1,0,'내추럴','10–1월',[16,17,15]]};
 var LV={a:['','낮음','보통','높음'],b:['','가벼움','보통','묵직함']};
 /* 달성 배지: 산지 수로 열려요 */
-var BADGE=[[1,'첫 산지'],[3,'취향 발견'],[5,'커피 여행자'],[10,'산지 탐험가'],[20,'벨트 횡단'],[30,'월드 테이스터'],[40,'세계 일주']];
+var BADGE=[[3,'취향 발견'],[5,'커피 여행자'],[8,'산지 탐험가'],[11,'벨트 횡단'],[14,'월드 테이스터']];
 function pgHtml(o){var p=Math.round(o.n/o.t*100),nx=BADGE.filter(function(b){return b[0]>o.n})[0];
   return '<div class="pg-t"><'+o.h+'>'+o.title+'</'+o.h+'><span class="pg-n">'+o.n+'<small> / '+o.t+'곳 · '+p+'%</small></span></div>'+
     '<div class="pg-b" role="img" aria-label="'+o.t+'곳 중 '+o.n+'곳"><b style="width:'+o.n/o.t*100+'%"></b>'+(o.avg!=null?'<i style="left:'+Math.min(100,o.avg/o.t*100)+'%"></i>':'')+'</div>'+
-    '<p class="pg-k">'+(nx?'<span>다음 배지 <b>'+nx[1]+'</b>까지 '+(nx[0]-o.n)+'곳</span>':'<span><b>모든 산지를 마셨어요!</b></span>')+(o.avg!=null?'<span>전체 회원 평균 <b>'+o.avg.toFixed(1)+'곳</b></span>':'')+'</p>'+
+    '<p class="pg-k">'+(nx?'<span>다음 배지 <b>'+nx[1]+'</b>까지 '+(nx[0]-o.n)+'곳</span>':'<span><b>'+(o.n<o.t?'산지 배지를 모두 모았어요!':'모든 산지를 마셨어요!')+'</b></span>')+(o.avg!=null?'<span>전체 회원 평균 <b>'+o.avg.toFixed(1)+'곳</b></span>':'')+'</p>'+
     '<div class="bdg" aria-label="배지">'+BADGE.map(function(b){return '<span'+(o.n>=b[0]?' class="on"':'')+'>'+b[1]+' '+b[0]+'</span>'}).join('')+'</div>'}
 var CONT_OF={'에티오피아':'af','케냐':'af','탄자니아':'af','르완다':'af','부룬디':'af','우간다':'af','말라위':'af',
   '콜롬비아':'la','브라질':'la','페루':'la','에콰도르':'la','볼리비아':'la','과테말라':'la','코스타리카':'la','파나마':'la','엘살바도르':'la','온두라스':'la','니카라과':'la','멕시코':'la','도미니카 공화국':'la','자메이카':'la',
@@ -1266,6 +1265,10 @@ function renderSide(){
     el.innerHTML='<h2>Other <em>Origins</em></h2><section class="sec"><h3>그 외·산지 모름</h3>'+otherHtml()+'</section>';
     return;
   }
+  if(!sel&&!OBTF_AUTH.get()){
+    el.innerHTML='<h2>Origins</h2><p class="note">산지를 누르면 특징을 볼 수 있어요.</p><section class="sec"><h3>커피 산지</h3><div class="chips">'+COUNTRIES.filter(function(c){return inCont(c[0])}).map(function(c){return '<button type="button" class="chip" data-c="'+esc(c[0])+'">'+esc(c[0])+'</button>'}).join('')+'</div></section>';
+    return;
+  }
   if(!sel){
     var recorded_=recorded.filter(function(c){return inCont(c[0])});
     var untried=COUNTRIES.filter(function(c){return !count(c[0])&&inCont(c[0])});
@@ -1289,11 +1292,11 @@ function renderSide(){
     (ag.avg!=null?'<p class="osc"><b>'+ag.avg.toFixed(1)+'</b> / 5 · 평가 '+ag.n+'개'+(other&&other.avg!=null?' · '+(WHO==='me'?'전체':'나')+' '+other.avg.toFixed(1):'')+'</p>':'')+
     (ag.prof.length?'<div class="opf">'+ag.prof.map(function(x){return '<div><span>'+x.k+'</span><i><b style="width:'+x.v/5*100+'%"></b></i><span>'+x.v.toFixed(1)+'</span></div>'}).join('')+'</div>':'')+
     infoHtml(sel)+(c[3]?'<p class="gen">'+esc(c[3])+'</p>':'')+
-    '<section class="sec"><h3>'+(WHO==='me'?'내가 마신 원두':'우리가 마신 원두')+'</h3>'+
+    (!OBTF_AUTH.get()?'':'<section class="sec"><h3>'+(WHO==='me'?'내가 마신 원두':'우리가 마신 원두')+'</h3>'+
       (R.cafes.length||R.notes.length?'<ul class="beans">'+
         R.cafes.map(rvHtml).join('')+R.notes.map(noteHtml).join('')+'</ul>'
       :'<p class="empty-s">아직 마셔 보지 않았어요.</p>')+
-    '</section>'+
+    '</section>')+
     (flv.length?'<section class="sec"><h3>자주 느낀 향미</h3><div class="fbar">'+flv.map(function(f){return '<div><span>'+esc(flavorEn(f)||f)+(flavorEn(f)?'<small>'+esc(f)+'</small>':'')+'</span><i><b style="width:'+(fc[f]/max*100)+'%"></b></i><span>'+fc[f]+'</span></div>'}).join('')+'</div></section>':'')+
     (regsAll.length?'<section class="sec"><h3>주요 세부 산지</h3><div class="chips">'+regsAll.map(function(r){return '<span class="chip'+(R.regions[r]?' on':'')+'">'+esc(r)+'</span>'}).join('')+'</div></section>':'');
 }

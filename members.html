@@ -2069,11 +2069,11 @@ var OINFO={
 '사우디아라비아':['900–2,000m',['견과류','과일향'],1,0,'내추럴','10–1월',[16,17,15]]};
 var LV={a:['','낮음','보통','높음'],b:['','가벼움','보통','묵직함']};
 /* 달성 배지: 산지 수로 열려요 */
-var BADGE=[[1,'첫 산지'],[3,'취향 발견'],[5,'커피 여행자'],[10,'산지 탐험가'],[20,'벨트 횡단'],[30,'월드 테이스터'],[40,'세계 일주']];
+var BADGE=[[3,'취향 발견'],[5,'커피 여행자'],[8,'산지 탐험가'],[11,'벨트 횡단'],[14,'월드 테이스터']];
 function pgHtml(o){var p=Math.round(o.n/o.t*100),nx=BADGE.filter(function(b){return b[0]>o.n})[0];
   return '<div class="pg-t"><'+o.h+'>'+o.title+'</'+o.h+'><span class="pg-n">'+o.n+'<small> / '+o.t+'곳 · '+p+'%</small></span></div>'+
     '<div class="pg-b" role="img" aria-label="'+o.t+'곳 중 '+o.n+'곳"><b style="width:'+o.n/o.t*100+'%"></b>'+(o.avg!=null?'<i style="left:'+Math.min(100,o.avg/o.t*100)+'%"></i>':'')+'</div>'+
-    '<p class="pg-k">'+(nx?'<span>다음 배지 <b>'+nx[1]+'</b>까지 '+(nx[0]-o.n)+'곳</span>':'<span><b>모든 산지를 마셨어요!</b></span>')+(o.avg!=null?'<span>전체 회원 평균 <b>'+o.avg.toFixed(1)+'곳</b></span>':'')+'</p>'}
+    '<p class="pg-k">'+(nx?'<span>다음 배지 <b>'+nx[1]+'</b>까지 '+(nx[0]-o.n)+'곳</span>':'<span><b>'+(o.n<o.t?'산지 배지를 모두 모았어요!':'모든 산지를 마셨어요!')+'</b></span>')+(o.avg!=null?'<span>전체 회원 평균 <b>'+o.avg.toFixed(1)+'곳</b></span>':'')+'</p>'}
 var CONT_OF={'에티오피아':'af','케냐':'af','탄자니아':'af','르완다':'af','부룬디':'af','우간다':'af','말라위':'af',
   '콜롬비아':'la','브라질':'la','페루':'la','에콰도르':'la','볼리비아':'la','과테말라':'la','코스타리카':'la','파나마':'la','엘살바도르':'la','온두라스':'la','니카라과':'la','멕시코':'la','도미니카 공화국':'la','자메이카':'la',
   '미국 하와이':'as','예멘':'as','인도네시아':'as','파푸아뉴기니':'as','동티모르':'as','인도':'as','베트남':'as','태국':'as','미얀마':'as','중국':'as',
@@ -2082,24 +2082,24 @@ var CONT_OF={'에티오피아':'af','케냐':'af','탄자니아':'af','르완다
    [이름, 단위, 색, 아이콘, [[기준, 배지 이름]…]] */
 var BG={
  org:['산지','곳','#A67512','<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.8 6 3.8 9s-.8 6-3.8 9c-3-3-3.8-6-3.8-9S9 6 12 3"/>',BADGE],
- cont:['대륙','곳','#2F6F73','<path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3zM9 4v13M15 7v13"/>',[[1,'첫 대륙'],[2,'바다 건너'],[3,'세 대륙의 맛']]],
- cup:['시음','번','#7A4B32','<path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v2.5M12.500 3v2.5"/>',[[1,'첫 한 잔'],[10,'열 잔의 기록'],[30,'서른 잔의 여유'],[50,'쉰 잔의 깊이'],[100,'백 잔의 향기']]],
- bean:['원두','종','#8A5A1E','<ellipse cx="12" cy="12" rx="6.500" ry="9" transform="rotate(35 12 12)"/><path d="M16.500 5.500c-1 4-3 4.500-4.500 6.500s-1.500 4-4.500 6.500"/>',[[3,'원두 한 줌'],[10,'원두 서랍'],[25,'원두 도서관'],[50,'원두 박물관']]],
- flav:['향미','가지','#8E2F5C','<path d="M12 12c0-4 2-7 0-9-2 2 0 5 0 9zM12 12c3.500-2 7-1.500 7.800-4.500C17 6.800 15.500 10 12 12zM12 12c3.500 2 5 5.200 7.800 4.500C19 13.500 15.500 14 12 12zM12 12c0 4-2 7 0 9 2-2 0-5 0-9zM12 12c-3.500 2-7 1.500-7.800 4.500C7 17.200 8.500 14 12 12zM12 12C8.500 10 7 6.800 4.200 7.500 5 10.500 8.500 10 12 12z"/>',[[5,'향의 시작'],[15,'향미 수집가'],[30,'향미 사전']]],
- fam:['향미 계열','계열','#B0567A','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.500"/><path d="M12 3v5.500M12 15.500V21M3 12h5.500M15.500 12H21"/>',[[3,'향미 산책'],[5,'향미 탐구'],[8,'향미의 고리']]],
- proc:['가공 방식','가지','#5E7F2B','<path d="M12 3c4 5 6 7.500 6 11a6 6 0 0 1-12 0c0-3.500 2-6 6-11zM9.500 14.500a2.500 2.500 0 0 0 2.500 2.500"/>',[[1,'가공의 발견'],[2,'물과 햇볕'],[4,'가공 연구가']]],
- roast:['로스팅','단계','#A23B2A','<path d="M12 3c1 4 5 5.500 5 10.500A5 5 0 0 1 12 19a5 5 0 0 1-5-5.500c0-2 1-3 2-4 .5 1.500 1 2 1.800 2.200C10.500 9 10.500 6 12 3zM6 21.500h12"/>',[[1,'첫 로스팅'],[3,'불의 온도'],[5,'로스팅 스펙트럼']]],
- brew:['추출 방식','가지','#3F5F8A','<path d="M5 5h14l-5 7v2h-4v-2zM8 21h8M12 16.500v2"/>',[[1,'첫 추출'],[3,'손맛 실험'],[5,'추출의 달인']]],
- cafe:['카페','곳','#B8620C','<path d="M12 21c4.500-5 7-8 7-11a7 7 0 0 0-14 0c0 3 2.500 6 7 11z"/><circle cx="12" cy="10" r="2.500"/>',[[1,'첫 카페'],[5,'카페 산책'],[10,'카페 지도'],[20,'카페 탐험가']]],
- gear:['장비','개','#5F625C','<path d="M7 4h10l-1.500 6h-7zM8.500 10L7 20h10l-1.500-10M17 6h2.500v6"/>',[[1,'첫 장비'],[3,'홈카페 시작'],[7,'장비 애호가']]],
- act:['활동','회','#6B4C86','<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 5a3.300 3.300 0 0 1 0 6.300M18 14.500c2.300.7 3.500 2.700 3.500 5.500"/>',[[1,'첫 모임'],[5,'반가운 얼굴'],[10,'모임의 단골'],[20,'원두쓰리포 터줏대감']]],
- note:['한 줄 소감','개','#74551B','<path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 3L8 18.800zM14.500 6l3 3M12 20h8"/>',[[1,'첫 문장'],[10,'꼼꼼한 기록가'],[30,'커피 에세이']]],
- mon:['기록한 달','달','#2F6F73','<rect x="4" y="5" width="16" height="15" rx="2.500"/><path d="M4 10h16M8.500 3v4M15.500 3v4M9 15l2 2 4-4"/>',[[1,'첫 달'],[3,'한 계절의 커피'],[6,'반년의 습관'],[12,'사계절 커피']]]};
+ cont:['대륙마다','곳','#2F6F73','<path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3zM9 4v13M15 7v13"/>',[[1,'세 대륙의 맛'],[2,'대륙 탐험가'],[3,'세계의 균형']]],
+ cup:['시음','번','#7A4B32','<path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v2.5M12.500 3v2.5"/>',[[1,'첫 한 잔'],[5,'다섯 잔의 설렘'],[10,'열 잔의 기록'],[20,'스무 잔의 여유'],[30,'서른 잔의 깊이']]],
+ bean:['원두','종','#8A5A1E','<ellipse cx="12" cy="12" rx="6.500" ry="9" transform="rotate(35 12 12)"/><path d="M16.500 5.500c-1 4-3 4.500-4.500 6.500s-1.500 4-4.500 6.500"/>',[[5,'원두 한 줌'],[10,'원두 서랍'],[15,'원두 도서관'],[20,'원두 박물관']]],
+ flav:['향미','가지','#8E2F5C','<path d="M12 12c0-4 2-7 0-9-2 2 0 5 0 9zM12 12c3.500-2 7-1.500 7.800-4.500C17 6.800 15.500 10 12 12zM12 12c3.500 2 5 5.200 7.800 4.500C19 13.500 15.500 14 12 12zM12 12c0 4-2 7 0 9 2-2 0-5 0-9zM12 12c-3.500 2-7 1.500-7.800 4.500C7 17.200 8.500 14 12 12zM12 12C8.500 10 7 6.800 4.200 7.500 5 10.500 8.500 10 12 12z"/>',[[10,'향의 시작'],[16,'향미 수집가'],[22,'향미 사전']]],
+ fam:['향미 계열','계열','#B0567A','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.500"/><path d="M12 3v5.500M12 15.500V21M3 12h5.500M15.500 12H21"/>',[[5,'향미 산책'],[6,'향미 탐구'],[7,'향미의 고리']]],
+ proc:['가공 방식','가지','#5E7F2B','<path d="M12 3c4 5 6 7.500 6 11a6 6 0 0 1-12 0c0-3.500 2-6 6-11zM9.500 14.500a2.500 2.500 0 0 0 2.500 2.500"/>',[[3,'물과 햇볕'],[4,'가공 연구가']]],
+ roast:['로스팅','단계','#A23B2A','<path d="M12 3c1 4 5 5.500 5 10.500A5 5 0 0 1 12 19a5 5 0 0 1-5-5.500c0-2 1-3 2-4 .5 1.500 1 2 1.800 2.200C10.500 9 10.500 6 12 3zM6 21.500h12"/>',[[3,'불의 온도'],[4,'로스팅 스펙트럼']]],
+ brew:['추출 방식','가지','#3F5F8A','<path d="M5 5h14l-5 7v2h-4v-2zM8 21h8M12 16.500v2"/>',[[3,'손맛 실험'],[4,'추출의 달인']]],
+ cafe:['카페','곳','#B8620C','<path d="M12 21c4.500-5 7-8 7-11a7 7 0 0 0-14 0c0 3 2.500 6 7 11z"/><circle cx="12" cy="10" r="2.500"/>',[[3,'카페 산책'],[6,'카페 지도'],[10,'카페 탐험가'],[14,'카페 백과']]],
+ gear:['장비','개','#5F625C','<path d="M7 4h10l-1.500 6h-7zM8.500 10L7 20h10l-1.500-10M17 6h2.500v6"/>',[[2,'홈카페 시작'],[4,'장비 애호가'],[6,'장비 연구소']]],
+ act:['활동','회','#6B4C86','<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 5a3.300 3.300 0 0 1 0 6.300M18 14.500c2.300.7 3.500 2.700 3.500 5.500"/>',[[3,'반가운 얼굴'],[7,'모임의 단골'],[14,'원두쓰리포 터줏대감']]],
+ note:['한 줄 소감','개','#74551B','<path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 3L8 18.800zM14.500 6l3 3M12 20h8"/>',[[5,'한 줄의 시작'],[10,'꼼꼼한 기록가'],[15,'커피 에세이']]],
+ mon:['기록한 달','달','#2F6F73','<rect x="4" y="5" width="16" height="15" rx="2.500"/><path d="M4 10h16M8.500 3v4M15.500 3v4M9 15l2 2 4-4"/>',[[3,'한 계절의 커피'],[6,'반년의 습관'],[12,'사계절 커피']]]};
 function badgeVals(ts,items,ac){
   function u(l){var s={};l.forEach(function(x){if(has(x))s[String(x).trim()]=1});return Object.keys(s)}
   var ks=koSet(items,ts),cs=MY.cms.filter(function(c){return c.d.author_id===meA().id}),br=[],pr=[],cf=[],fl=u([].concat.apply([],ts.all.map(function(x){return x.f})));
   cs.forEach(function(c){if(has(c.d.brew))br.push(c.d.brew);(c.d.beans||[]).forEach(function(b){if(!b)return;br.push(b.brew);pr.push(b.process||(reportById(b.review_id)||{}).process)});var rv=reportById(c.rid);if(rv&&rv.kind==='review')pr.push(rv.process);if(c.rid.indexOf('ct_')===0)cf.push(c.rid.slice(3));else if(c.d.cafe)cf.push(c.d.cafe.id||c.d.cafe.name)});
-  return {org:ks.length,cont:u(ks.map(function(k){return CONT_OF[k]})).length,cup:ts.all.filter(function(x){return !x.u}).length,bean:ts.n,flav:fl.length,fam:u(fl.map(function(t){var g=fGroup(t);return g>-1?'g'+g:''})).length,proc:u(pr).length,roast:u(ts.l.map(function(x){return x.r})).length,brew:u(br).length,cafe:u(cf).length,
+  return {org:ks.length,cont:Math.min.apply(null,['af','la','as'].map(function(c){return ks.filter(function(k){return CONT_OF[k]===c}).length})),cup:ts.all.filter(function(x){return !x.u}).length,bean:ts.n,flav:fl.length,fam:u(fl.map(function(t){var g=fGroup(t);return g>-1?'g'+g:''})).length,proc:u(pr).length,roast:u(ts.l.map(function(x){return x.r})).length,brew:u(br).length,cafe:u(cf).length,
     gear:u(items.filter(function(x){return x.k==='gear'}).map(function(x){return x.t})).length,act:ac.length,note:items.filter(function(x){return x.part!=='post'&&has(x.n)}).length,mon:u(items.map(function(x){return String(x.day||'').slice(0,7)})).length}}
 /* 메달: 딴 배지는 색과 리본, 아직이면 회색 */
 var MDN=0,MDP=(function(){var p='';for(var i=0;i<128;i++){var a=i/128*Math.PI*2,r=27.5+1.5*Math.cos(a*16);p+=(i?'L':'M')+(32+r*Math.sin(a)).toFixed(1)+' '+(32-r*Math.cos(a)).toFixed(1)}return p+'z'})();
@@ -2111,7 +2111,7 @@ function medal(b,on){var c=on?b[2]:'#E9E7E3',id='md'+(++MDN);
     (on?'<g clip-path="url(#'+id+'c)"><path class="sh" d="M26 0h9L27 64h-9z" fill="#fff"/></g>':'')+'</svg>'}
 function badgeList(ts,items,ac){var V=badgeVals(ts,items,ac);return Object.keys(BG).map(function(k){var b=BG[k],n=V[k],on=b[4].filter(function(x){return n>=x[0]}),nx=b[4][on.length];return {k:k,b:b,n:n,lv:on.length,cur:on[on.length-1],nx:nx,p:nx?Math.min(1,n/nx[0]):1}})}
 /* 새 배지: 이 기기에서 마지막으로 본 뒤에 딴 것. 처음이면 표시하지 않아요 */
-function badgeNew(l,save){var K='obtf.badge.'+meA().id,o=null,r={};try{o=JSON.parse(localStorage.getItem(K))}catch(e){}
+function badgeNew(l,save){var K='obtf.badge2.'+meA().id,o=null,r={};try{o=JSON.parse(localStorage.getItem(K))}catch(e){}
   if(o)l.forEach(function(x){if(x.lv>(o[x.k]||0))r[x.k]=1});if(save||!o){var s={};l.forEach(function(x){s[x.k]=x.lv});try{localStorage.setItem(K,JSON.stringify(s))}catch(e){}}return r}
 function badgeSum(l){return [l.reduce(function(s,x){return s+x.lv},0),l.reduce(function(s,x){return s+x.b[4].length},0)]}
 function badgeTop(l,N){return l.slice().sort(function(a,b){return (N[b.k]||0)-(N[a.k]||0)||(b.lv>0)-(a.lv>0)||b.lv/b.b[4].length-a.lv/a.b[4].length||b.p-a.p})}

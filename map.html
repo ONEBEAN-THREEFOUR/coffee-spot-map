@@ -886,9 +886,9 @@ input[type="date"],input[type="month"]{-webkit-appearance:none;appearance:none;t
 .wr2 b{display:block;font-size:16px;font-weight:700}.wr2 small{display:block;margin-top:3px;font-size:13px;color:var(--grey)}
 .wa{list-style:none;margin:14px 0 0;padding:0;border-top:1px solid var(--rule)}.wa li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--rule-2);font-size:15px}.wa li:last-child{border-bottom:0;padding-bottom:0}.wa small{display:block;font-size:13px;color:var(--grey)}.wa .btn{flex:none;text-decoration:none;white-space:nowrap}
 .wr>p{margin:14px 0 0;font-size:14px;line-height:1.6;color:var(--grey)}
-/* 회원 전용 잠금 */
-.lockg{display:none}html.locked .lockg{display:flex;align-items:center;min-height:calc(100dvh - var(--hdr,56px));padding:40px 20px}html.locked main,html.locked .view,html.locked .sheet,html.locked .sheet-foot{display:none!important}html.locked body{overflow:auto!important}
-.lockg>div{width:min(420px,100%);margin:0 auto}.lockg h1{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(44px,11vw,56px);line-height:1}.lockg h1 em{font-style:italic}.lockg p{margin:14px 0 26px;font-size:16px;line-height:1.7;color:var(--grey)}.lockg p+div{display:flex;flex-wrap:wrap;gap:8px}
+/* 로그인 전 기본 지도 */
+html.guest #tabs,html.guest #sortRow,html.guest .srch-row,html.guest .mlist-toggle,html.guest #paneFoot,html.guest #list,html.guest .cards{display:none!important}html.guest #asideTop .gbar{margin-bottom:14px}
+.gbar{display:none}html.guest .gbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;margin-top:14px;padding:14px 16px;border:1px solid var(--rule);border-radius:16px;background:#fff;font-size:15px;line-height:1.5}.gbar span{flex:1 1 180px}
 </style>
 </head>
 <body class="view-map">
@@ -1009,14 +1009,14 @@ input[type="date"],input[type="month"]{-webkit-appearance:none;appearance:none;t
   /* 회원 전용 읽기: 로그인한 회원만 데이터를 받아요. 로그인 전에는 요청도 보내지 않아요 */
   function post(fn,qs,a){return fetch(URL_+'/rest/v1/rpc/'+fn+(qs?'?'+qs:''),{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({p_token:a.token}),cache:'no-store'})}
   function done(r){if(r.ok)return r.json();return r.text().then(function(t){if(/28000|로그인이 필요/.test(t))clear();throw new Error('HTTP '+r.status)})}
-  window.OBTF_READ=function(path){var a=get();if(!a)return new Promise(function(){});var i=path.indexOf('?'),t=i<0?path:path.slice(0,i);
+  window.OBTF_READ=function(path){var a=get();if(!a)return Promise.resolve([]);var i=path.indexOf('?'),t=i<0?path:path.slice(0,i);
     return post('obtf_read_'+t,i<0?'':path.slice(i+1),a).then(function(r){
       if(r.status!==404)return done(r);
       /* 서버 설정(member-only.sql)을 실행하기 전에는 예전 방식으로 읽어요 */
       return fetch(URL_+'/rest/v1/'+path,{headers:{apikey:KEY,Accept:'application/json'},cache:'no-store'}).then(done)})};
-  window.OBTF_MEMBERS=function(){var a=get();if(!a)return new Promise(function(){});return post('obtf_read_members','',a).then(function(r){return r.status===404?rpc('get_members',{}):done(r)})};
+  window.OBTF_MEMBERS=function(){var a=get();if(!a)return Promise.resolve([]);return post('obtf_read_members','',a).then(function(r){return r.status===404?rpc('get_members',{}):done(r)})};
   /* 로그인하지 않으면 화면을 잠가요. 로그인·로그아웃하면 새로 열어요 */
-  var LK=!get();if(LK)document.documentElement.classList.add('locked');
+  var LK=!get();if(LK)document.documentElement.classList.add('guest');
   document.addEventListener('obtf-auth',function(){if(LK===!!get())location.reload()});
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-lock]');if(b)open(b.getAttribute('data-lock'))});
 
@@ -1026,8 +1026,6 @@ input[type="date"],input[type="month"]{-webkit-appearance:none;appearance:none;t
 })();
 </script>
 
-
-<section class="lockg"><div><h1>Members <em>Only</em></h1><p>카페 지도와 방문 기록은 로그인한 회원만 볼 수 있어요.</p><div><button class="btn pri" type="button" data-lock="login">로그인</button><button class="btn" type="button" data-lock="apply">가입 신청</button></div></div></section>
 
 <main class="app">
   <aside class="aside" aria-label="카페 목록">
@@ -1040,6 +1038,7 @@ input[type="date"],input[type="month"]{-webkit-appearance:none;appearance:none;t
         </div>
       </div>
       <p class="sub">우리가 다녀온 카페와 로스터리</p>
+<div class="gbar"><span>로그인하면 카페와 방문 기록을 볼 수 있어요.</span><button class="btn sm pri" type="button" data-lock="login">로그인</button></div>
 <div class="srch-row">
       <label class="search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -1399,15 +1398,18 @@ function sampleCafes(){
       taste:{aroma:4,acidity:4,sweetness:3,nuttiness:2,body:2,overall:4},created_at:new Date(now-1000).toISOString()})
   ];
 }
-var store=lsGet(STORE_KEY);
+/* 로그인 전에는 이 기기에 남은 기록도 보여 주지 않고, 지우거나 덮어쓰지도 않아요 */
+var GUEST=!OBTF_AUTH.get();
+var store=GUEST?{version:1,cafes:[]}:lsGet(STORE_KEY);
 if(!store||!Array.isArray(store.cafes)){store={version:1,company:CONFIG.DEFAULT_COMPANY,cafes:sampleCafes()};lsSet(STORE_KEY,store)}
 store.company=CONFIG.DEFAULT_COMPANY; /* 회사 위치 고정: 무역센터 */
 store.cafes=store.cafes.map(normalizeCafe);
 var ui=lsGet(UI_KEY)||{};
 var state={filter:'all',query:'',sort:ui.sort||'near',selectedId:null,detailOpen:false,settingCompany:false,view:'map',numbers:{}};
-function persist(){lsSet(STORE_KEY,store);return true} /* 기기 캐시 */
+function persist(){if(!GUEST)lsSet(STORE_KEY,store);return true} /* 기기 캐시 */
 var ONLINE=false,editPin=null,localOnly=[];
 function loadRemote(silent){
+  if(GUEST)return Promise.resolve();
   return DB.get('cafes?select=id,data,created_at&order=created_at.asc').then(function(rows){
     var server=rows.map(function(r){var c=normalizeCafe(r.data);c.id=r.id;c.is_sample=false;return c});
     var ids={};server.forEach(function(c){ids[c.id]=1});
