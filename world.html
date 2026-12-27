@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>World Bean Map — ONE BEAN, THREE FOUR</title>
 <meta name="description" content="우리가 마신 원두의 산지. ONE BEAN, THREE FOUR">
-<meta name="theme-color" content="#FBFAF7">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%231B1916'/%3E%3Ccircle cx='32' cy='32' r='13' fill='%23A3362B'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -590,6 +590,172 @@ html,body{height:auto}
 .beans .cn-p{color:var(--ok)}
 .gone{font-size:12px;font-weight:400;color:var(--grey);margin-left:4px}
 </style>
+<style id="ui2">
+/* ================= 화면 정리: 흰 카드 · 둥근 칸 · 금색 별점 (모든 페이지 공통) ================= */
+:root{--paper:#FFFFFF;--bg:#F8F8F7;--ink:#141312;--ink-2:#33302D;--grey:#5F5C58;--rule:#E4E3E1;--rule-2:#EFEEEC;--map:#F1F0EE;--ph:#ECEBE8;--soft:#F7F7F6;--pill:#ECECEB;--gold:#A9813A;--star:#B78F45;--r1:12px;--r2:18px;--r3:22px}
+body,.view,.sheet,.aside,.list,.d-bar{background:var(--bg)}
+body::before{background:var(--bg)}
+.hdr{background:#fff;border-bottom-color:var(--rule)}
+.auth-btn{border-radius:999px;border-color:var(--rule);background:#fff}.auth-btn.on{background:var(--ink);border-color:var(--ink);color:#fff}
+/* 버튼 */
+.btn,.sq{border-radius:var(--r1);border-color:#D6D4D1;background:#fff}
+.btn:hover,.sq:hover{background:var(--pill);color:var(--ink);border-color:#C9C7C3}
+.btn.pri,.btn.pri:hover{border-color:var(--cherry);color:#fff}
+.btn.pri{background:var(--cherry)}
+.xbtn{border-radius:50%!important;border-color:var(--rule)}.xbtn:hover{background:var(--pill);color:var(--ink)}
+/* 입력칸: 둥근 상자 하나로 통일 */
+.in,.ta,.field select,.crow select,.irow select,.ipay select,.cm-pick select,.search{border:1px solid #DAD8D5!important;border-radius:var(--r1)!important;background-color:#fff!important;padding-left:14px!important;padding-right:14px!important;min-height:50px}
+.field select,.crow select,.irow select,.ipay select,.cm-pick select{appearance:none;-webkit-appearance:none;padding-right:34px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235F5C58' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 12px center!important;background-size:15px!important;text-overflow:ellipsis}
+.in:focus,.ta:focus,.field select:focus,.irow select:focus,.search:focus-within{border-color:var(--ink)!important;box-shadow:0 0 0 1px var(--ink);outline:none}
+.ta{padding-top:12px!important;padding-bottom:12px!important}
+.rbar .rq .in{padding-left:40px!important;background-position:12px center!important;background-repeat:no-repeat!important}
+.search input{min-height:0;border:0!important;box-shadow:none!important}
+.amt-in,.in.won{padding-left:10px!important;padding-right:10px!important}
+.field>span,.field>label>span{font-size:14px;font-weight:500;color:var(--grey)}.field>span em{color:var(--cherry)}
+.bt-more .in,.bt-more select{height:50px!important}
+input[type="date"],input[type="month"]{-webkit-appearance:none;appearance:none;text-align:left}
+.sort{padding:9px 32px 9px 14px;border:1px solid var(--rule);border-radius:999px;background-color:#fff;background-position:right 12px center;font-size:13.5px}
+/* 고르기 */
+.seg{padding:4px;gap:4px;border:0!important;border-radius:14px;background:var(--pill)}
+.seg button,.seg label,.seg span{border:0!important;border-radius:10px;background:transparent;color:var(--grey)}
+.seg button[aria-pressed="true"],.seg input:checked+span{background:#fff!important;color:var(--ink)!important;font-weight:600;box-shadow:0 1px 3px rgba(20,19,18,.14)}
+#f_type.seg{grid-template-columns:repeat(3,1fr)}
+.fchips button,.srcf button,.bt-c,.flv,.chip{border-radius:999px!important}
+.fchips button[aria-pressed="true"],.srcf button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.whof,.mlist-toggle{border:0!important;border-radius:999px;padding:3px;background:var(--pill)}
+.whof button,.mlist-toggle button{border-radius:999px!important;background:transparent!important;color:var(--grey)}
+.whof button[aria-pressed="true"],.mlist-toggle button[aria-pressed="true"]{background:#fff!important;color:var(--ink)!important;font-weight:600;box-shadow:0 1px 3px rgba(20,19,18,.14)}
+.ev-n button,.dots button{border-radius:10px;border-color:var(--rule)}
+.ev-row{border-bottom-color:var(--rule-2)}
+/* 별점은 금색 */
+.rs .on,.ev-q button.on,.rl-s svg{color:var(--star)}.rl-s{color:var(--ink)}
+.bt-l b,.ssp b,.my-r .s,.cm-li .sc1,.bev,.bev strong,.osc b,.cc,.my-dl em,.cmp td.a{color:var(--gold)!important}
+.ev-avg b{color:var(--gold)}
+.ev-bars i b,.opf i b,.sc-bars i b{background:var(--star)}.ev-bars i,.opf i,.sc-bars i{height:6px;border-radius:3px;background:var(--pill);overflow:hidden}
+.ev-bars i b,.opf i b,.sc-bars i b{border-radius:3px}
+/* 표시 */
+.sb{border:0;border-radius:999px;padding:3px 10px;background:var(--pill);color:var(--ink-2)}.sb.on{background:var(--ink);color:#fff}
+.felt span,.tst-f span{background:var(--pill);color:var(--ink-2);border:0;border-radius:999px}
+.felt span{background:#F6EAE6;color:var(--cherry)}
+.plan-tag{border-radius:999px;height:26px;padding:0 11px}
+/* 입력 카드 (방문 기록·평가) */
+.cm-form#cmForm{padding:24px 22px 0;border:1px solid var(--rule)!important;border-radius:var(--r3);background:#fff;gap:0}
+.cm-form#cmForm>.r{padding:14px 0 18px}
+#cmForm>.ev-sec>.ev-hd h4{font-size:22px;letter-spacing:-.02em}
+.kindr{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 18px;padding-bottom:18px;border-bottom:1px solid var(--rule);font-size:15px;color:var(--grey)}.kindr .sb{margin:0;font-size:14px;padding:5px 14px;font-weight:600}
+#cmForm .ev-q{margin:14px 0 8px -6px}#cmForm .fd{margin-top:8px}
+#btBox .ev-hd h4,#evForm .ev-hd h4{font-size:18px}
+.bt-card{margin-top:14px!important;padding:18px 16px 16px!important;border:0!important;border-radius:var(--r2);background:var(--soft)}
+#btBox .bt-card+.bt-pick{border-top:0;padding-top:0}
+.bt-t b{font-size:18px}
+.bt-lb{font-size:14px;margin-top:18px!important}
+.fw-q{margin-top:4px}
+.lk{padding:16px;border:0;border-radius:var(--r2);background:var(--soft)}
+.npl,.dup{border-radius:var(--r1)}
+/* 저장한 원두 기록 */
+.bl{display:block;margin-top:10px;padding:16px;border-radius:var(--r2);background:var(--soft)}
+.bl>b{display:block;font-size:17px;font-weight:700;line-height:1.4}.bl>b a{color:inherit;text-decoration:none}.bl>b a:hover{text-decoration:underline;text-underline-offset:4px}
+.bl>small{display:block;margin-top:2px;font-size:14px;color:var(--grey)}.bl .rating{margin-top:8px}
+.bl-t{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.bl-t span{padding:4px 12px;border-radius:999px;background:#F6EAE6;color:var(--cherry);font-size:13.5px;font-weight:600}
+.bl>p{margin:10px 0 0;font-size:15px;line-height:1.65;color:var(--ink-2)}
+/* 기록 목록 */
+.cm-list:not([style]){display:grid;gap:12px}
+.cm-list:not([style])>li{padding:18px;border:1px solid var(--rule);border-radius:var(--r2);background:#fff}
+.cm-name{font-size:16px}.cm-menu{font-size:16px;font-weight:600}
+.cm-empty,.empty-s,#app .none{padding:20px 18px!important;border:1px dashed #D6D4D1!important;border-radius:var(--r2);background:transparent}
+.tl>.cm-empty{border:0!important}
+/* 상세 화면: 묶음마다 카드 */
+.v-bar{background:var(--bg);border-bottom-color:var(--rule)}.v-in{padding-top:28px}
+.v-in>.sec,.d-body>.sec{margin-top:16px;padding:22px 20px;border:1px solid var(--rule);border-radius:var(--r3);background:#fff}
+.v-in>#cmSec,.d-body>#cmSec{padding:0;border:0;background:none;margin-top:32px}
+.sec h3{font-size:18px;font-weight:700}
+.v-in>#cmSec>.cm-list[style]{padding:2px 18px!important;border:1px solid var(--rule);border-radius:var(--r3);background:#fff}.cm-li:last-child{border-bottom:0}
+.vlist li:last-child,.vis li:last-child,.cmp tr:last-child>*{border-bottom:0}
+.vscore,.score{border:1px solid var(--rule)!important;border-radius:var(--r2);background:#fff;padding:18px!important}.score{padding:0 18px!important}
+.v-foot{border-top-color:var(--rule)}
+.gal .main,.gal .thumbs button,.d-photos .a,.item .th,.rl-p,.rthumb,.pe img,.drop .thumb{border-radius:14px}
+.sc-sum{border-radius:var(--r2)}.cmp{padding:0 16px;border:1px solid var(--rule);border-radius:var(--r2);background:#fff}.cmp th:first-child{background:#fff}
+.d-body>details.fd{padding:6px 18px;border:1px solid var(--rule)!important;border-radius:var(--r2);background:#fff}
+.d-photos .a{border-radius:var(--r3)}
+/* 목록 행 → 카드 */
+.tl{display:grid;gap:12px;margin-top:14px}
+.tl .row-a{padding:20px;border:1px solid var(--rule);border-radius:var(--r2);background:#fff;transition:border-color .2s,box-shadow .2s}
+.tl .row-a:hover{border-color:#C9C7C3;box-shadow:0 2px 10px rgba(20,19,18,.05)}
+.list:not(.has-detail){display:grid;gap:10px;padding-top:14px}
+.list:not(.has-detail) .item{padding:16px;border:1px solid var(--rule);border-radius:var(--r2);background:#fff}
+.list:not(.has-detail) .item:hover{border-color:#C9C7C3}.aside{border-right-color:var(--rule)}
+.plan-card{margin-top:12px;padding:22px 20px;border:1px solid var(--rule);border-radius:var(--r3);background:#fff}
+.ftabs,.rbar,.cm-g,.tabs,.ctabs{border-top:0!important;border-color:var(--rule)!important}
+.intro{padding-top:40px}.intro h1{font-size:clamp(36px,5vw,64px)}
+/* 창 */
+.modal{border:0;border-radius:var(--r3);background:var(--bg);overflow:hidden;box-shadow:0 20px 60px rgba(20,19,18,.22)}
+.m-foot{border-top-color:var(--rule);background:#fff}
+.m-body>.block,.m-body .panel>.block{padding:20px;border:1px solid var(--rule)!important;border-radius:var(--r2);background:#fff}
+.m-body>.block+.block,.m-body .panel>.block+.block,.panel+.panel{margin-top:12px}
+.block h3{font-size:18px;font-weight:700}
+.pmap{border-color:var(--rule);border-radius:var(--r1);overflow:hidden}.results{border-color:var(--rule);border-radius:var(--r1)}
+/* 지도 */
+.zoom,.wzoom,.legend,.wleg,.setco{border-color:var(--rule);border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(20,19,18,.08)}.zoom button+button,.wzoom button+button{border-top-color:var(--rule)}
+.mapbox{border-color:var(--rule)!important}.card{border-color:var(--rule)!important;border-radius:var(--r2);overflow:hidden;box-shadow:0 2px 10px rgba(20,19,18,.1)}
+.sheet-foot{background:#fff;border-top-color:var(--rule)}
+.world{border:1px solid var(--rule)!important;border-radius:var(--r3);overflow:hidden;background:#fff;margin-top:14px}.wmap{border-color:var(--rule)!important}
+.beans li{padding:16px;margin-top:10px;border:0;border-radius:var(--r2);background:var(--soft)}.beans .bevs li{padding:6px 0;margin:0;background:none;border-radius:0}
+/* 홈 */
+.hl,.hm,.hs .dash-n+*{border-top-color:var(--rule)}.hl{padding:4px 20px;border:1px solid var(--rule);border-radius:var(--r3);background:#fff}.hl .hr:last-child{border-bottom:0}
+.hm{padding:4px 20px;border:1px solid var(--rule);border-radius:var(--r3);background:#fff}.hm a:last-child{border-bottom:0}
+.hs{padding:18px 20px 4px;border:1px solid var(--rule);border-radius:var(--r3);background:#fff}.hs .hr:last-child{border-bottom:0}.dash-n{border-bottom-color:var(--rule)}
+/* 회원 */
+#app .my-h,#app .sec-h{border-bottom:0;padding-bottom:10px;margin-top:36px}
+#app .my-l:not(.bare),#app .exp{padding:0 18px;border:1px solid var(--rule);border-radius:var(--r2);background:#fff}#app .my-l>li:last-child,#app .exp>li:last-child{border-bottom:0}
+#app .exp:has(>.none),#app .exp:empty{padding:0;border:0;background:none}
+#app .my-st{gap:10px;border:0}#app .my-st button{padding:16px!important;border:1px solid var(--rule);border-radius:var(--r2);background:#fff}.my-st b{font-size:32px}
+#app .sum{border:1px solid var(--rule);border-radius:var(--r3);background:#fff;padding:24px 20px;margin-top:12px}
+#app .my-dl{padding:2px 18px;border:1px solid var(--rule);border-radius:var(--r2);background:#fff}.my-dl dt:last-of-type,.my-dl dd:last-of-type{border-bottom:0}
+.toast{border-radius:14px}
+@media (max-width:860px){
+  .modal:not(.confirm){border-radius:var(--r3) var(--r3) 0 0}.m-body{padding-left:14px;padding-right:14px}
+  .m-body>.block,.m-body .panel>.block{padding:18px 16px}
+  .sheet .cm-form#cmForm{margin:16px 0 0;padding:22px 18px 0;border-radius:var(--r3)}.sheet .cm-form#cmForm>.r,.cm-form#cmForm>.r{margin:0 -18px;padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));border-radius:0 0 var(--r3) var(--r3);background:#fff}
+  .cm-form#cmForm{padding:22px 18px 0}
+  .sheet:has(#cmForm){padding-bottom:20px}
+  .page,.v-in{padding-left:16px;padding-right:16px}.sheet .d-body{padding:18px 16px 32px}.wrap{padding-left:16px;padding-right:16px}
+  .sheet .d-photos{padding:12px 16px 0}.v-bar{padding:0 16px}
+  .list:not(.has-detail){padding-left:16px;padding-right:16px}
+  .tl .row-a{padding:18px 16px}
+  .intro{padding-top:26px}
+}
+@media print{.sec,.modal{border:0}}
+/* ---------- 산지 달성·취향 ---------- */
+.pg{margin-top:12px;padding:22px 20px;border:1px solid var(--rule);border-radius:var(--r3);background:#fff}
+.pg-t{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}.pg-t h2,.pg-t h3{margin:0;font-family:var(--ko);font-size:18px;font-weight:700;letter-spacing:-.01em}
+.pg-n{font-family:var(--en);font-size:34px;font-weight:500;line-height:1;white-space:nowrap}.pg-n small{font-size:15px;color:var(--grey);font-weight:400}
+.pg-b{position:relative;height:12px;margin:16px 0 8px;border-radius:6px;background:var(--pill)}.pg-b b{position:absolute;inset:0 auto 0 0;min-width:0;border-radius:6px;background:var(--star);transition:width .6s var(--ease)}
+.pg-b i{position:absolute;top:-4px;width:2px;height:20px;margin-left:-1px;border-radius:1px;background:var(--ink)}
+.pg-k{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;margin:0;font-size:14px;color:var(--grey)}.pg-k b{color:var(--ink);font-weight:600}
+.pg-c{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}.pg-c div{padding:12px;border-radius:14px;background:var(--soft);font-size:13.5px;color:var(--grey)}.pg-c b{display:block;margin-top:2px;font-family:var(--en);font-size:19px;font-weight:500;color:var(--ink)}.pg-c b small{font-size:13px;color:var(--grey);font-weight:400}
+.bdg{display:flex;gap:8px;margin:16px -20px 0;padding:0 20px 2px;overflow-x:auto;scrollbar-width:none}.bdg::-webkit-scrollbar{display:none}
+.bdg span{flex:none;padding:7px 13px;border-radius:999px;border:1px dashed #CFCDC9;font-size:13.5px;color:#77736E;white-space:nowrap}.bdg span.on{border:1px solid transparent;background:#F6EEDD;color:#74551B;font-weight:600}
+.lock{margin:14px 0 0;padding:16px;border-radius:14px;background:var(--soft);font-size:15px;line-height:1.65;color:var(--ink-2)}
+.say{margin:14px 0 0;font-size:19px;font-weight:700;line-height:1.5;letter-spacing:-.01em}
+.vs{display:grid;gap:14px;margin-top:18px}.vs>div{display:grid;grid-template-columns:52px minmax(0,1fr) 34px;gap:6px 12px;align-items:center;font-size:14.5px}
+.vs .bar{position:relative;height:10px;border-radius:5px;background:var(--pill)}.vs .bar b{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--star)}.vs .bar i{position:absolute;top:-4px;width:2px;height:18px;margin-left:-1px;background:var(--ink)}
+.vs em{font-style:normal;font-family:var(--en);text-align:right}.vs small{grid-column:2/4;margin-top:-4px;font-size:13px;color:var(--grey)}
+.key{display:flex;gap:16px;margin:14px 0 0;font-size:13px;color:var(--grey)}.key span{display:inline-flex;align-items:center;gap:6px}.key i{width:14px;height:8px;border-radius:4px;background:var(--star)}.key i.a{width:2px;height:14px;background:var(--ink)}
+.ft2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.ft2>div{padding:14px;border-radius:14px;background:var(--soft)}.ft2 h4{margin:0 0 8px;font-size:13.5px;font-weight:500;color:var(--grey)}.ft2 p{margin:0;font-size:15px;font-weight:600;line-height:1.6}
+.rec{display:block;margin-top:10px;padding:16px;border-radius:var(--r2);background:var(--soft);color:inherit;text-decoration:none}.rec b{display:block;font-size:17px;font-weight:700}.rec small{display:block;margin-top:2px;font-size:14px;color:var(--grey)}.rec p{margin:8px 0 0;font-size:14.5px;line-height:1.6;color:var(--ink-2)}.rec:hover b{text-decoration:underline;text-underline-offset:4px}
+.oi{margin-top:16px;padding:18px 16px;border-radius:var(--r2);background:var(--soft)}.oi .bl-t{margin:0 0 14px}.oi .bl-t span{background:#fff;color:var(--ink-2)}
+.oi dl{display:grid;grid-template-columns:76px minmax(0,1fr);gap:9px 12px;margin:0;font-size:14.5px}.oi dt{color:var(--grey)}.oi dd{margin:0}.oi .na{color:#8A867F}
+.oi details{margin-top:12px;font-size:13px;color:var(--grey)}.oi summary{min-height:32px;cursor:pointer}.oi details a{color:inherit;text-underline-offset:3px}
+/* ---------- 다듬기 ---------- */
+.rbar .srcf button[aria-pressed="true"]{background:none;border-color:transparent;color:var(--ink)}
+.rsub{gap:10px 16px;padding:12px 0 0;align-items:center}#rmon{margin-top:12px}.rsub #rmon{margin:0}
+.sort-row{padding-top:10px!important;padding-bottom:10px!important}.sort-row .sort,.tabs .sort{padding-left:14px!important;padding-right:30px!important}
+.sec h3{margin-bottom:8px}.v-in .sec .lead{margin-top:4px}.vlist li:last-child,.vis li:last-child{padding-bottom:0}
+#cmForm{margin:16px 0}.cm-new{margin:10px 0 16px}
+#prog:not([hidden])~.world{margin-top:14px}
+@media (max-width:860px){#cmForm .bt-more{gap:12px 10px}}
+@media (max-width:860px){.m-body .row{gap:0}.m-body .row>.field,.m-body .field{margin-bottom:16px}.m-body .row+.row{margin-top:0}.m-body .row:last-child>.field:last-child{margin-bottom:0}}
+</style>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><symbol id="i-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/> <path d="M2 12h20"/></symbol><symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/> <circle cx="12" cy="10" r="3"/></symbol><symbol id="i-clipboard-list" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/> <path d="M12 11h4"/> <path d="M12 16h4"/> <path d="M8 11h.01"/> <path d="M8 16h.01"/></symbol><symbol id="i-notebook-pen" viewBox="0 0 24 24"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/> <path d="M2 6h4"/> <path d="M2 10h4"/> <path d="M2 14h4"/> <path d="M2 18h4"/> <path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/> <path d="M16 3.128a4 4 0 0 1 0 7.744"/> <path d="M22 21v-2a4 4 0 0 0-3-3.87"/> <circle cx="9" cy="7" r="4"/></symbol><symbol id="i-bean" viewBox="0 0 24 24"><path d="M10.165 6.598C9.954 7.478 9.64 8.36 9 9c-.64.64-1.521.954-2.402 1.165A6 6 0 0 0 8 22c7.732 0 14-6.268 14-14a6 6 0 0 0-11.835-1.402Z"/> <path d="M5.341 10.62a4 4 0 1 0 5.279-5.28"/></symbol><symbol id="i-store" viewBox="0 0 24 24"><path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"/> <path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244"/> <path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"/></symbol><symbol id="i-coffee" viewBox="0 0 24 24"><path d="M10 2v2"/> <path d="M14 2v2"/> <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/> <path d="M6 2v2"/></symbol><symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/> <path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/> <path d="M12 5v14"/></symbol><symbol id="i-square-pen" viewBox="0 0 24 24"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/> <path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6"/> <path d="M14 11v6"/> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/> <path d="M3 6h18"/> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol><symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/> <path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/> <rect x="6" y="14" width="12" height="8" rx="1"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/> <rect x="2" y="4" width="20" height="16" rx="2"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 15V3"/> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/> <path d="m7 10 5 5 5-5"/></symbol><symbol id="i-message-circle" viewBox="0 0 24 24"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M12 17V7"/> <path d="M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8"/> <path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v3"/> <path d="M16 2v3"/> <rect x="3" y="3" width="18" height="18" rx="2"/> <path d="M3 9h18"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></symbol><symbol id="i-droplets" viewBox="0 0 24 24"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/> <path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/></symbol><symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/> <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/> <circle cx="12" cy="13" r="3"/></symbol><symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10"/> <path d="M7 17 17 7"/></symbol></svg>
@@ -719,6 +885,7 @@ html,body{height:auto}
     </div>
     <div><div class="tally" id="tally"></div><div class="whof" id="whof" role="group" aria-label="누구의 기록" hidden><button type="button" data-who="all" aria-pressed="true">전체 회원</button><button type="button" data-who="me" aria-pressed="false">나</button></div></div>
   </section>
+  <section class="pg" id="prog" aria-label="산지 달성" hidden></section>
   <div class="tabs ctabs" id="ctabs" role="group" aria-label="대륙"></div>
   <section class="world" aria-label="세계 원두 지도">
     <div class="wmap" id="wmap">
@@ -841,6 +1008,59 @@ var COUNTRIES=[
   ['잠비아','Zambia',[31.2,-10.2],''],
   ['사우디아라비아','Saudi Arabia',[42.9,17.6],'자잔 지역에서 재배돼요.']
 ];
+/* ===== 산지 특성 자료 (공개 자료 정리, 2026.12) =====
+   [고도, 대표 향미, 산미(1 낮음·2 보통·3 높음·0 정보 부족), 바디감(1 가벼움·2 보통·3 묵직·0), 가공, 수확 시기, 출처 번호]
+   나라 전체의 일반적인 경향이에요. 출처에 없거나 서로 다른 항목은 비워 두고 화면에서 ‘정보 부족’으로 보여요. */
+var OSRC={1:['Coffee Infos 산지 목록','https://coffee-infos.com/en/origins'],2:['Coffee Rambler 수확 달력','https://www.coffeerambler.com/harvest-calendar'],3:['Origin & Cup 산지 지도','https://originandcup.com/origin/coffee-map'],4:['Coffee Parchment 수확 달력','https://coffeeparchment.coffee/guides/coffee-harvest-calendar/'],5:['Online Coffee Guide 생산국 목록','https://www.onlinecoffeeguide.com/origins/coffee-producing-countries'],6:['JavaPresse 아시아·아라비아','https://www.javapresse.com/blogs/buying-coffee/coffee-origins-101-asia-and-arabia'],7:['JavaPresse 아프리카','https://javapresse.com/blogs/buying-coffee/coffee-origins-101-africa'],8:['Genuine Origin 산지 안내','https://blog.genuineorigin.com/coffee-101/coffee-origin-flavors-a-buyers-guide-to-sourcing-green-coffee/'],9:['RYO Coffee 산지별 맛','https://ryocoffee.co.za/pages/bean-origins-and-their-flavours'],10:['Blackout Coffee 산지 개요','https://www.blackoutcoffee.com/blogs/the-reading-room/coffees-of-the-world-overview'],11:['Coffee Flavor Profiles by Origin','https://forcoffeelovers.org/coffee-beans/coffee-flavor-profiles-by-origin/'],12:['Coffee Rocks 아프리카','https://coffee-rocks.co.uk/africa.html'],13:['Colipse 아프리카 커피','https://colipsecoffee.com/blogs/coffee/african'],14:['French Settlement 산지 비교','https://fsroastingco.com/complete-guide-to-coffee-origins/'],15:['Khawlani Coffee Beans (위키백과)','https://en.wikipedia.org/wiki/Khawlani_Coffee_Beans'],16:['House of Saud 사우디 커피','https://houseofsaud.com/travel/saudi-coffee-culture/'],17:['Brewlogy Khawlani','https://brewlogy.com/beans/khawlani/'],18:['Jaques Coffee 마리바','https://jaquescoffee.com.au/blogs/news/mareeba-the-heart-of-australian-coffee-country'],19:['Bun Coffee 호주산 원두','https://www.buncoffee.com.au/products/100-australian-grown-coffee'],20:['Keith Lyons 쿠바','https://keithlyons.org/coffee-origins/cuba']};
+var OINFO={
+'에티오피아':['1,400–2,300m',['자스민','레몬','복숭아','블루베리','꽃향'],3,0,'워시드, 내추럴','10–1월',[1,3,2]],
+'콜롬비아':['1,200–2,300m',['사과','카라멜','흑설탕','오렌지','초콜릿'],2,0,'워시드','10–12월, 4–6월',[1,3,4]],
+'브라질':['600–1,400m',['초콜릿','견과류','카라멜','고소함'],1,3,'내추럴, 펄프드 내추럴','5–9월',[1,3,4]],
+'케냐':['1,300–2,100m',['베리','자몽','라임'],3,0,'워시드','10–12월, 4–7월',[1,3,4]],
+'과테말라':['1,300–2,000m',['초콜릿','향신료','카라멜','스모키','사과'],0,0,'워시드','11–3월',[1,3,2]],
+'코스타리카':['600–1,900m',['오렌지','초콜릿','흑설탕','카라멜'],3,0,'워시드, 허니','11–3월',[1,3,2]],
+'파나마':['1,200–2,000m',['자스민','복숭아','홍차','꽃향'],0,0,'워시드, 내추럴','12–3월',[1,3,2]],
+'인도네시아':['900–1,800m',['허브','초콜릿','향신료'],1,3,'습식 탈곡(길링 바사)','지역마다 다름',[1,3,4]],
+'예멘':['1,500–2,600m',['와인','초콜릿','향신료','블루베리'],0,0,'내추럴','10–3월',[1,3,2]],
+'미국 하와이':['200–900m',['견과류','단맛','산뜻함'],1,2,'워시드','9–1월',[1,3,9,2]],
+'자메이카':['910–1,700m',['견과류','허브','꽃향','단맛'],1,0,'워시드','8–1월',[1,3,9,2]],
+'르완다':['1,600–2,000m',['오렌지','복숭아','홍차','꽃향'],3,0,'워시드','3–7월',[1,7,2]],
+'온두라스':['1,000–1,800m',['초콜릿','카라멜','오렌지','다크 초콜릿'],2,2,'워시드','11–3월',[1,3,14,2]],
+'엘살바도르':['500–2,300m',['복숭아','초콜릿','카라멜','꽃향'],0,0,'','11–2월',[1,2]],
+'페루':['1,000–2,100m',['초콜릿','카라멜','꽃향','과일향'],2,2,'워시드','4–9월',[1,3,14,4]],
+'탄자니아':['1,100–2,100m',['베리','와인','꽃향','홍차'],0,0,'','7–12월',[1,4]],
+'부룬디':['1,600–2,000m',['베리','홍차','자스민','복숭아'],3,2,'워시드, 내추럴','3–7월',[1,7,8]],
+'니카라과':['1,000–1,700m',['초콜릿','흑설탕','허브','카라멜'],0,0,'','11–3월',[1,2]],
+'멕시코':['800–1,700m',['초콜릿','견과류','산뜻함','다크 초콜릿'],0,2,'','11–3월',[1,10,2]],
+'에콰도르':['1,400–2,100m',['꽃향','복숭아','자스민','홍차'],1,2,'워시드, 내추럴','3–11월',[1,11,10,5,2]],
+'볼리비아':['1,300–2,200m',['꽃향','꿀','견과류','산뜻함'],3,2,'워시드, 내추럴','5–9월',[1,10,5,2]],
+'우간다':['1,500–2,200m',['복숭아','초콜릿','꽃향','향신료'],3,3,'워시드, 내추럴','10–2월',[1,7,2]],
+'파푸아뉴기니':['1,400–2,000m',['과일향','초콜릿','허브','꽃향'],0,3,'워시드','4–9월',[1,8,4]],
+'베트남':['400–1,600m',['초콜릿','견과류','향신료','다크 초콜릿'],0,3,'내추럴','10–1월',[1,3,4]],
+'인도':['900–1,800m',['향신료','초콜릿','과일향','꽃향'],0,3,'워시드, 내추럴, 몬순','11–3월',[1,6,2]],
+'중국':['1,100–1,800m',['견과류','단맛','허브','초콜릿'],0,0,'','10–1월',[1,2]],
+'태국':['1,100–1,700m',['꽃향','꿀','견과류','자스민'],0,0,'워시드','11–2월',[1,6,2]],
+'동티모르':['1,100–1,500m',['초콜릿','견과류','향신료'],0,0,'워시드, 내추럴','5–9월',[1,5,2]],
+'미얀마':['1,000–1,600m',['초콜릿','오렌지','꿀','견과류'],3,1,'워시드, 내추럴','11–2월',[1,6,2]],
+'도미니카 공화국':['600–1,450m',['카카오 닙스','견과류','초콜릿','산뜻함'],0,0,'','10–2월',[1,2]],
+'말라위':['1,200–1,700m',['꿀','견과류','산뜻함'],3,2,'워시드','5–9월',[1,13,12,2]],
+'콩고민주공화국':['1,400–2,000m',['베리','딸기','꿀','홍차'],0,2,'워시드','3–7월, 9–1월',[1,8,2]],
+'대만':['800–1,600m',['홍차','꽃향','복숭아','꿀'],0,0,'','10–1월',[1,2]],
+'쿠바':['500–1,200m',['다크 초콜릿','단맛','향신료'],1,0,'','9–1월',[1,20,2]],
+'푸에르토리코':['750–1,100m',['초콜릿','견과류','카라멜','흑설탕'],1,2,'','8–1월',[1,9]],
+'호주':['400–900m',['초콜릿','견과류','단맛'],0,2,'','',[18,19,9]],
+'카메룬':['1,300–1,800m',['베리','향신료','초콜릿'],3,0,'워시드, 내추럴','10–3월',[1,11,5]],
+'짐바브웨':['900–1,700m',['와인','베리','초콜릿','산뜻함'],0,0,'','5–9월',[1,2]],
+'잠비아':['1,200–1,800m',['베리','초콜릿','흑설탕','꽃향'],0,3,'워시드','5–8월',[1,12,2]],
+'사우디아라비아':['900–2,000m',['견과류','과일향'],1,0,'내추럴','10–1월',[16,17,15]]};
+var LV={a:['','낮음','보통','높음'],b:['','가벼움','보통','묵직함']};
+/* 달성 배지: 산지 수로 열려요 */
+var BADGE=[[1,'첫 산지'],[3,'취향 발견'],[5,'커피 여행자'],[10,'산지 탐험가'],[20,'벨트 횡단'],[30,'월드 테이스터'],[40,'세계 일주']];
+function pgHtml(o){var p=Math.round(o.n/o.t*100),nx=BADGE.filter(function(b){return b[0]>o.n})[0];
+  return '<div class="pg-t"><'+o.h+'>'+o.title+'</'+o.h+'><span class="pg-n">'+o.n+'<small> / '+o.t+'곳 · '+p+'%</small></span></div>'+
+    '<div class="pg-b" role="img" aria-label="'+o.t+'곳 중 '+o.n+'곳"><b style="width:'+o.n/o.t*100+'%"></b>'+(o.avg!=null?'<i style="left:'+Math.min(100,o.avg/o.t*100)+'%"></i>':'')+'</div>'+
+    '<p class="pg-k">'+(nx?'<span>다음 배지 <b>'+nx[1]+'</b>까지 '+(nx[0]-o.n)+'곳</span>':'<span><b>모든 산지를 마셨어요!</b></span>')+(o.avg!=null?'<span>전체 회원 평균 <b>'+o.avg.toFixed(1)+'곳</b></span>':'')+'</p>'+
+    '<div class="bdg" aria-label="배지">'+BADGE.map(function(b){return '<span'+(o.n>=b[0]?' class="on"':'')+'>'+b[1]+' '+b[0]+'</span>'}).join('')+'</div>'}
 var CONT_OF={'에티오피아':'af','케냐':'af','탄자니아':'af','르완다':'af','부룬디':'af','우간다':'af','말라위':'af',
   '콜롬비아':'la','브라질':'la','페루':'la','에콰도르':'la','볼리비아':'la','과테말라':'la','코스타리카':'la','파나마':'la','엘살바도르':'la','온두라스':'la','니카라과':'la','멕시코':'la','도미니카 공화국':'la','자메이카':'la',
   '미국 하와이':'as','예멘':'as','인도네시아':'as','파푸아뉴기니':'as','동티모르':'as','인도':'as','베트남':'as','태국':'as','미얀마':'as','중국':'as',
@@ -971,10 +1191,21 @@ function evalsHtml(ev){
     '<details class="sm-d"'+(ev.length<4?' open':'')+'><summary>회원 평가 '+ev.length+'</summary><ul class="bevs">'+ev.map(function(n){return '<li><strong>'+esc(n.name)+goneTag(n.aid,n.name)+(n.total!=null?' '+n.total.toFixed(1):'')+'</strong><span>'+(n.rid?'활동':'개인')+(n.tags&&n.tags.length?' · <b class="ft">'+esc(n.tags.join(', '))+'</b>':'')+(n.line?' · '+esc(n.line):'')+'</span>'+(has(n.note)?'<span class="q">“'+esc(n.note)+'”</span>':'')+'</li>'}).join('')+'</ul>'+
     (links.length?'<span>활동 보고서 '+links.join(', ')+'</span>':'')+'</details>';
 }
+/* 마신 횟수: 회원·원두·날짜마다 한 번 (같은 날 개인·활동에 모두 적었으면 한 번) */
+function times(ko){var s={};V(ko).cafes.concat(V(ko).notes).forEach(function(x,i){(x.evals||[]).forEach(function(n){s[(n.aid||n.cid+n.name)+'|'+i+'|'+n.at.slice(0,10)]=1})});return Object.keys(s).length}
 function count(ko){var v=V(ko);return v.cafes.length+v.notes.length}
 var recorded;function reRec(){recorded=COUNTRIES.filter(function(c){return count(c[0])>0}).sort(function(a,b){return count(b[0])-count(a[0])});
   $('#tally').innerHTML='<b>'+recorded.length+'</b>/ '+COUNTRIES.length+' 산지'}
 reRec();
+/* 산지 달성: 내 기록과 전체 회원 평균만. 회원끼리 순위는 매기지 않아요 */
+function memberAvg(){var by={};COUNTRIES.forEach(function(c){var R=REC[c[0]];R.cafes.concat(R.notes).forEach(function(x){(x.evals||[]).forEach(function(n){if(n.aid)(by[n.aid]=by[n.aid]||{})[c[0]]=1})})});
+  var l=Object.keys(by).map(function(k){return Object.keys(by[k]).length});return l.length?l.reduce(function(a,b){return a+b},0)/l.length:null}
+function progPaint(){var el=$('#prog'),me=WHO==='me';el.hidden=!meId();$('#tally').hidden=!el.hidden;if(el.hidden)return;
+  el.innerHTML=pgHtml({h:'h2',title:me?'나의 세계 원두 지도':'우리 모임의 세계 원두 지도',n:recorded.length,t:COUNTRIES.length,avg:me?memberAvg():null})+
+    '<div class="pg-c">'+[['af','아프리카'],['la','중남미'],['as','아시아·태평양']].map(function(k){var l=COUNTRIES.filter(function(c){return CONT_OF[c[0]]===k[0]});return '<div>'+k[1]+'<b>'+l.filter(function(c){return count(c[0])}).length+'<small> / '+l.length+'</small></b></div>'}).join('')+'</div>'}
+function infoHtml(ko){var o=OINFO[ko];if(!o)return '';var na='<span class="na">정보 부족</span>';
+  return '<div class="oi"><div class="bl-t" aria-label="대표 향미">'+o[1].map(function(t){return '<span>'+esc(t)+'</span>'}).join('')+'</div><dl><dt>산미</dt><dd>'+(LV.a[o[2]]||na)+'</dd><dt>바디감</dt><dd>'+(LV.b[o[3]]||na)+'</dd><dt>재배 고도</dt><dd>'+esc(o[0])+'</dd><dt>가공</dt><dd>'+(esc(o[4])||na)+'</dd><dt>수확</dt><dd>'+(esc(o[5])||na)+'</dd></dl>'+
+    '<details><summary>자료 출처</summary>나라 전체의 일반적인 경향이라 원두마다 다를 수 있어요.<br>'+o[6].map(function(n){return '<a href="'+OSRC[n][1]+'" target="_blank" rel="noopener">'+esc(OSRC[n][0])+'</a>'}).join(', ')+'</details></div>'}
 function others(){return Object.keys(OREC).filter(function(k){return count(k)}).sort(function(a,b){return (a===NOORG)-(b===NOORG)||a.localeCompare(b)})}
 var cont='all';
 function inCont(ko){return cont==='all'||CONT_OF[ko]===cont}
@@ -1011,10 +1242,10 @@ function renderSide(){
   var regsAll=ORIGINS[sel]||[];
   el.innerHTML='<button type="button" class="back" data-back>‹ 전체 산지</button>'+
     '<h2 style="margin-top:8px">'+esc(en.split(' ').slice(0,-1).join(' '))+(en.indexOf(' ')>-1?' ':'')+'<em>'+esc(en.split(' ').slice(-1)[0])+'</em></h2>'+
-    '<p class="ko">'+esc(sel)+(count(sel)?' <span class="cc" style="margin-left:6px">기록 '+count(sel)+'</span>':'')+'</p>'+
+    '<p class="ko">'+esc(sel)+(count(sel)?' <span class="cc" style="margin-left:6px">원두 '+count(sel)+'종'+(times(sel)?' · '+times(sel)+'번 마심':'')+'</span>':'')+'</p>'+
     (ag.avg!=null?'<p class="osc"><b>'+ag.avg.toFixed(1)+'</b> / 5 · 평가 '+ag.n+'개'+(other&&other.avg!=null?' · '+(WHO==='me'?'전체':'나')+' '+other.avg.toFixed(1):'')+'</p>':'')+
     (ag.prof.length?'<div class="opf">'+ag.prof.map(function(x){return '<div><span>'+x.k+'</span><i><b style="width:'+x.v/5*100+'%"></b></i><span>'+x.v.toFixed(1)+'</span></div>'}).join('')+'</div>':'')+
-    (c[3]?'<p class="gen">'+esc(c[3])+'</p>':'')+
+    infoHtml(sel)+(c[3]?'<p class="gen">'+esc(c[3])+'</p>':'')+
     '<section class="sec"><h3>'+(WHO==='me'?'내가 마신 원두':'우리가 마신 원두')+'</h3>'+
       (R.cafes.length||R.notes.length?'<ul class="beans">'+
         R.cafes.map(rvHtml).join('')+R.notes.map(noteHtml).join('')+'</ul>'
@@ -1090,7 +1321,7 @@ function initMap(world){
   if(sel)select(sel,true);
 }
 /* 전체 회원 / 나 바꾸기 */
-function whoPaint(){var me=meId();$('#whof').hidden=!me;if(!me&&WHO==='me')WHO='all';VC={};$$('#whof [data-who]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-who')===WHO)});reRec();renderTabs();renderSide();
+function whoPaint(){var me=meId();$('#whof').hidden=!me;if(!me&&WHO==='me')WHO='all';VC={};$$('#whof [data-who]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-who')===WHO)});reRec();progPaint();renderTabs();renderSide();
   if(mapOK){var rn={};COUNTRIES.forEach(function(c){if(c[0]!=='미국 하와이'&&count(c[0]))rn[c[1]]=1});g.selectAll('path.land').classed('rec',function(d){return !!rn[d.properties.name]});pinsG.selectAll('g.pin-g').classed('rec',function(d){return !!count(d[0])}).attr('aria-label',function(d){return d[0]+(count(d[0])?' 기록 '+count(d[0]):'')});sizePins(curK)}}
 $('#whof').addEventListener('click',function(e){var b=e.target.closest('[data-who]');if(b){WHO=b.getAttribute('data-who');whoPaint()}});
 document.addEventListener('obtf-auth',whoPaint);

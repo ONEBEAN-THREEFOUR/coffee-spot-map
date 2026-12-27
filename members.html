@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Members — ONE BEAN, THREE FOUR</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#FBFAF7">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%231B1916'/%3E%3Ccircle cx='32' cy='32' r='13' fill='%23A3362B'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -767,6 +767,175 @@ html{scrollbar-gutter:stable;overflow-anchor:none}
 .fw-g button::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}.fw-g button[aria-pressed="true"]{color:var(--ink);font-weight:600;border-bottom-color:var(--c)}
 .fw-n button[aria-pressed="true"]{color:var(--c)!important;border-color:var(--c)!important;background:color-mix(in srgb,var(--c) 12%,var(--paper))!important}.fw-q{display:flex;gap:8px;align-items:flex-end}.fw-q .in{flex:1;min-width:0;height:44px}.fw-q .btn{min-height:44px}
 .gone{font-size:12px;font-weight:400;color:var(--grey);margin-left:4px;white-space:nowrap}
+</style>
+<style id="ui2">
+/* ================= 화면 정리: 흰 카드 · 둥근 칸 · 금색 별점 (모든 페이지 공통) ================= */
+:root{--paper:#FFFFFF;--bg:#F8F8F7;--ink:#141312;--ink-2:#33302D;--grey:#5F5C58;--rule:#E4E3E1;--rule-2:#EFEEEC;--map:#F1F0EE;--ph:#ECEBE8;--soft:#F7F7F6;--pill:#ECECEB;--gold:#A9813A;--star:#B78F45;--r1:12px;--r2:18px;--r3:22px}
+body,.view,.sheet,.aside,.list,.d-bar{background:var(--bg)}
+body::before{background:var(--bg)}
+.hdr{background:#fff;border-bottom-color:var(--rule)}
+.auth-btn{border-radius:999px;border-color:var(--rule);background:#fff}.auth-btn.on{background:var(--ink);border-color:var(--ink);color:#fff}
+/* 버튼 */
+.btn,.sq{border-radius:var(--r1);border-color:#D6D4D1;background:#fff}
+.btn:hover,.sq:hover{background:var(--pill);color:var(--ink);border-color:#C9C7C3}
+.btn.pri,.btn.pri:hover{border-color:var(--cherry);color:#fff}
+.btn.pri{background:var(--cherry)}
+.xbtn{border-radius:50%!important;border-color:var(--rule)}.xbtn:hover{background:var(--pill);color:var(--ink)}
+/* 입력칸: 둥근 상자 하나로 통일 */
+.in,.ta,.field select,.crow select,.irow select,.ipay select,.cm-pick select,.search{border:1px solid #DAD8D5!important;border-radius:var(--r1)!important;background-color:#fff!important;padding-left:14px!important;padding-right:14px!important;min-height:50px}
+.field select,.crow select,.irow select,.ipay select,.cm-pick select{appearance:none;-webkit-appearance:none;padding-right:34px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235F5C58' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 12px center!important;background-size:15px!important;text-overflow:ellipsis}
+.in:focus,.ta:focus,.field select:focus,.irow select:focus,.search:focus-within{border-color:var(--ink)!important;box-shadow:0 0 0 1px var(--ink);outline:none}
+.ta{padding-top:12px!important;padding-bottom:12px!important}
+.rbar .rq .in{padding-left:40px!important;background-position:12px center!important;background-repeat:no-repeat!important}
+.search input{min-height:0;border:0!important;box-shadow:none!important}
+.amt-in,.in.won{padding-left:10px!important;padding-right:10px!important}
+.field>span,.field>label>span{font-size:14px;font-weight:500;color:var(--grey)}.field>span em{color:var(--cherry)}
+.bt-more .in,.bt-more select{height:50px!important}
+input[type="date"],input[type="month"]{-webkit-appearance:none;appearance:none;text-align:left}
+.sort{padding:9px 32px 9px 14px;border:1px solid var(--rule);border-radius:999px;background-color:#fff;background-position:right 12px center;font-size:13.5px}
+/* 고르기 */
+.seg{padding:4px;gap:4px;border:0!important;border-radius:14px;background:var(--pill)}
+.seg button,.seg label,.seg span{border:0!important;border-radius:10px;background:transparent;color:var(--grey)}
+.seg button[aria-pressed="true"],.seg input:checked+span{background:#fff!important;color:var(--ink)!important;font-weight:600;box-shadow:0 1px 3px rgba(20,19,18,.14)}
+#f_type.seg{grid-template-columns:repeat(3,1fr)}
+.fchips button,.srcf button,.bt-c,.flv,.chip{border-radius:999px!important}
+.fchips button[aria-pressed="true"],.srcf button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.whof,.mlist-toggle{border:0!important;border-radius:999px;padding:3px;background:var(--pill)}
+.whof button,.mlist-toggle button{border-radius:999px!important;background:transparent!important;color:var(--grey)}
+.whof button[aria-pressed="true"],.mlist-toggle button[aria-pressed="true"]{background:#fff!important;color:var(--ink)!important;font-weight:600;box-shadow:0 1px 3px rgba(20,19,18,.14)}
+.ev-n button,.dots button{border-radius:10px;border-color:var(--rule)}
+.ev-row{border-bottom-color:var(--rule-2)}
+/* 별점은 금색 */
+.rs .on,.ev-q button.on,.rl-s svg{color:var(--star)}.rl-s{color:var(--ink)}
+.bt-l b,.ssp b,.my-r .s,.cm-li .sc1,.bev,.bev strong,.osc b,.cc,.my-dl em,.cmp td.a{color:var(--gold)!important}
+.ev-avg b{color:var(--gold)}
+.ev-bars i b,.opf i b,.sc-bars i b{background:var(--star)}.ev-bars i,.opf i,.sc-bars i{height:6px;border-radius:3px;background:var(--pill);overflow:hidden}
+.ev-bars i b,.opf i b,.sc-bars i b{border-radius:3px}
+/* 표시 */
+.sb{border:0;border-radius:999px;padding:3px 10px;background:var(--pill);color:var(--ink-2)}.sb.on{background:var(--ink);color:#fff}
+.felt span,.tst-f span{background:var(--pill);color:var(--ink-2);border:0;border-radius:999px}
+.felt span{background:#F6EAE6;color:var(--cherry)}
+.plan-tag{border-radius:999px;height:26px;padding:0 11px}
+/* 입력 카드 (방문 기록·평가) */
+.cm-form#cmForm{padding:24px 22px 0;border:1px solid var(--rule)!important;border-radius:var(--r3);background:#fff;gap:0}
+.cm-form#cmForm>.r{padding:14px 0 18px}
+#cmForm>.ev-sec>.ev-hd h4{font-size:22px;letter-spacing:-.02em}
+.kindr{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 18px;padding-bottom:18px;border-bottom:1px solid var(--rule);font-size:15px;color:var(--grey)}.kindr .sb{margin:0;font-size:14px;padding:5px 14px;font-weight:600}
+#cmForm .ev-q{margin:14px 0 8px -6px}#cmForm .fd{margin-top:8px}
+#btBox .ev-hd h4,#evForm .ev-hd h4{font-size:18px}
+.bt-card{margin-top:14px!important;padding:18px 16px 16px!important;border:0!important;border-radius:var(--r2);background:var(--soft)}
+#btBox .bt-card+.bt-pick{border-top:0;padding-top:0}
+.bt-t b{font-size:18px}
+.bt-lb{font-size:14px;margin-top:18px!important}
+.fw-q{margin-top:4px}
+.lk{padding:16px;border:0;border-radius:var(--r2);background:var(--soft)}
+.npl,.dup{border-radius:var(--r1)}
+/* 저장한 원두 기록 */
+.bl{display:block;margin-top:10px;padding:16px;border-radius:var(--r2);background:var(--soft)}
+.bl>b{display:block;font-size:17px;font-weight:700;line-height:1.4}.bl>b a{color:inherit;text-decoration:none}.bl>b a:hover{text-decoration:underline;text-underline-offset:4px}
+.bl>small{display:block;margin-top:2px;font-size:14px;color:var(--grey)}.bl .rating{margin-top:8px}
+.bl-t{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.bl-t span{padding:4px 12px;border-radius:999px;background:#F6EAE6;color:var(--cherry);font-size:13.5px;font-weight:600}
+.bl>p{margin:10px 0 0;font-size:15px;line-height:1.65;color:var(--ink-2)}
+/* 기록 목록 */
+.cm-list:not([style]){display:grid;gap:12px}
+.cm-list:not([style])>li{padding:18px;border:1px solid var(--rule);border-radius:var(--r2);background:#fff}
+.cm-name{font-size:16px}.cm-menu{font-size:16px;font-weight:600}
+.cm-empty,.empty-s,#app .none{padding:20px 18px!important;border:1px dashed #D6D4D1!important;border-radius:var(--r2);background:transparent}
+.tl>.cm-empty{border:0!important}
+/* 상세 화면: 묶음마다 카드 */
+.v-bar{background:var(--bg);border-bottom-color:var(--rule)}.v-in{padding-top:28px}
+.v-in>.sec,.d-body>.sec{margin-top:16px;padding:22px 20px;border:1px solid var(--rule);border-radius:var(--r3);background:#fff}
+.v-in>#cmSec,.d-body>#cmSec{padding:0;border:0;background:none;margin-top:32px}
+.sec h3{font-size:18px;font-weight:700}
+.v-in>#cmSec>.cm-list[style]{padding:2px 18px!important;border:1px solid var(--rule);border-radius:var(--r3);background:#fff}.cm-li:last-child{border-bottom:0}
+.vlist li:last-child,.vis li:last-child,.cmp tr:last-child>*{border-bottom:0}
+.vscore,.score{border:1px solid var(--rule)!important;border-radius:var(--r2);background:#fff;padding:18px!important}.score{padding:0 18px!important}
+.v-foot{border-top-color:var(--rule)}
+.gal .main,.gal .thumbs button,.d-photos .a,.item .th,.rl-p,.rthumb,.pe img,.drop .thumb{border-radius:14px}
+.sc-sum{border-radius:var(--r2)}.cmp{padding:0 16px;border:1px solid var(--rule);border-radius:var(--r2);background:#fff}.cmp th:first-child{background:#fff}
+.d-body>details.fd{padding:6px 18px;border:1px solid var(--rule)!important;border-radius:var(--r2);background:#fff}
+.d-photos .a{border-radius:var(--r3)}
+/* 목록 행 → 카드 */
+.tl{display:grid;gap:12px;margin-top:14px}
+.tl .row-a{padding:20px;border:1px solid var(--rule);border-radius:var(--r2);background:#fff;transition:border-color .2s,box-shadow .2s}
+.tl .row-a:hover{border-color:#C9C7C3;box-shadow:0 2px 10px rgba(20,19,18,.05)}
+.list:not(.has-detail){display:grid;gap:10px;padding-top:14px}
+.list:not(.has-detail) .item{padding:16px;border:1px solid var(--rule);border-radius:var(--r2);background:#fff}
+.list:not(.has-detail) .item:hover{border-color:#C9C7C3}.aside{border-right-color:var(--rule)}
+.plan-card{margin-top:12px;padding:22px 20px;border:1px solid var(--rule);border-radius:var(--r3);background:#fff}
+.ftabs,.rbar,.cm-g,.tabs,.ctabs{border-top:0!important;border-color:var(--rule)!important}
+.intro{padding-top:40px}.intro h1{font-size:clamp(36px,5vw,64px)}
+/* 창 */
+.modal{border:0;border-radius:var(--r3);background:var(--bg);overflow:hidden;box-shadow:0 20px 60px rgba(20,19,18,.22)}
+.m-foot{border-top-color:var(--rule);background:#fff}
+.m-body>.block,.m-body .panel>.block{padding:20px;border:1px solid var(--rule)!important;border-radius:var(--r2);background:#fff}
+.m-body>.block+.block,.m-body .panel>.block+.block,.panel+.panel{margin-top:12px}
+.block h3{font-size:18px;font-weight:700}
+.pmap{border-color:var(--rule);border-radius:var(--r1);overflow:hidden}.results{border-color:var(--rule);border-radius:var(--r1)}
+/* 지도 */
+.zoom,.wzoom,.legend,.wleg,.setco{border-color:var(--rule);border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(20,19,18,.08)}.zoom button+button,.wzoom button+button{border-top-color:var(--rule)}
+.mapbox{border-color:var(--rule)!important}.card{border-color:var(--rule)!important;border-radius:var(--r2);overflow:hidden;box-shadow:0 2px 10px rgba(20,19,18,.1)}
+.sheet-foot{background:#fff;border-top-color:var(--rule)}
+.world{border:1px solid var(--rule)!important;border-radius:var(--r3);overflow:hidden;background:#fff;margin-top:14px}.wmap{border-color:var(--rule)!important}
+.beans li{padding:16px;margin-top:10px;border:0;border-radius:var(--r2);background:var(--soft)}.beans .bevs li{padding:6px 0;margin:0;background:none;border-radius:0}
+/* 홈 */
+.hl,.hm,.hs .dash-n+*{border-top-color:var(--rule)}.hl{padding:4px 20px;border:1px solid var(--rule);border-radius:var(--r3);background:#fff}.hl .hr:last-child{border-bottom:0}
+.hm{padding:4px 20px;border:1px solid var(--rule);border-radius:var(--r3);background:#fff}.hm a:last-child{border-bottom:0}
+.hs{padding:18px 20px 4px;border:1px solid var(--rule);border-radius:var(--r3);background:#fff}.hs .hr:last-child{border-bottom:0}.dash-n{border-bottom-color:var(--rule)}
+/* 회원 */
+#app .my-h,#app .sec-h{border-bottom:0;padding-bottom:10px;margin-top:36px}
+#app .my-l:not(.bare),#app .exp{padding:0 18px;border:1px solid var(--rule);border-radius:var(--r2);background:#fff}#app .my-l>li:last-child,#app .exp>li:last-child{border-bottom:0}
+#app .exp:has(>.none),#app .exp:empty{padding:0;border:0;background:none}
+#app .my-st{gap:10px;border:0}#app .my-st button{padding:16px!important;border:1px solid var(--rule);border-radius:var(--r2);background:#fff}.my-st b{font-size:32px}
+#app .sum{border:1px solid var(--rule);border-radius:var(--r3);background:#fff;padding:24px 20px;margin-top:12px}
+#app .my-dl{padding:2px 18px;border:1px solid var(--rule);border-radius:var(--r2);background:#fff}.my-dl dt:last-of-type,.my-dl dd:last-of-type{border-bottom:0}
+.toast{border-radius:14px}
+@media (max-width:860px){
+  .modal:not(.confirm){border-radius:var(--r3) var(--r3) 0 0}.m-body{padding-left:14px;padding-right:14px}
+  .m-body>.block,.m-body .panel>.block{padding:18px 16px}
+  .sheet .cm-form#cmForm{margin:16px 0 0;padding:22px 18px 0;border-radius:var(--r3)}.sheet .cm-form#cmForm>.r,.cm-form#cmForm>.r{margin:0 -18px;padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));border-radius:0 0 var(--r3) var(--r3);background:#fff}
+  .cm-form#cmForm{padding:22px 18px 0}
+  .sheet:has(#cmForm){padding-bottom:20px}
+  .page,.v-in{padding-left:16px;padding-right:16px}.sheet .d-body{padding:18px 16px 32px}.wrap{padding-left:16px;padding-right:16px}
+  .sheet .d-photos{padding:12px 16px 0}.v-bar{padding:0 16px}
+  .list:not(.has-detail){padding-left:16px;padding-right:16px}
+  .tl .row-a{padding:18px 16px}
+  .intro{padding-top:26px}
+}
+@media print{.sec,.modal{border:0}}
+/* ---------- 산지 달성·취향 ---------- */
+.pg{margin-top:12px;padding:22px 20px;border:1px solid var(--rule);border-radius:var(--r3);background:#fff}
+.pg-t{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}.pg-t h2,.pg-t h3{margin:0;font-family:var(--ko);font-size:18px;font-weight:700;letter-spacing:-.01em}
+.pg-n{font-family:var(--en);font-size:34px;font-weight:500;line-height:1;white-space:nowrap}.pg-n small{font-size:15px;color:var(--grey);font-weight:400}
+.pg-b{position:relative;height:12px;margin:16px 0 8px;border-radius:6px;background:var(--pill)}.pg-b b{position:absolute;inset:0 auto 0 0;min-width:0;border-radius:6px;background:var(--star);transition:width .6s var(--ease)}
+.pg-b i{position:absolute;top:-4px;width:2px;height:20px;margin-left:-1px;border-radius:1px;background:var(--ink)}
+.pg-k{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;margin:0;font-size:14px;color:var(--grey)}.pg-k b{color:var(--ink);font-weight:600}
+.pg-c{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}.pg-c div{padding:12px;border-radius:14px;background:var(--soft);font-size:13.5px;color:var(--grey)}.pg-c b{display:block;margin-top:2px;font-family:var(--en);font-size:19px;font-weight:500;color:var(--ink)}.pg-c b small{font-size:13px;color:var(--grey);font-weight:400}
+.bdg{display:flex;gap:8px;margin:16px -20px 0;padding:0 20px 2px;overflow-x:auto;scrollbar-width:none}.bdg::-webkit-scrollbar{display:none}
+.bdg span{flex:none;padding:7px 13px;border-radius:999px;border:1px dashed #CFCDC9;font-size:13.5px;color:#77736E;white-space:nowrap}.bdg span.on{border:1px solid transparent;background:#F6EEDD;color:#74551B;font-weight:600}
+.lock{margin:14px 0 0;padding:16px;border-radius:14px;background:var(--soft);font-size:15px;line-height:1.65;color:var(--ink-2)}
+.say{margin:14px 0 0;font-size:19px;font-weight:700;line-height:1.5;letter-spacing:-.01em}
+.vs{display:grid;gap:14px;margin-top:18px}.vs>div{display:grid;grid-template-columns:52px minmax(0,1fr) 34px;gap:6px 12px;align-items:center;font-size:14.5px}
+.vs .bar{position:relative;height:10px;border-radius:5px;background:var(--pill)}.vs .bar b{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--star)}.vs .bar i{position:absolute;top:-4px;width:2px;height:18px;margin-left:-1px;background:var(--ink)}
+.vs em{font-style:normal;font-family:var(--en);text-align:right}.vs small{grid-column:2/4;margin-top:-4px;font-size:13px;color:var(--grey)}
+.key{display:flex;gap:16px;margin:14px 0 0;font-size:13px;color:var(--grey)}.key span{display:inline-flex;align-items:center;gap:6px}.key i{width:14px;height:8px;border-radius:4px;background:var(--star)}.key i.a{width:2px;height:14px;background:var(--ink)}
+.ft2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.ft2>div{padding:14px;border-radius:14px;background:var(--soft)}.ft2 h4{margin:0 0 8px;font-size:13.5px;font-weight:500;color:var(--grey)}.ft2 p{margin:0;font-size:15px;font-weight:600;line-height:1.6}
+.rec{display:block;margin-top:10px;padding:16px;border-radius:var(--r2);background:var(--soft);color:inherit;text-decoration:none}.rec b{display:block;font-size:17px;font-weight:700}.rec small{display:block;margin-top:2px;font-size:14px;color:var(--grey)}.rec p{margin:8px 0 0;font-size:14.5px;line-height:1.6;color:var(--ink-2)}.rec:hover b{text-decoration:underline;text-underline-offset:4px}
+.oi{margin-top:16px;padding:18px 16px;border-radius:var(--r2);background:var(--soft)}.oi .bl-t{margin:0 0 14px}.oi .bl-t span{background:#fff;color:var(--ink-2)}
+.oi dl{display:grid;grid-template-columns:76px minmax(0,1fr);gap:9px 12px;margin:0;font-size:14.5px}.oi dt{color:var(--grey)}.oi dd{margin:0}.oi .na{color:#8A867F}
+.oi details{margin-top:12px;font-size:13px;color:var(--grey)}.oi summary{min-height:32px;cursor:pointer}.oi details a{color:inherit;text-underline-offset:3px}
+/* ---------- 다듬기 ---------- */
+.rbar .srcf button[aria-pressed="true"]{background:none;border-color:transparent;color:var(--ink)}
+.rsub{gap:10px 16px;padding:12px 0 0;align-items:center}#rmon{margin-top:12px}.rsub #rmon{margin:0}
+.sort-row{padding-top:10px!important;padding-bottom:10px!important}.sort-row .sort,.tabs .sort{padding-left:14px!important;padding-right:30px!important}
+.sec h3{margin-bottom:8px}.v-in .sec .lead{margin-top:4px}.vlist li:last-child,.vis li:last-child{padding-bottom:0}
+#cmForm{margin:16px 0}.cm-new{margin:10px 0 16px}
+#prog:not([hidden])~.world{margin-top:14px}
+@media (max-width:860px){#cmForm .bt-more{gap:12px 10px}}
+@media (max-width:860px){.m-body .row{gap:0}.m-body .row>.field,.m-body .field{margin-bottom:16px}.m-body .row+.row{margin-top:0}.m-body .row:last-child>.field:last-child{margin-bottom:0}}
+.oq{margin:22px 0 4px;font-size:15px;font-weight:700}
+.ot a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;padding:12px 0;border-bottom:1px solid var(--rule-2);color:inherit;text-decoration:none;font-size:15px}.ot a:last-child{border-bottom:0;padding-bottom:0}
+.ot span{font-weight:600}.ot b{font-weight:600;font-variant-numeric:tabular-nums}.ot i{grid-column:1/-1;height:6px;border-radius:3px;background:var(--pill);overflow:hidden}.ot u{display:block;height:100%;border-radius:3px;background:var(--star)}.ot small{grid-column:1/-1;font-size:13px;color:var(--grey)}
 </style>
 </head>
 <body>
@@ -1782,8 +1951,8 @@ function rvOf(b,k){var v=reportById(b.review_id);if(v&&v.kind==='review')return 
   var l=REPORTS.filter(function(x){return x.kind==='review'&&(x.category==='gear'?'gear':'bean')===k&&flatM(x.title)===t&&!(has(b.origin)&&has(x.origin)&&b.origin!==x.origin)});return l.length===1?l[0]:null}
 function rvTo(b,k,x){var v=rvOf(b,k);return v?Object.assign({},x,{link:'review.html#r-'+encodeURIComponent(v.id),from:x.link}):x}
 /* 내 평가를 대상별로 한 줄씩: part는 평가 안의 자리(cafe, act, beans.0, gear.1), 비어 있으면 개인 리뷰 */
-function myItems(){
-  var me=meA(),out=[],seen={};
+function myItems(who){
+  var me=who||meA(),out=[],seen={};
   MY.cms.filter(function(c){return c.d.author_id===me.id}).forEach(function(c){
     var d=c.d,r=reportById(c.rid),e=encodeURIComponent;
     function add(k,t,sc,note,part,extra){var a=k==='old'?null:evAvg(k,sc);out.push(Object.assign({key:c.id+'|'+part,c:c,k:k,t:t,sc:sc||{},s:a,n:String(note||''),part:part,at:c.at,quick:true},extra))}
@@ -1809,35 +1978,135 @@ function locD(v){var d=new Date(v);return isNaN(d)?String(v||'').slice(0,10):d.g
 function acts(){return REPORTS.filter(function(r){return r.kind!=='review'}).sort(function(a,b){return reportDate(b).localeCompare(reportDate(a))})}
 function myActs(){var n=meA().name;return acts().filter(function(r){return namesOf(r.participants).indexOf(n)>-1})}
 function myTodo(){var id=meA().id,done={};MY.cms.forEach(function(c){if(c.d.author_id===id){done[c.rid]=1;if(has(c.d.act_id))done[c.d.act_id]=1}});return myActs().filter(function(r){return !done[r.id]})}
+/* ===== 산지 특성 자료 (공개 자료 정리, 2026.12) =====
+   [고도, 대표 향미, 산미(1 낮음·2 보통·3 높음·0 정보 부족), 바디감(1 가벼움·2 보통·3 묵직·0), 가공, 수확 시기, 출처 번호]
+   나라 전체의 일반적인 경향이에요. 출처에 없거나 서로 다른 항목은 비워 두고 화면에서 ‘정보 부족’으로 보여요. */
+var OSRC={1:['Coffee Infos 산지 목록','https://coffee-infos.com/en/origins'],2:['Coffee Rambler 수확 달력','https://www.coffeerambler.com/harvest-calendar'],3:['Origin & Cup 산지 지도','https://originandcup.com/origin/coffee-map'],4:['Coffee Parchment 수확 달력','https://coffeeparchment.coffee/guides/coffee-harvest-calendar/'],5:['Online Coffee Guide 생산국 목록','https://www.onlinecoffeeguide.com/origins/coffee-producing-countries'],6:['JavaPresse 아시아·아라비아','https://www.javapresse.com/blogs/buying-coffee/coffee-origins-101-asia-and-arabia'],7:['JavaPresse 아프리카','https://javapresse.com/blogs/buying-coffee/coffee-origins-101-africa'],8:['Genuine Origin 산지 안내','https://blog.genuineorigin.com/coffee-101/coffee-origin-flavors-a-buyers-guide-to-sourcing-green-coffee/'],9:['RYO Coffee 산지별 맛','https://ryocoffee.co.za/pages/bean-origins-and-their-flavours'],10:['Blackout Coffee 산지 개요','https://www.blackoutcoffee.com/blogs/the-reading-room/coffees-of-the-world-overview'],11:['Coffee Flavor Profiles by Origin','https://forcoffeelovers.org/coffee-beans/coffee-flavor-profiles-by-origin/'],12:['Coffee Rocks 아프리카','https://coffee-rocks.co.uk/africa.html'],13:['Colipse 아프리카 커피','https://colipsecoffee.com/blogs/coffee/african'],14:['French Settlement 산지 비교','https://fsroastingco.com/complete-guide-to-coffee-origins/'],15:['Khawlani Coffee Beans (위키백과)','https://en.wikipedia.org/wiki/Khawlani_Coffee_Beans'],16:['House of Saud 사우디 커피','https://houseofsaud.com/travel/saudi-coffee-culture/'],17:['Brewlogy Khawlani','https://brewlogy.com/beans/khawlani/'],18:['Jaques Coffee 마리바','https://jaquescoffee.com.au/blogs/news/mareeba-the-heart-of-australian-coffee-country'],19:['Bun Coffee 호주산 원두','https://www.buncoffee.com.au/products/100-australian-grown-coffee'],20:['Keith Lyons 쿠바','https://keithlyons.org/coffee-origins/cuba']};
+var OINFO={
+'에티오피아':['1,400–2,300m',['자스민','레몬','복숭아','블루베리','꽃향'],3,0,'워시드, 내추럴','10–1월',[1,3,2]],
+'콜롬비아':['1,200–2,300m',['사과','카라멜','흑설탕','오렌지','초콜릿'],2,0,'워시드','10–12월, 4–6월',[1,3,4]],
+'브라질':['600–1,400m',['초콜릿','견과류','카라멜','고소함'],1,3,'내추럴, 펄프드 내추럴','5–9월',[1,3,4]],
+'케냐':['1,300–2,100m',['베리','자몽','라임'],3,0,'워시드','10–12월, 4–7월',[1,3,4]],
+'과테말라':['1,300–2,000m',['초콜릿','향신료','카라멜','스모키','사과'],0,0,'워시드','11–3월',[1,3,2]],
+'코스타리카':['600–1,900m',['오렌지','초콜릿','흑설탕','카라멜'],3,0,'워시드, 허니','11–3월',[1,3,2]],
+'파나마':['1,200–2,000m',['자스민','복숭아','홍차','꽃향'],0,0,'워시드, 내추럴','12–3월',[1,3,2]],
+'인도네시아':['900–1,800m',['허브','초콜릿','향신료'],1,3,'습식 탈곡(길링 바사)','지역마다 다름',[1,3,4]],
+'예멘':['1,500–2,600m',['와인','초콜릿','향신료','블루베리'],0,0,'내추럴','10–3월',[1,3,2]],
+'미국 하와이':['200–900m',['견과류','단맛','산뜻함'],1,2,'워시드','9–1월',[1,3,9,2]],
+'자메이카':['910–1,700m',['견과류','허브','꽃향','단맛'],1,0,'워시드','8–1월',[1,3,9,2]],
+'르완다':['1,600–2,000m',['오렌지','복숭아','홍차','꽃향'],3,0,'워시드','3–7월',[1,7,2]],
+'온두라스':['1,000–1,800m',['초콜릿','카라멜','오렌지','다크 초콜릿'],2,2,'워시드','11–3월',[1,3,14,2]],
+'엘살바도르':['500–2,300m',['복숭아','초콜릿','카라멜','꽃향'],0,0,'','11–2월',[1,2]],
+'페루':['1,000–2,100m',['초콜릿','카라멜','꽃향','과일향'],2,2,'워시드','4–9월',[1,3,14,4]],
+'탄자니아':['1,100–2,100m',['베리','와인','꽃향','홍차'],0,0,'','7–12월',[1,4]],
+'부룬디':['1,600–2,000m',['베리','홍차','자스민','복숭아'],3,2,'워시드, 내추럴','3–7월',[1,7,8]],
+'니카라과':['1,000–1,700m',['초콜릿','흑설탕','허브','카라멜'],0,0,'','11–3월',[1,2]],
+'멕시코':['800–1,700m',['초콜릿','견과류','산뜻함','다크 초콜릿'],0,2,'','11–3월',[1,10,2]],
+'에콰도르':['1,400–2,100m',['꽃향','복숭아','자스민','홍차'],1,2,'워시드, 내추럴','3–11월',[1,11,10,5,2]],
+'볼리비아':['1,300–2,200m',['꽃향','꿀','견과류','산뜻함'],3,2,'워시드, 내추럴','5–9월',[1,10,5,2]],
+'우간다':['1,500–2,200m',['복숭아','초콜릿','꽃향','향신료'],3,3,'워시드, 내추럴','10–2월',[1,7,2]],
+'파푸아뉴기니':['1,400–2,000m',['과일향','초콜릿','허브','꽃향'],0,3,'워시드','4–9월',[1,8,4]],
+'베트남':['400–1,600m',['초콜릿','견과류','향신료','다크 초콜릿'],0,3,'내추럴','10–1월',[1,3,4]],
+'인도':['900–1,800m',['향신료','초콜릿','과일향','꽃향'],0,3,'워시드, 내추럴, 몬순','11–3월',[1,6,2]],
+'중국':['1,100–1,800m',['견과류','단맛','허브','초콜릿'],0,0,'','10–1월',[1,2]],
+'태국':['1,100–1,700m',['꽃향','꿀','견과류','자스민'],0,0,'워시드','11–2월',[1,6,2]],
+'동티모르':['1,100–1,500m',['초콜릿','견과류','향신료'],0,0,'워시드, 내추럴','5–9월',[1,5,2]],
+'미얀마':['1,000–1,600m',['초콜릿','오렌지','꿀','견과류'],3,1,'워시드, 내추럴','11–2월',[1,6,2]],
+'도미니카 공화국':['600–1,450m',['카카오 닙스','견과류','초콜릿','산뜻함'],0,0,'','10–2월',[1,2]],
+'말라위':['1,200–1,700m',['꿀','견과류','산뜻함'],3,2,'워시드','5–9월',[1,13,12,2]],
+'콩고민주공화국':['1,400–2,000m',['베리','딸기','꿀','홍차'],0,2,'워시드','3–7월, 9–1월',[1,8,2]],
+'대만':['800–1,600m',['홍차','꽃향','복숭아','꿀'],0,0,'','10–1월',[1,2]],
+'쿠바':['500–1,200m',['다크 초콜릿','단맛','향신료'],1,0,'','9–1월',[1,20,2]],
+'푸에르토리코':['750–1,100m',['초콜릿','견과류','카라멜','흑설탕'],1,2,'','8–1월',[1,9]],
+'호주':['400–900m',['초콜릿','견과류','단맛'],0,2,'','',[18,19,9]],
+'카메룬':['1,300–1,800m',['베리','향신료','초콜릿'],3,0,'워시드, 내추럴','10–3월',[1,11,5]],
+'짐바브웨':['900–1,700m',['와인','베리','초콜릿','산뜻함'],0,0,'','5–9월',[1,2]],
+'잠비아':['1,200–1,800m',['베리','초콜릿','흑설탕','꽃향'],0,3,'워시드','5–8월',[1,12,2]],
+'사우디아라비아':['900–2,000m',['견과류','과일향'],1,0,'내추럴','10–1월',[16,17,15]]};
+var LV={a:['','낮음','보통','높음'],b:['','가벼움','보통','묵직함']};
+/* 달성 배지: 산지 수로 열려요 */
+var BADGE=[[1,'첫 산지'],[3,'취향 발견'],[5,'커피 여행자'],[10,'산지 탐험가'],[20,'벨트 횡단'],[30,'월드 테이스터'],[40,'세계 일주']];
+function pgHtml(o){var p=Math.round(o.n/o.t*100),nx=BADGE.filter(function(b){return b[0]>o.n})[0];
+  return '<div class="pg-t"><'+o.h+'>'+o.title+'</'+o.h+'><span class="pg-n">'+o.n+'<small> / '+o.t+'곳 · '+p+'%</small></span></div>'+
+    '<div class="pg-b" role="img" aria-label="'+o.t+'곳 중 '+o.n+'곳"><b style="width:'+o.n/o.t*100+'%"></b>'+(o.avg!=null?'<i style="left:'+Math.min(100,o.avg/o.t*100)+'%"></i>':'')+'</div>'+
+    '<p class="pg-k">'+(nx?'<span>다음 배지 <b>'+nx[1]+'</b>까지 '+(nx[0]-o.n)+'곳</span>':'<span><b>모든 산지를 마셨어요!</b></span>')+(o.avg!=null?'<span>전체 회원 평균 <b>'+o.avg.toFixed(1)+'곳</b></span>':'')+'</p>'+
+    '<div class="bdg" aria-label="배지">'+BADGE.map(function(b){return '<span'+(o.n>=b[0]?' class="on"':'')+'>'+b[1]+' '+b[0]+'</span>'}).join('')+'</div>'}
+/* 산지 이름 맞추기 (예전에 직접 적은 표기까지) */
+var OALIAS={'하와이':'미국 하와이','코나':'미국 하와이','파푸아':'파푸아뉴기니','컬럼비아':'콜롬비아','콩고':'콩고민주공화국','사우디':'사우디아라비아','오스트레일리아':'호주','타이완':'대만','도미니카':'도미니카 공화국'};
+function koOf(t){t=String(t||'').trim();if(!t)return '';if(OINFO[t])return t;var k=Object.keys(OINFO).filter(function(x){return t.indexOf(x)>-1})[0];if(k)return k;k=Object.keys(OALIAS).filter(function(x){return t.indexOf(x)>-1})[0];return k?OALIAS[k]:''}
+function koSet(items,ts){var s={};ts.l.forEach(function(x){var k=koOf(x.o);if(k)s[k]=1});items.forEach(function(x){if(x.k==='bean'&&x.part==='post'&&has(x.n)){var k=koOf(x.c.d.origin);if(k)s[k]=1}});return Object.keys(s)}
+var TASTE_MIN=3;
+function avgN(a){a=a.filter(function(v){return v!=null&&isFinite(v)});return a.length?a.reduce(function(x,y){return x+y},0)/a.length:null}
+/* 전체 회원의 원두 평가를 같은 방법으로 모아서 평균만 써요. 회원별 순위나 이름은 보여 주지 않아요 */
+function groupTaste(){var ids={};MY.cms.forEach(function(c){if(c.d.author_id)ids[c.d.author_id]=1});
+  var all=[],org=[],bean={};Object.keys(ids).forEach(function(id){var it=myItems({id:id}),t=taste(it),n=koSet(it,t).length;if(n)org.push(n);t.all.forEach(function(x){all.push(x)});t.l.forEach(function(x){if(x.rid&&x.s!=null)(bean[x.rid]=bean[x.rid]||[]).push(x)})});
+  return {l:all,org:avgN(org),bean:bean}}
+var EK=[['aroma','향'],['acidity','산미'],['body','바디감'],['flavor','여운']];
+function scAvg(l,k){return avgN(l.map(function(x){var v=+(x.sc||{})[k];return v>=1?v:null}))}
+function topF(l){var m={};l.forEach(function(x){x.f.forEach(function(t){m[t]=(m[t]||0)+1})});return Object.keys(m).sort(function(a,b){return m[b]-m[a]})}
+function fGroup(t){for(var i=0;i<FGRP.length;i++)if(FGRP[i][2].indexOf(t)>-1||FGRP[i][0]===t)return i;return -1}
+function josa(w,a,b){var c=w.charCodeAt(w.length-1)-44032;return w+(c>=0&&c<11172&&c%28?a:b)}
+function analysis(ts,mine,G){
+  var need=TASTE_MIN-mine.length,good=ts.all.filter(function(x){return x.s!=null&&x.s>=4}),base=good.length?good:ts.all;
+  if(need>0)return '<p class="lock">서로 다른 산지 '+TASTE_MIN+'곳의 원두를 기록하면 취향 분석과 추천이 열려요.<br><b>'+need+'곳</b> 남았어요.</p>';
+  var ac=scAvg(base,'acidity'),bo=scAvg(base,'body'),tf=topF(base),a=[];
+  if(ac!=null&&ac>=3.7)a.push('산미가 또렷하고');else if(ac!=null&&ac<=2.3)a.push('산미가 부드럽고');
+  if(bo!=null&&bo>=3.7)a.push('바디감이 묵직하고');else if(bo!=null&&bo<=2.3)a.push('바디감이 가볍고');
+  var say=tf.length?a.join(' ')+(a.length?' ':'')+josa(tf.slice(0,2).join('·'),'이','가')+' 느껴지는 커피':a.length?a.join(' ').replace(/고$/,'')+' 커피':'';
+  say=say.replace('또렷하 ','또렷한 ').replace('부드럽 ','부드러운 ').replace('묵직하 ','묵직한 ').replace('가볍 ','가벼운 ');
+  var rows=[['별점',avgN(ts.all.map(function(x){return x.s})),avgN(G.l.map(function(x){return x.s}))]].concat(EK.map(function(k){return [k[1],scAvg(ts.all,k[0]),scAvg(G.l,k[0])]})).filter(function(x){return x[1]!=null});
+  var gf=topF(G.l).slice(0,3),mf=topF(ts.all).slice(0,3);
+  /* 산지별 마신 횟수와 평균. 같은 산지를 또 마시면 횟수와 평균에 더해져요 */
+  function byO(l){var o={};l.forEach(function(x){var k=koOf(x.o);if(k)(o[k]=o[k]||[]).push(x.s)});return o}
+  var mo=byO(ts.all),go=byO(G.l),ol=Object.keys(mo).sort(function(a,b){return mo[b].length-mo[a].length||(avgN(mo[b])||0)-(avgN(mo[a])||0)}).slice(0,5),mx=ol.length?mo[ol[0]].length:1;
+  var oh=ol.length?'<h4 class="oq">자주 마신 산지</h4><div class="ot">'+ol.map(function(k){var a=avgN(mo[k]),g=avgN(go[k]||[]);return '<a href="world.html#c='+encodeURIComponent(k)+'"><span>'+esc(k)+'</span><b>'+mo[k].length+'번</b><i><u style="width:'+mo[k].length/mx*100+'%"></u></i><small>'+(a!=null?'내 평점 '+a.toFixed(1):'별점 없음')+(g!=null?' · 전체 평균 '+g.toFixed(1):'')+'</small></a>'}).join('')+'</div>':'';
+  return (say?'<p class="say">'+esc(say)+(good.length?'에 높은 점수를 줬어요.':'를 자주 마셨어요.')+'</p>':'')+
+    (rows.length?'<div class="vs">'+rows.map(function(x){return '<div><span>'+x[0]+'</span><span class="bar"><b style="width:'+x[1]/5*100+'%"></b>'+(x[2]!=null?'<i style="left:'+x[2]/5*100+'%"></i>':'')+'</span><em>'+x[1].toFixed(1)+'</em>'+(x[2]!=null?'<small>전체 평균 '+x[2].toFixed(1)+'</small>':'')+'</div>'}).join('')+'</div><p class="key"><span><i></i>나</span><span><i class="a"></i>전체 회원 평균</span></p>':'<p class="lock">원두에 별점을 남기면 전체 회원 평균과 함께 볼 수 있어요.</p>')+
+    (mf.length||gf.length?'<div class="ft2"><div><h4>내가 자주 느낀 향미</h4><p>'+(esc(mf.join(', '))||'아직 없어요')+'</p></div><div><h4>전체 회원</h4><p>'+(esc(gf.join(', '))||'아직 없어요')+'</p></div></div>':'')+oh}
+/* 추천: 높게 평가한 원두의 향미·산미·바디감과 산지 자료를 맞춰 봐요 */
+function recoHtml(ts,mine,G){
+  if(mine.length<TASTE_MIN)return '';
+  var good=ts.all.filter(function(x){return x.s!=null&&x.s>=4}),base=good.length?good:ts.all,W={},GW={};
+  base.forEach(function(x){x.f.forEach(function(t){W[t]=(W[t]||0)+1});x.p.forEach(function(t){W[t]=(W[t]||0)+.5})});Object.keys(W).forEach(function(t){var g=fGroup(t);if(g>-1)GW[g]=(GW[g]||0)+W[t]});
+  var ac=scAvg(base,'acidity'),bo=scAvg(base,'body'),lv=function(v){return v==null?0:v>=3.7?3:v<=2.3?1:2},A=lv(ac),B=lv(bo);
+  function fit(tags){var s=0,h=[];tags.forEach(function(t){if(W[t]){s+=W[t]*2;h.push(t)}else{var g=fGroup(t);if(g>-1&&GW[g])s+=GW[g]*.5}});return {s:s/Math.max(1,tags.length),h:h}}
+  var os=Object.keys(OINFO).filter(function(k){return mine.indexOf(k)<0}).map(function(k){var o=OINFO[k],f=fit(o[1]),why=[],s=f.s;
+    if(f.h.length)why.push('좋아하신 '+f.h.slice(0,2).join('·'));
+    if(A&&A!==2&&o[2]){if(o[2]===A){s+=.8;why.push(A===3?'또렷한 산미':'낮은 산미')}else if(o[2]!==2)s-=.8}
+    if(B&&B!==2&&o[3]){if(o[3]===B){s+=.6;why.push(B===3?'묵직한 바디감':'가벼운 바디감')}else if(o[3]!==2)s-=.6}
+    return {k:k,s:s,why:why,o:o}}).sort(function(a,b){return b.s-a.s||a.k.localeCompare(b.k)}).slice(0,3);
+  var rt=ts.r[0]&&ts.r[0].k,seen={};ts.l.forEach(function(x){if(x.rid)seen[x.rid]=1});
+  var bs=Object.keys(G.bean).filter(function(id){return !seen[id]}).map(function(id){var l=G.bean[id],v=reportById(id),a=avgN(l.map(function(x){return x.s})),t=topF(l).slice(0,4),f=fit(t.length?t:(v&&v.flavor_notes)||[]);return {id:id,v:v,a:a,t:t,f:f,s:a+f.s*.5}}).filter(function(x){return x.v&&x.a>=4}).sort(function(a,b){return b.s-a.s}).slice(0,2);
+  return '<h3 class="my-h" id="my-reco">추천 커피</h3><div class="pg" style="margin-top:0"><div class="pg-t"><h3>새로 마셔 볼 산지</h3></div>'+os.map(function(x){
+      return '<a class="rec" href="world.html#c='+encodeURIComponent(x.k)+'"><b>'+esc(x.k)+(x.o[4]?' '+esc(x.o[4].split(',')[0]):'')+(rt?' · '+esc(rt)+' 로스팅':'')+'</b><small>'+esc(x.o[1].slice(0,4).join(', '))+'</small><p>'+(x.why.length?esc(josa(x.why.join(', '),'이','가'))+' 기대되는 산지예요.':'아직 마셔 보지 않은 산지예요.')+'</p></a>'}).join('')+'</div>'+
+    (bs.length?'<div class="pg"><div class="pg-t"><h3>모임에서 좋았던 원두</h3></div>'+bs.map(function(x){return '<a class="rec" href="review.html#r-'+encodeURIComponent(x.id)+'"><b>'+esc(x.v.title)+'</b><small>전체 회원 평점 '+x.a.toFixed(1)+(has(x.v.origin)?' · '+esc(x.v.origin):'')+'</small><p>'+(x.f.h.length?'좋아하신 '+esc(josa(x.f.h.slice(0,2).join('·'),'이','가'))+' 느껴졌대요.':'아직 마셔 보지 않은 원두예요.')+'</p></a>'}).join('')+'</div>':'')}
 /* 취향: 내가 평가한 원두에서. 같은 원두는 가장 최근 평가 하나만. 첫 평가부터 보여 주고, 3종부터 한 줄로 정리해요 */
-var TASTE_SUM=3;
+var TASTE_SUM=3; /* 원두가 이보다 적으면 ‘최근 마신 원두’를 펼쳐 둬요 */
 function taste(items){
-  var by={},l=[];items.forEach(function(x){var id,e;
+  var by={},l=[],all=[],dayOf={};items.forEach(function(x){var id,e;
     if(x.part==='old'&&has(x.c.d.bean_origin)){id='o:'+x.c.d.bean;e={t:x.c.d.bean||x.c.d.bean_origin,o:x.c.d.bean_origin,f:[],p:[],r:'',s:x.s}}
     else{if(x.k!=='bean'||x.part==='post')return;var b=null,rv=null;
       if(x.part===''){rv=reportById(x.c.rid)}else{b=(x.c.d.beans||[])[+x.part.split('.')[1]]||{};rv=reportById(b.review_id)}
       id=rv?rv.id:x.t===BUNK?x.key:b&&b.review_id?'r:'+b.review_id:'n:'+x.t;e={u:x.t===BUNK,t:x.t,o:(rv&&rv.origin)||(b&&b.origin)||'',f:(x.tags||[]).filter(has),p:rv&&Array.isArray(rv.flavor_notes)?rv.flavor_notes.filter(has):[],r:(b&&b.roast)||(rv&&rv.roast)||'',s:x.s}}
-    if(by[id])return;e.n=x.part==='old'?'':x.n;e.day=x.day;e.link=x.link;e.src=x.src;e.from=x.from;by[id]=e;l.push(e)});
+    /* all: 마실 때마다 한 번씩. 같은 날 같은 원두를 개인·활동에 모두 적었으면 한 번으로 세요 */
+    var dk=id+'|'+x.day,again=dayOf[dk];dayOf[dk]=1;e.n=x.part==='old'?'':x.n;e.day=x.day;e.link=x.link;e.src=x.src;e.from=x.from;e.sc=x.sc;e.rid=id.indexOf(':')<0&&reportById(id)?id:'';if(!again)all.push(e);if(by[id])return;by[id]=e;l.push(e)});
   function top(list,k){var m={};list.forEach(function(x){[].concat(x[k]).filter(has).forEach(function(v){m[v]=(m[v]||0)+1})});return Object.keys(m).sort(function(a,b){return m[b]-m[a]}).map(function(v){return {k:v,n:m[v]}})}
   var org={},good=l.filter(function(x){return x.s!=null&&x.s>=4}).sort(function(a,b){return b.s-a.s});
   l.forEach(function(x){if(has(x.o)){var g=org[x.o]=org[x.o]||[];if(x.s!=null)g.push(x.s)}});
-  return {l:l,n:l.filter(function(x){return !x.u}).length,good:good,f:top(l,'f'),p:top(l,'p'),r:top(good.length?good:l,'r'),gf:top(good,'f'),on:Object.keys(org).length,
+  return {l:l,all:all,n:l.filter(function(x){return !x.u}).length,good:good,f:top(l,'f'),p:top(l,'p'),r:top(good.length?good:l,'r'),gf:top(good,'f'),on:Object.keys(org).length,
     o:Object.keys(org).filter(function(k){return org[k].length}).map(function(k){return {k:k,a:org[k].reduce(function(a,b){return a+b},0)/org[k].length,n:org[k].length}}).sort(function(a,b){return b.a-a.a||b.n-a.n})};
 }
-function tasteHtml(ts){
+function tasteHtml(ts,X){
   var n=ts.n,un=ts.l.length-n,best=ts.good.filter(function(x){return !x.u}),h='',dl=[];if(!ts.l.length)return '<p class="none">첫 원두를 평가하면 여기에 맛과 향미가 바로 기록돼요.</p>';
-  h+='<p class="tst-n"><span><b>'+n+'</b>마셔 본 원두</span><span><b>'+ts.on+'</b>탐험한 산지</span></p>';
-  if(n>=TASTE_SUM&&best.length){var g=ts.gf.slice(0,2).map(function(x){return x.k}),o=ts.o.filter(function(x){return x.a>=4})[0];
-    h+='<p class="tst-s">'+(g.length?esc(g.join('·'))+((g[g.length-1].charCodeAt(g[g.length-1].length-1)-44032)%28?'이':'가')+' 느껴진 원두에 높은 점수를 줬어요.':o?esc(o.k)+' 원두에 높은 점수를 줬어요.':esc(best[0].t)+'에 높은 점수를 줬어요.')+'</p>'}
-  else h+='<p class="tst-h">'+(ts.l.length===1?'첫 원두를 기록했어요. ':'')+'평가할 때마다 맛과 향미가 하나씩 쌓여요.</p>';
+  h+='<div class="pg" style="margin-top:0">'+pgHtml({h:'h3',title:'세계 원두 지도',n:X.mine.length,t:Object.keys(OINFO).length,avg:X.G.org})+'<a class="lnk" href="world.html" style="margin-top:10px">지도에서 보기</a></div><div class="pg"><div class="pg-t"><h3>취향 분석</h3><span style="font-size:14px;color:var(--grey)">원두 '+n+'종 · '+ts.all.length+'번</span></div>'+analysis(ts,X.mine,X.G)+'</div>';
   if(un)h+='<p class="tst-h">원두 정보를 모르는 시음 '+un+'건은 기록에만 남기고 원두 수에는 세지 않아요.</p>';
-  if(ts.f.length)h+='<div class="tst-f" aria-label="내가 느낀 향미">'+ts.f.slice(0,8).map(function(x){return '<span>'+esc(x.k)+(x.n>1?'<small>'+x.n+'</small>':'')+'</span>'}).join('')+'</div>';
+  if(ts.f.length&&X.mine.length<TASTE_MIN)h+='<div class="tst-f" aria-label="내가 느낀 향미">'+ts.f.slice(0,8).map(function(x){return '<span>'+esc(x.k)+(x.n>1?'<small>'+x.n+'</small>':'')+'</span>'}).join('')+'</div>';
   if(best.length)dl.push(['좋았던 원두',best.slice(0,3).map(function(x){return '<a href="'+x.link+'">'+esc(x.t)+'</a><em>'+(+x.s).toFixed(1)+'</em>'}).join(', ')]);
-  if(ts.o.length)dl.push(['산지',ts.o.slice(0,3).map(function(x){return esc(x.k)+'<em>'+x.a.toFixed(1)+'</em>'}).join(', ')]);
+  if(ts.o.length&&X.mine.length<TASTE_MIN)dl.push(['산지',ts.o.slice(0,3).map(function(x){return esc(x.k)+'<em>'+x.a.toFixed(1)+'</em>'}).join(', ')]);
   if(ts.r.length)dl.push(['로스팅',esc(ts.r.slice(0,2).map(function(x){return x.k}).join(', '))]);
   if(!ts.f.length&&ts.p.length)dl.push(['원두 향미',esc(ts.p.slice(0,5).map(function(x){return x.k}).join(', '))]);
   if(dl.length)h+='<dl class="my-dl" style="grid-template-columns:92px minmax(0,1fr);margin-top:12px">'+dl.map(function(x){return '<dt>'+x[0]+'</dt><dd>'+x[1]+'</dd>'}).join('')+'</dl>';
-  return h+'<details class="fd tst-r"'+(n<TASTE_SUM?' open':'')+'><summary>최근 마신 원두</summary><ul class="my-l">'+ts.l.slice(0,5).map(function(x){return '<li class="my-r"><span><a class="t" href="'+x.link+'">'+(x.s!=null?'<span class="s">★ '+(+x.s).toFixed(1)+'</span>':'')+esc(x.t)+'</a><small>'+[esc(fullD(x.day)),srcA(x),esc(x.f.join(', '))].filter(has).join(' · ')+'</small>'+(has(x.n)?'<span class="q">'+esc(x.n)+'</span>':'')+'</span></li>'}).join('')+'</ul></details>';
+  return h+'<details class="fd tst-r" style="margin-top:8px"'+(n<TASTE_SUM?' open':'')+'><summary>최근 마신 원두</summary><ul class="my-l">'+ts.l.slice(0,5).map(function(x){return '<li class="my-r"><span><a class="t" href="'+x.link+'">'+(x.s!=null?'<span class="s">★ '+(+x.s).toFixed(1)+'</span>':'')+esc(x.t)+'</a><small>'+[esc(fullD(x.day)),srcA(x),esc(x.f.join(', '))].filter(has).join(' · ')+'</small>'+(has(x.n)?'<span class="q">'+esc(x.n)+'</span>':'')+'</span></li>'}).join('')+'</ul></details>';
 }
 /* 이름은 리뷰로, 어디서 마셨는지는 원래 기록으로 */
 function srcA(x){return x.from&&has(x.src)?'<a href="'+x.from+'">'+esc(x.src)+'</a>':esc(x.src)}
@@ -1855,12 +2124,12 @@ function renderMy(){
   var me=meA(),mid=myId(),items=myItems(),ac=myActs(),td=myTodo(),ts=taste(items),e=encodeURIComponent;
   var log=acts().filter(function(r){return ac.indexOf(r)>-1||r.author_id===me.id}).map(function(r){return {t:r.title,d:reportDate(r),s:[r.place,r.author_id===me.id?'보고서 작성':''].filter(has).join(' · '),l:'report.html#r-'+e(r.id)}})
     .concat(Object.keys(MY.cafes).map(function(k){return MY.cafes[k]}).filter(function(c){return c.author_id===me.id&&has(c.name)}).map(function(c){return {t:c.name,d:c.visit_date||String(c.created_at||'').slice(0,10),s:'카페 등록',l:'map.html#c-'+e(c.id)}})).sort(function(a,b){return String(b.d).localeCompare(String(a.d))});
-  var mo=monthOpts(log.map(function(x){return x.d}).concat(items.map(function(x){return x.day})),MYF.m),allN=items.length;log=myMon(log,'d');items=myMon(items,'day');
+  var mo=monthOpts(log.map(function(x){return x.d}).concat(items.map(function(x){return x.day})),MYF.m),allN=items.length,all0=items;log=myMon(log,'d');items=myMon(items,'day');
   el.innerHTML='<div class="sec-h" style="margin-top:20px;border:0;padding-bottom:4px"><h2>My <em>Page</em></h2><span class="label" style="text-transform:none;letter-spacing:0">'+esc(me.name||'')+'</span></div>'+
     '<div class="my-st"><button type="button" data-go="log"><b>'+ac.length+'</b>참여 활동</button><button type="button" data-go="rv"><b>'+allN+'</b>작성 리뷰</button><button type="button" data-go="'+(td.length?'todo':'rv')+'"'+(td.length?' class="hot"':'')+'><b>'+td.length+'</b>미작성 평가</button></div>'+
     (td.length?'<h3 class="my-h" id="my-todo">미작성 평가</h3><ul class="my-l">'+td.map(function(r){return '<li class="my-r"><span><span class="t">'+esc(r.title)+'</span><small>'+[fullD(reportDate(r)),r.place].filter(has).map(esc).join(' · ')+'</small></span><a class="btn sm pri" href="report.html?ev=1#r-'+e(r.id)+'">평가하기</a></li>'}).join('')+'</ul>':'')+
     (function(l){return l.length?'<h3 class="my-h" id="my-pend">가격 확인이 필요한 메뉴</h3><p class="tst-h">'+'실제 결제한 금액을 저장하면 활동비에 들어가요.'+'</p><ul class="my-l">'+l.map(pendRow).join('')+'</ul>':''})(pendMy())+
-    '<h3 class="my-h" id="my-taste">나의 커피 취향</h3>'+tasteHtml(ts)+
+    '<h3 class="my-h" id="my-taste">나의 커피 취향</h3>'+(function(){var X={G:groupTaste(),mine:koSet(all0,ts)};return tasteHtml(ts,X)+recoHtml(ts,X.mine,X.G)})()+
     '<button type="button" class="btn sm" data-mybud style="margin-top:28px">예산 보기</button>'+
     '<select class="sort mon-f" id="myMon" aria-label="월별 조회" style="margin-top:32px;margin-bottom:-20px">'+mo+'</select>'+
     '<h3 class="my-h" id="my-log">나의 활동 기록 <small>'+log.length+'</small></h3>'+(log.length?'<ul class="my-l">'+log.slice(0,MYN.act).map(function(x){return '<li class="my-r"><span><a class="t" href="'+x.l+'">'+esc(x.t)+'</a><small>'+[fullD(x.d),x.s].filter(has).map(esc).join(' · ')+'</small></span></li>'}).join('')+'</ul>'+(log.length>MYN.act?'<button type="button" class="lnk" data-more="act">'+(log.length-MYN.act)+'개 더 보기</button>':''):'<p class="none">아직 활동 기록이 없어요.</p>')+
