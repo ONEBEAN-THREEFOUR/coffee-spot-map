@@ -1925,7 +1925,8 @@ function settle(list){
   });
   return out;
 }
-/* 활동 리뷰: 활동 보고서에 저장한 것만. 개인 기록은 담지 않아요. 평가한 대상별로 묶고 순위는 매기지 않아요 */
+/* 활동 리뷰: 활동 보고서에 저장한 것만. 개인 기록은 담지 않아요.
+   활동 총평은 모든 회원의 코멘트를 이름과 함께, 카페·원두·장비는 평균 별점·평가 인원·주요 컵노트만 */
 function actReviews(r){
   var g={},ord=[],by={};
   (MY?MY.cms:RCM).forEach(function(c){if(c.rid===r.id&&(seeT()||!isT(c.d.author_id)))by[c.d.author_id||c.d.author_name||c.id]=c});
@@ -1936,11 +1937,13 @@ function actReviews(r){
     if(d.cafe)add(1,'cafe','','카페 · '+(d.cafe.name||r.place||''),w,d.cafe.scores,[],d.cafe.note);
     (d.beans||[]).forEach(function(x){if(!x)return;var v=x.review_id&&reportById(x.review_id),n=(v&&v.title)||x.label||'원두';add(2,'bean',n,'원두 · '+n,w,x.scores,x.tags,x.note)});
     (d.gear||[]).forEach(function(x){if(!x)return;var v=x.review_id&&reportById(x.review_id),n=(v&&v.title)||x.title||'장비';add(3,'gear',n,'장비 · '+n,w,x.scores,[],x.note)})});
-  var rows=[];ord.map(function(k){return g[k]}).sort(function(x,y){return x.o-y.o||x.i-y.i}).forEach(function(t){
-    var s=t.l.filter(function(x){return x.a!=null}),av=s.length?s.reduce(function(n,x){return n+x.a},0)/s.length:null;
-    rows.push('<tr class="grp"><td colspan="2"><b>'+esc(t.name)+'</b></td><td class="n">'+(s.length>1?'평균 '+av.toFixed(1):'')+'</td></tr>');
-    t.l.forEach(function(x){rows.push('<tr><td>'+esc(x.who)+'</td><td>'+([x.tags.length?'<span style="color:#666">'+esc(x.tags.join(', '))+'</span>':'',esc(x.note)].filter(has).join('<br>')||'–')+'</td><td class="n">'+(x.a!=null?'★ '+x.a.toFixed(1):'–')+'</td></tr>')})});
-  return rows}
+  function avg(t){var s=t.l.filter(function(x){return x.a!=null}),p={};(s.length?s:t.l).forEach(function(x){p[x.who]=1});return {n:Object.keys(p).length,a:s.length?'★ '+(s.reduce(function(n,x){return n+x.a},0)/s.length).toFixed(1):'–'}}
+  function notes(t){var m={},o=[];t.l.forEach(function(x){x.tags.forEach(function(k){if(!m[k]){m[k]=0;o.push(k)}m[k]++})});return o.map(function(k,i){return [k,i]}).sort(function(x,y){return m[y[0]]-m[x[0]]||x[1]-y[1]}).slice(0,3).map(function(x){return x[0]}).join(', ')}
+  var all=[],sum=[];ord.map(function(k){return g[k]}).sort(function(x,y){return x.o-y.o||x.i-y.i}).forEach(function(t){var v=avg(t);
+    if(t.o){sum.push('<tr><td>'+esc(t.name)+'</td><td class="n">'+v.a+'</td><td class="n">'+v.n+'명</td><td>'+(esc(notes(t))||'–')+'</td></tr>');return}
+    t.l.forEach(function(x){if(has(x.note))all.push('<tr><td>'+esc(x.who)+'</td><td>'+esc(x.note)+'</td><td class="n">'+(x.a!=null?'★ '+x.a.toFixed(1):'–')+'</td></tr>')});
+    if(v.a!=='–')all.push('<tr class="tot"><td colspan="2">평균 ('+v.n+'명)</td><td class="n">'+v.a+'</td></tr>')});
+  return {all:all,sum:sum}}
 /* 활동 한 건: 날짜·장소·참가자·내용·활동 리뷰·비용 */
 function partsOf(r){var s=String(r.participants||'');return seeT()||!namesOf(s).some(tName)?s:namesOf(s).filter(function(n){return !tName(n)}).join(', ')}
 function actBlocks(r,i,n,rc,cost,mine,money){
@@ -1949,7 +1952,9 @@ function actBlocks(r,i,n,rc,cost,mine,money){
   var out=[{br:430},{html:'<div class="pdf-top"><span class="pdf-brand">Activity '+(i+1)+' / '+n+'</span><span class="pdf-doc">'+esc(reportDate(r).replace(/-/g,'.'))+'</span></div><h1 class="pdf-title">'+esc(r.title||'')+'</h1>'},
     {cls:'kvt',rows:[['활동일',reportDate(r).replace(/-/g,'.')],['장소',place],['참가자',np?partsOf(r)+' ('+np+'명)':''],['참관인',r.observers],['시음 원두',its('bean')],['사용 장비',its('gear')]].filter(function(x){return has(x[1])}).map(function(x){return '<tr><th>'+x[0]+'</th><td>'+esc(x[1])+'</td></tr>'})}];
   if(has(r.overview)||has(r.content)){out.push({h:'활동 내용'});if(has(r.overview))out.push({text:r.overview,cls:'lead'});if(has(r.content))out.push({text:r.content})}
-  var rv=actReviews(r);if(rv.length)out.push({h:'활동 리뷰'},{head:'<tr><th style="width:150px">회원</th><th>향미·소감</th><th class="n" style="width:90px">별점</th></tr>',rows:rv});
+  var rv=actReviews(r);
+  if(rv.all.length)out.push({h:'활동 총평'},{head:'<tr><th style="width:120px">회원</th><th>코멘트</th><th class="n" style="width:80px">별점</th></tr>',rows:rv.all});
+  if(rv.sum.length)out.push({h:'카페·원두·장비 평가'},{head:'<tr><th>대상</th><th class="n" style="width:80px">평균 별점</th><th class="n" style="width:80px">평가 인원</th><th style="width:210px">주요 컵노트</th></tr>',rows:rv.sum},{html:'<p style="margin:8px 0 0;font-size:12px;color:#666">세부 코멘트는 웹사이트의 활동 보고서에서 볼 수 있어요.</p>'});
   out.push({h:mine?'내 활동비용':'활동비용'},money);
   var ph=(Array.isArray(r.photos)?r.photos:[]).filter(has);if(ph.length)out.push({h:'활동 사진'},{imgs:ph.slice(0,4)});
   if(rc.length){out.push({h:'영수증'});out.push({imgs:rc,pack:1,maxH:470,min:.7})}
